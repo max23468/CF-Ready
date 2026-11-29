@@ -1,5 +1,16 @@
 # Screenshot della listing
 
+Il 29 novembre 2026 la serie italiana è stata acquisita in Chrome
+dall’app Production 2.12.1 installata su Numisleo. Le bozze delle regole PEC
+e dei messaggi predefiniti sono state scartate dopo la cattura. Il simulatore
+usa i casi di prova dell’app. I ritagli escludono barra del browser,
+identità e statistiche del negozio, prezzi e dati diagnostici. I sei PNG
+italiani sono stati sostituiti nella scheda pubblica e verificati sul CDN
+Shopify nell’ordine del manifest. La descrizione e le funzionalità
+approvate sono pubbliche in entrambe le lingue.
+
+La serie inglese della galleria risale alla cattura dell’8 ottobre 2026.
+
 La serie 2.x preparata l’8 ottobre 2026 contiene sei PNG desktop per lingua,
 1600 × 900 pixel, con interfaccia e didascalie interamente italiane oppure
 inglesi. I file sono stati caricati nei listing italiano e inglese l’8 ottobre
@@ -98,9 +109,7 @@ Il Partner Dashboard resta autorevole per i file effettivamente pubblicati.
 
 ## Sito pubblico
 
-La Home mostra tre schermate dell’app: stato del controllo, regole e simulatore.
-Per la revisione dei testi della 2.12.1, ricatturale dall’app aggiornata in
-italiano e inglese e usa in ogni pagina le immagini nella lingua corrispondente.
-Per la listing, sostituisci nelle due gallerie gli screenshot in cui compaiono
-i testi rivisti, a partire da Home, Messaggi, Regole, Simulatore e Assistenza.
-Segui le verifiche sullo store reale previste per l’ambiente pubblicato.
+La Home italiana usa le nuove catture di stato del controllo, regole e
+simulatore da Numisleo. La Home inglese usa ancora le immagini precedenti.
+Quando sarà disponibile la cattura inglese, usa quelle tre schermate sulla
+Home inglese e le sei corrispondenti nella galleria App Store.

@@ -126,18 +126,10 @@ Features shown for the "Annual" plan (yearly only):
 - `Codice Fiscale and PEC at checkout`
 - `One-time payment available on request`
 
-**The listing starts from USD prices while the charge is in EUR.** The Partner
-Dashboard plan editor has no currency field, so the amounts are entered as a USD
-equivalent. Merchants billed in EUR see Shopify's euro estimate of those dollars,
-so the equivalent follows the rule and values in
-[billing.md](../product/billing.md#prezzi), and the estimate never promises less
-than the invoice asks. The euro
-price is repeated among the plan features, inside *Pricing details* — the only
-area where requirements 4.2.2 and 4.2.3 allow amounts. Reasons and sources in
-[billing.md](../product/billing.md#prezzi).
-
-Check the amounts in `app/plans.server.ts` before publishing: listing and code
-must state the same figure.
+Use the USD amounts in [billing.md](../product/billing.md#prezzi) and verify
+the EUR estimate on the public listing. Use the exact charges from
+`app/plans.server.ts` in the plan features. Requirements 4.2.2 and 4.2.3
+allow prices only in *Pricing details*.
 
 ## Privacy
 

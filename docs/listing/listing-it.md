@@ -131,19 +131,10 @@ Funzionalità mostrate nel piano «Annuale» (solo annuale):
 - `Codice Fiscale e PEC nel checkout`
 - `Pagamento unico disponibile su richiesta`
 
-**La vetrina della listing parte da prezzi in dollari e l'addebito è in euro.**
-L'editor dei piani del Partner Dashboard non ha un campo valuta: gli importi
-vanno inseriti in USD come controvalore. Ai merchant fatturati in EUR Shopify
-mostra una stima in euro di quei dollari, quindi il controvalore va scelto con
-la regola e i valori di [billing.md](../product/billing.md#prezzi), perché la
-stima non prometta mai meno di quanto la fattura chiede. Il prezzo in euro va
-ripetuto fra le
-funzionalità del piano, che sono dentro *Pricing details* e perciò l'unica area
-dove i requisiti 4.2.2 e 4.2.3 consentono di indicare importi. Motivi e fonti in
-[billing.md](../product/billing.md#prezzi).
-
-Verifica gli importi in `app/plans.server.ts` prima di pubblicare: la listing e
-il codice devono dire la stessa cifra.
+Usa i controvalori USD indicati in [billing.md](../product/billing.md#prezzi) e
+verifica la stima in euro sulla scheda pubblica. Nelle funzionalità del piano
+indica gli addebiti esatti di `app/plans.server.ts`. La sezione *Pricing
+details* è l’unica in cui i requisiti 4.2.2 e 4.2.3 consentono di indicare importi.
 
 ## Privacy
 

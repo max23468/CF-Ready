@@ -107,16 +107,22 @@ dollari. La pagina di approvazione mostra invece l’importo esatto in EUR, perc
 l’addebito nasce in EUR dalla Billing API
 ([changelog Shopify](https://shopify.dev/changelog/estimated-local-currency-prices)).
 
-Il controvalore USD della listing è quindi il più piccolo importo che termina
-in `,x9` e la cui stima in euro supera l’addebito di almeno lo 0,5%, così la
-vetrina non promette mai meno della fattura. Valori al cambio EUR/USD 1,1246 del
-5 novembre 2026; si ricalcolano quando il cambio sale oltre il margine o cambia
-la generazione in vetrina (D-207):
+Scegli il controvalore USD in modo che la stima in euro coincida con
+l’addebito esatto o risulti di poco inferiore (D-238). Usa il cambio indicato
+nella scheda pubblica, consenti l’arrotondamento verso il basso e punta a un
+margine di circa lo 0,5% per assorbire piccole oscillazioni. Imposta lo stesso
+valore annuale in entrambi i piani. Dopo ogni variazione dei piani o della
+generazione in vetrina, e nei controlli periodici della scheda, verifica
+quanto mostra Shopify in italiano e in inglese. Ricalcola i controvalori se
+la stima supera l’addebito o il divario non è più contenuto.
 
-| Generazione | Mensile | Annuale | In vetrina |
-|---|---:|---:|---|
-| Launch | $3.39 (≈ €3,01) | $33.89 (≈ €30,14) | fino al rilascio della 2.8.0 |
-| Balanced | $4.59 (≈ €4,08) | $45.19 (≈ €40,18) | dal rilascio della 2.8.0 |
+Il 29 novembre 2026 la scheda mostrava queste stime, nelle due lingue, al
+cambio Shopify di 1 EUR = 1,0940 USD.
+
+| Periodo | Controvalore USD | Stima EUR | Addebito EUR |
+|---|---:|---:|---:|
+| Mensile | $4.35 | €3,98 | €3,99 |
+| Annuale | $43.50 | €39,76 | €39,90 |
 
 Il prezzo esatto in euro resta ripetuto nella descrizione dei piani, che è
 dentro *Pricing details* e perciò l’unica area della listing dove i requisiti
