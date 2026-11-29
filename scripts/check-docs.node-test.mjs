@@ -433,6 +433,11 @@ const siteHtmlPages = readdirSync(new URL("../site", import.meta.url), { recursi
   .filter((path) => path.endsWith(".html"))
   .toSorted();
 
+// Le singole Guide, senza le pagine indice `/guide/` e `/en/guides/`.
+const guidePages = [...indexableSitePages.keys()].filter(
+  (path) => path.includes("guide") && !path.endsWith("/index.html"),
+);
+
 const jsonLdGraph = (html) => {
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
   return ld["@graph"] ?? [ld];
@@ -630,7 +635,7 @@ test("le fasce senza titolo e il corpo delle guide usano contenitori non seziona
     assert.doesNotMatch(html, /<section class="facts">/, path);
   }
 
-  for (const path of [...indexableSitePages.keys()].filter((path) => path.includes("guide"))) {
+  for (const path of guidePages) {
     const html = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     assert.match(html, /<div class="divided article-section"><article/, path);
     assert.doesNotMatch(html, /<section class="divided"><article/, path);
@@ -721,21 +726,49 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
   for (const type of ["Organization", "WebSite"]) {
     assert.deepEqual(node(englishHome, type), node(home, type), type);
   }
-  for (const html of [home, englishHome]) {
+  for (const [html, rating] of [
+    [home, /5,0 su 5 da (\d+) recensioni sullo Shopify App Store/],
+    [englishHome, /Rated 5\.0 out of 5 from (\d+) reviews on the Shopify App Store/],
+  ]) {
     const app = node(html, "SoftwareApplication");
     assert.equal(app["@id"], "https://cfready.it/#app");
     assert.equal(app.installUrl, "https://apps.shopify.com/cf-ready");
     assert.equal(app.award, "Built for Shopify");
     assert.equal(app.offers.length, 2);
+    // La valutazione nel markup è quella che la Home mostra, copiata dalla listing (D-240).
+    const count = Number(html.match(rating)[1]);
+    assert.deepEqual(app.aggregateRating, {
+      "@type": "AggregateRating",
+      ratingValue: 5,
+      bestRating: 5,
+      worstRating: 1,
+      ratingCount: count,
+      reviewCount: count,
+    });
+    // Ogni recensione nel markup è una citazione visibile, con store e data.
+    const visibleReviews = [
+      ...html.matchAll(
+        /<blockquote[^>]*><p>([^<]+)<\/p><\/blockquote><figcaption>([^<]+) · [^<]+<\/figcaption>/g,
+      ),
+    ].map(([, body, author]) => [body, author]);
+    assert.deepEqual(
+      app.review.map(({ reviewBody, author }) => [reviewBody, author.name]),
+      visibleReviews,
+    );
+    for (const review of app.review) {
+      assert.match(review.datePublished, /^2026-\d{2}-\d{2}$/);
+      assert.equal(review.reviewRating.ratingValue, 5);
+    }
   }
 
   for (const path of siteHtmlPages) {
     const html = readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
     // Il media kit Shopify ammette un solo badge Built for Shopify per pagina.
     assert.ok((html.match(/class="bfs-badge"/g) ?? []).length <= 1, path);
-    assert.doesNotMatch(html, /aggregateRating|"review"/, path);
-    if (!Object.values(publicPricingPages).includes(path))
-      assert.doesNotMatch(html, /"offers"/, path);
+    // Prezzi (D-239), valutazione e recensioni (D-240) stanno solo nelle due Home.
+    if (!Object.values(publicPricingPages).includes(path)) {
+      assert.doesNotMatch(html, /aggregateRating|"offers"|"review"|class="reviews"/, path);
+    }
   }
 
   const plans = await loadPublicPlans();
@@ -747,7 +780,7 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     );
   }
 
-  for (const path of [...indexableSitePages.keys()].filter((path) => path.includes("guide"))) {
+  for (const path of guidePages) {
     const html = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     const canonical = indexableSitePages.get(path);
     const graph = jsonLdGraph(html);
@@ -757,6 +790,16 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     assert.equal(article.headline, html.match(/<h1[^>]*>([^<]+)<\/h1>/)[1], path);
     assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/, path);
     assert.ok(article.datePublished <= article.dateModified, path);
+    // Le date visibili sotto il titolo sono le stesse dei dati strutturati.
+    const [published, modified] = [
+      ...html.match(/<p class="small">[^<]*<time[^\n]*?<\/p>/)[0].matchAll(/datetime="([^"]+)"/g),
+    ].map(([, date]) => date);
+    assert.deepEqual([published, modified], [article.datePublished, article.dateModified], path);
+    assert.equal(
+      node(html, "BreadcrumbList").itemListElement[1].item,
+      path.startsWith("site/en/") ? "https://cfready.it/en/guides/" : "https://cfready.it/guide/",
+      path,
+    );
     assert.equal(article.publisher["@id"], "https://cfready.it/#organization", path);
     assert.equal(graph.filter((entry) => entry["@type"] === "FAQPage").length, 1, path);
   }
@@ -792,10 +835,7 @@ test("il generatore aggiorna entrambi gli HTML del listino ed è idempotente", a
 });
 
 test("le FAQ nei dati strutturati coincidono con quelle visibili", () => {
-  const pages = [...indexableSitePages.keys()].filter(
-    (path) => path.includes("guide") || path.endsWith("index.html"),
-  );
-  for (const path of pages) {
+  for (const path of [...guidePages, "site/index.html", "site/en/index.html"]) {
     const html = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
     const faq = jsonLdGraph(html).find((entry) => entry["@type"] === "FAQPage");
     assert.ok(faq, path);

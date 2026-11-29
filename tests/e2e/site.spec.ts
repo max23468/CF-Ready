@@ -42,7 +42,7 @@ test("404 con una sola lingua e recupero coerente con il percorso", async ({ pag
       "Page not found | CF Ready",
       [
         ["Return Home", "/en/"],
-        ["Read the guides", "/en/#guides"],
+        ["Read the guides", "/en/guides/"],
       ],
     ],
     [
@@ -52,7 +52,7 @@ test("404 con una sola lingua e recupero coerente con il percorso", async ({ pag
       "Pagina non trovata | CF Ready",
       [
         ["Torna alla Home", "/"],
-        ["Consulta le guide", "/#guide"],
+        ["Consulta le guide", "/guide/"],
       ],
     ],
   ] as const) {
@@ -118,7 +118,7 @@ test("testata desktop con logo, menu e pulsanti allineati", async ({ page }) => 
 
 test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("CF Ready | Codice Fiscale obbligatorio nel checkout Shopify");
+  await expect(page).toHaveTitle("App Shopify per il Codice Fiscale obbligatorio | CF Ready");
 
   await expect(
     page.getByRole("heading", {
@@ -271,7 +271,7 @@ test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   if (mobile) await menu.click();
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page).toHaveTitle("CF Ready | Required Codice Fiscale at Shopify checkout");
+  await expect(page).toHaveTitle("Shopify app to require Codice Fiscale | CF Ready");
   await expect(
     page.getByRole("heading", {
       level: 1,
