@@ -106,6 +106,35 @@ describe("Messaggi", () => {
     expect(field.getAttribute("error")).toBeNull();
   });
 
+  test("segnala l'errore all'uscita dal campo e lo toglie al rientro", async () => {
+    router.loaderData = {
+      locale: "it",
+      configHash: "hash",
+      messages: DEFAULT_CONFIG.messages,
+      rules: DEFAULT_CONFIG.rules,
+    };
+    const view = await mount(<CustomerMessages />);
+    const copy = texts("it").messages;
+    const field = view.container.querySelector(
+      's-text-area[name="it.pecInvalid"]',
+    ) as HTMLElement & { value: string };
+    await dispatch(field, new FocusEvent("focusin", { bubbles: true }));
+    for (const value of ["", "x".repeat(201)]) {
+      Object.assign(field, { name: "it.pecInvalid", value });
+      await dispatch(field, new Event("input", { bubbles: true }));
+      expect(field.getAttribute("error")).toBeNull();
+    }
+    await dispatch(field, new FocusEvent("focusout", { bubbles: true }));
+    expect(field.getAttribute("error")).toBe(copy.tooLong);
+
+    await dispatch(field, new FocusEvent("focusin", { bubbles: true }));
+    expect(field.getAttribute("error")).toBeNull();
+    Object.assign(field, { name: "it.pecInvalid", value: " " });
+    await dispatch(field, new Event("input", { bubbles: true }));
+    await dispatch(field, new FocusEvent("focusout", { bubbles: true }));
+    expect(field.getAttribute("error")).toBe(copy.empty);
+  });
+
   test("carica l'anteprima delle etichette dopo il primo render", async () => {
     router.loaderData = {
       locale: "it",

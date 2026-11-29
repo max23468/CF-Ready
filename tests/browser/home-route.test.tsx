@@ -1004,7 +1004,7 @@ describe("Home merchant", () => {
         entitlement: { kind: "trial", validThrough: "2026-09-10" },
         trialEndsAt: "2026-09-10",
       },
-      [planStatusText.trial(date("2026-09-10"))],
+      [planStatusText.trial(date("2026-09-10")), planStatusText.trialEndNote],
     ],
     [
       "pagamento unico",

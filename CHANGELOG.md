@@ -21,6 +21,13 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 - Le Guide mostrano la data di pubblicazione accanto a quella di aggiornamento.
 - Title della Home più chiaro, logo nei dati strutturati, schermate più leggere
   su mobile e date della sitemap aggiornate.
+- In Messaggi al cliente l'errore di un campo compare quando lo lasci e sparisce
+  quando ci torni per correggerlo.
+- La Home spiega cosa succede alla fine della prova e separa «Disattiva nel
+  checkout» da «Modifica regole». La Guida non accosta più una diagnostica
+  «non eseguita» alla data dell'ultima verifica.
+- Il sito riporta l'email di assistenza nel footer di ogni pagina e dà
+  un'immagine alla pagina 404.
 
 ## 2.12.3 — in preparazione
 

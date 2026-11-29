@@ -67,6 +67,7 @@ function StartTrialSection({ data, busy, pendingIntent, submit }: PlanProps) {
     <s-section heading={t.plan.notStartedHeading}>
       <s-stack direction="block" gap="base">
         <s-paragraph>{t.plan.notStartedBody}</s-paragraph>
+        <s-paragraph color="subdued">{t.plan.trialEndNote}</s-paragraph>
         <s-stack direction="inline" gap="base">
           <s-button
             variant="primary"

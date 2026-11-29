@@ -317,8 +317,7 @@ export const en: typeof it = {
       disabled: "The check is off or missing. You can turn it on from Home.",
       configured: "At least one field is set up for checking.",
       unconfigured: "Both fields are unmanaged: choose which rules to apply.",
-      notChecked:
-        "Diagnostics have not been run in this session. This does not mean the check is inactive.",
+      notChecked: "Details on rules, activation and plan appear after “Refresh and check”.",
       openPlan: "Check plan",
       openRules: "Configure the checks",
       openLabels: "Check the checkout labels",
@@ -454,6 +453,8 @@ export const en: typeof it = {
     subscription: (date: string) => `Subscription active until ${date}.`,
     trialOver: "Trial over: choose a plan to apply your rules again.",
     trialEnded: "Trial ended.",
+    trialEndNote:
+      "When the trial ends, you need a plan to keep applying the rules. Rules and messages stay saved, and nothing is charged automatically.",
     none: "No active plan.",
     notStartedStatus: "The free trial has not started yet.",
     notStartedHeading: "Before turning the check on",

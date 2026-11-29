@@ -320,8 +320,7 @@ export const it = {
       disabled: "Il controllo è disattivato o assente. Puoi attivarlo dalla Home.",
       configured: "Almeno un campo è configurato per essere controllato.",
       unconfigured: "Entrambi i campi sono non gestiti: scegli le regole da applicare.",
-      notChecked:
-        "Diagnostica non ancora eseguita in questa sessione. Questo non indica che il controllo sia disattivato.",
+      notChecked: "Il dettaglio di regole, attivazione e piano compare dopo «Aggiorna e verifica».",
       openPlan: "Verifica il piano",
       openRules: "Configura i controlli",
       openLabels: "Verifica le etichette del checkout",
@@ -457,6 +456,8 @@ export const it = {
     subscription: (date: string) => `Abbonamento attivo fino al ${date}.`,
     trialOver: "Prova terminata: scegli come continuare per riattivare le regole.",
     trialEnded: "Prova terminata.",
+    trialEndNote:
+      "Alla fine della prova serve un piano per continuare ad applicare le regole. Regole e messaggi restano salvati e non parte nessun addebito automatico.",
     none: "Nessun piano attivo.",
     notStartedStatus: "La prova gratuita non è ancora iniziata.",
     notStartedHeading: "Prima di attivare il controllo",
