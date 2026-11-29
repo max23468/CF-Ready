@@ -788,13 +788,25 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     const article = node(html, "Article");
     assert.equal(article.mainEntityOfPage, canonical, path);
     assert.equal(article.headline, html.match(/<h1[^>]*>([^<]+)<\/h1>/)[1], path);
-    assert.match(article.dateModified, /^\d{4}-\d{2}-\d{2}$/, path);
-    assert.ok(article.datePublished <= article.dateModified, path);
+    // Google chiede data, ora e fuso orario per Article.
+    const dateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/;
+    assert.match(article.datePublished, dateTime, path);
+    assert.match(article.dateModified, dateTime, path);
+    assert.ok(Date.parse(article.datePublished) <= Date.parse(article.dateModified), path);
     // Le date visibili sotto il titolo sono le stesse dei dati strutturati.
     const [published, modified] = [
       ...html.match(/<p class="small">[^<]*<time[^\n]*?<\/p>/)[0].matchAll(/datetime="([^"]+)"/g),
     ].map(([, date]) => date);
-    assert.deepEqual([published, modified], [article.datePublished, article.dateModified], path);
+    assert.deepEqual(
+      [published, modified],
+      [article.datePublished.slice(0, 10), article.dateModified.slice(0, 10)],
+      path,
+    );
+    // Autore ed editore portano nome e URL anche fuori dalla Home.
+    for (const organization of [article.author, article.publisher]) {
+      assert.equal(organization["@type"], "Organization", path);
+      assert.ok(organization.name && organization.url, path);
+    }
     assert.equal(
       node(html, "BreadcrumbList").itemListElement[1].item,
       path.startsWith("site/en/") ? "https://cfready.it/en/guides/" : "https://cfready.it/guide/",
