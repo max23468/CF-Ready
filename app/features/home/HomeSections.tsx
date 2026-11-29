@@ -246,8 +246,13 @@ function HomeValidationActions({
       {t.home.activate}
     </s-button>
   );
+  // La disattivazione, azione critica, sta in fondo alla riga e lontano da «Modifica regole».
   const actions = (
-    <s-stack direction="inline" gap="base">
+    <s-stack
+      direction="inline"
+      gap="base"
+      justifyContent={data.validationEnabled ? "space-between" : undefined}
+    >
       {activateFirst ? toggle : editRules}
       {activateFirst ? editRules : toggle}
     </s-stack>

@@ -98,6 +98,13 @@ body[data-not-found] main {
   align-content: center;
 }
 
+.not-found-art {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-bottom: var(--cf-space-6);
+}
+
 .wide-column {
   max-width: 58rem;
 }

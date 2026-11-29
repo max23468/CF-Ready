@@ -1,5 +1,5 @@
 import { boundary } from "@shopify/shopify-app-react-router/server";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   HeadersFunction,
@@ -233,6 +233,14 @@ function MessagesEditor({
   problem: { locale: Locale; key: MessageKey } | undefined;
 }) {
   const previewField = fieldLabelFor(selectedKey);
+  // Un campo si giudica quando il merchant lo lascia: mentre scrive non vede errori, e
+  // tornando nel campo per correggere l'errore sparisce fino all'uscita successiva.
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [visitedFields, setVisitedFields] = useState<ReadonlySet<string>>(() => new Set());
+  const leaveField = (name: string) => {
+    setFocusedField((current) => (current === name ? null : current));
+    setVisitedFields((current) => (current.has(name) ? current : new Set(current).add(name)));
+  };
   return (
     <div className="customer-messages-editor">
       <s-section heading={t.messages.editorHeading}>
@@ -273,23 +281,31 @@ function MessagesEditor({
                   <s-stack key={field} direction="block" gap="base">
                     {keys.map((key) => {
                       const value = draft[activeLocale][key];
+                      const name = `${activeLocale}.${key}`;
+                      const rejected = problem?.locale === activeLocale && problem.key === key;
                       const invalid =
-                        value.length > MESSAGE_MAX_LENGTH
-                          ? t.messages.tooLong
-                          : problem?.locale === activeLocale && problem.key === key
-                            ? t.messages.empty
-                            : undefined;
+                        focusedField === name
+                          ? undefined
+                          : value.length > MESSAGE_MAX_LENGTH
+                            ? t.messages.tooLong
+                            : rejected || (visitedFields.has(name) && !value.trim())
+                              ? t.messages.empty
+                              : undefined;
                       return (
                         <s-stack key={key} direction="block" gap="small-100">
                           <UncontrolledMessageTextArea
                             key={`${activeLocale}-${mounted[`${activeLocale}.${key}`] ?? 0}`}
                             initialValue={value}
                             label={t.messages[key]}
-                            name={`${activeLocale}.${key}`}
+                            name={name}
                             rows={rowsFor(value)}
                             details={t.messages.counter(value.length)}
                             error={invalid}
-                            onFocus={() => setSelectedKey(key)}
+                            onFocus={() => {
+                              setSelectedKey(key);
+                              setFocusedField(name);
+                            }}
+                            onBlur={() => leaveField(name)}
                           />
                           <div>
                             <s-button

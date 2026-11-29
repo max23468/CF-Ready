@@ -6,6 +6,38 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Audit con le checklist di checklist.design 2.13.0
+
+Il 29 novembre 2026 Claude Code ha verificato il commit
+`f692e15b4c73193ae83ad58254bbf2985b080b76` (tree
+`be13e6e7f805f7a4549065a0a8ba5b8acf654fbb`) con Shopify CLI e ruleset
+5.1.0, nelle configurazioni Development e Production.
+
+Dal commit della review precedente cambiano componenti e route `.tsx`,
+`app/i18n/`, `site/`, test e changelog; lockfile e manifest Shopify sono
+invariati. La review incrementale ha ripetuto i controlli delle righe route e
+rendering della tabella. In `app.messages.tsx` cambia solo lo stato client di
+focus e uscita dai campi: loader, action, autenticazione e scritture sono
+invariati. I nuovi testi sono costanti i18n resi come testo JSX. Le pagine del
+sito aggiungono un link `mailto:` e un SVG statico senza script né handler;
+`site/_headers`, `menu.js` e la CSP sono invariati. Gli altri 17 esiti
+provengono dalla review di `c4339ec5dd93f0319293260458701755cd5456bd`.
+
+La CLI ha analizzato 401 file. Le 10 occorrenze deterministiche note
+coincidono per controllo, file e riga, e le 21 citazioni delle evidenze sono
+ancora alle stesse righe. Le due review combinate sono valide, con
+`scopeDiffers: false`, nessun controllo mancante e nessun blocco. Prove in
+`cf-ready-publications/security-2130-f692e15/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `ede6b46ef4207e5e59cb0e1146075880e834cc70c4473014b59c465fd970878d` |
+| Scansione Development | `53a7df2befc9a01ac574c979533d8e4ca0d84063a61c6cfff5499fcfd5dd11c0` |
+| Review Development | `a35ab5540a6319aa04e58c9c699b69b26906b632ac50e79ca401d3561464dfaa` |
+| Record agente Production | `2978e6e190ea6bcafdb5f173431b3e75ec406e3bec249d5df554263d27536cbe` |
+| Scansione Production | `cf04d6111312c8aa6901a53704ba0c301b2067dc58346f6281193f44bb7a4d72` |
+| Review Production | `d0cd568d04c2d847013c951472415dc10d2e2f4571f530634e8946e615e58ac9` |
+
 ## Indice delle Guide e recensioni del sito 2.13.0
 
 Il 29 novembre 2026 Claude Code ha verificato il commit

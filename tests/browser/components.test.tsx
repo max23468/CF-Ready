@@ -142,6 +142,7 @@ describe("componenti merchant nel browser", () => {
         details="12 / 200"
         error="Errore"
         onFocus={onFocus}
+        onBlur={() => {}}
       />,
     );
     mounted.push(view);
