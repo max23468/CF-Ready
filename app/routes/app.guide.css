@@ -99,3 +99,6 @@
     }
   }
 }
+.guide-faq__search-status:empty {
+  position: absolute;
+}

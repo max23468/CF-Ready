@@ -518,9 +518,35 @@ a:hover {
   margin: 0 0 var(--cf-space-4);
 }
 
-.hero-art svg {
+.hero-art.mock {
+  border-block-start: 4px solid var(--cf-color-accent);
+}
+
+.hero-example + .hero-example {
+  margin-block-start: var(--cf-space-4);
+}
+
+.hero-example code {
   display: block;
-  width: 100%;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.hero-example mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.hero-example p {
+  margin: var(--cf-space-2) 0 0;
+  font-size: var(--cf-text-small);
+}
+
+.hero-example:last-child p {
+  color: var(--cf-color-primary);
 }
 
 /* ---- Prove reali e guide ---- */
@@ -572,6 +598,60 @@ figure {
 .shot-link:hover {
   outline: 2px solid var(--cf-color-primary);
   outline-offset: 3px;
+}
+
+.product-zoom {
+  box-sizing: border-box;
+  position: fixed;
+  inset-block: 50% auto;
+  inset-inline: 0;
+  margin: 0 auto;
+  transform: translateY(-50%);
+  inline-size: min(96vw, 76rem);
+  max-inline-size: none;
+  max-block-size: 94dvh;
+  border: var(--cf-border-subtle);
+  border-radius: var(--cf-radius-lg);
+  padding: var(--cf-space-4);
+  background: var(--cf-color-surface);
+  color: var(--cf-color-ink);
+}
+
+.product-zoom::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+
+.product-zoom-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cf-space-4);
+  margin-block-end: var(--cf-space-3);
+}
+
+.product-zoom-heading h3 {
+  margin: 0;
+}
+
+.product-zoom-image {
+  margin-block-start: var(--cf-space-3);
+  max-block-size: 70dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.product-zoom-image img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: 70dvh;
+  object-fit: contain;
+}
+
+#product-zoom-full:checked ~ .product-zoom-image img {
+  inline-size: 1600px;
+  max-inline-size: none;
+  max-block-size: none;
 }
 
 figcaption {
@@ -935,32 +1015,34 @@ section > .wrap > :last-child,
 
 .pricing-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
-  gap: var(--cf-space-16);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--cf-space-8) var(--cf-space-16);
   align-items: center;
 }
 
-.trial-card {
+.pricing-plans {
+  margin: 0;
+  padding-inline: var(--cf-space-4);
+  background: var(--cf-color-surface);
+  border: var(--cf-border-subtle);
+  border-radius: var(--cf-radius-lg);
+}
+
+.pricing-plans > div {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  border-inline-start: 3px solid var(--cf-color-primary);
-  padding-inline-start: var(--cf-space-8);
-  color: var(--cf-color-primary);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cf-space-2) var(--cf-space-4);
+  padding-block: var(--cf-space-4);
 }
 
-.trial-number {
-  font-size: 5rem;
-  font-weight: var(--cf-weight-medium);
-  line-height: 1.1;
-  letter-spacing: -0.06em;
-  font-variant-numeric: tabular-nums;
+.pricing-plans > div + div {
+  border-block-start: var(--cf-border-subtle);
 }
 
-.trial-card p {
-  margin: var(--cf-space-6) 0 0;
-  color: var(--cf-color-ink-muted);
-  font-size: var(--cf-text-small);
+.pricing-plans dd,
+.pricing-layout .actions {
+  margin: 0;
 }
 
 /* ---- Documenti legali ---- */

@@ -8,6 +8,36 @@ import { click, dispatch } from "./render";
 import { router, mount } from "./route-support";
 
 describe("Guida", () => {
+  test("trova le FAQ anche con sinonimi e segnala una ricerca senza risultati", async () => {
+    router.loaderData = {
+      locale: "it",
+      shopDomain: "demo.myshopify.com",
+      version: "2.13.0",
+      diagnosticId: "123e4567-e89b-42d3-a456-426614174000",
+      diagnostics: {},
+    };
+    const view = await mount(<Guide />);
+    const search = view.container.querySelector("s-search-field")!;
+    await click(view.container.querySelector("#faq s-button[slot=secondary-actions]")!);
+    expect(view.container.querySelector("#faq details[open]")).not.toBeNull();
+    for (const [query, question] of [
+      ["Indirizzo 2", "Come devo gestire il campo «Interno»?"],
+      ["codice giusto rifiutato", "Che cosa viene controllato?"],
+    ]) {
+      search.value = query;
+      await dispatch(search, new Event("input", { bubbles: true }));
+      expect(
+        [...view.container.querySelectorAll("#faq summary")].map((item) => item.textContent),
+      ).toEqual([question]);
+      expect(view.container.querySelector("#faq details[open]")).toBeNull();
+    }
+    search.value = "parola introvabile";
+    await dispatch(search, new Event("input", { bubbles: true }));
+    expect(view.container.querySelector("#faq [role=status]")!.textContent).toBe(
+      texts("it").guide.faqNoResults,
+    );
+  });
+
   test("il link all’etichetta apre solo la risposta interessata e porta lì il focus", async () => {
     router.location = {
       pathname: "/app/guide",

@@ -167,8 +167,46 @@ export function initializeScrollspy(doc = document, win = window) {
   });
 }
 
+function initializeProductZoom(doc = document) {
+  var dialog = doc.querySelector(".product-zoom");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  var title = dialog.querySelector("h3");
+  var image = dialog.querySelector("img");
+  var fullSize = dialog.querySelector("#product-zoom-full");
+  var viewport = dialog.querySelector(".product-zoom-image");
+  var originalLink;
+
+  doc.querySelectorAll(".shot-link").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+      var thumbnail = link.querySelector("img");
+      title.textContent =
+        link.closest("details")?.querySelector("summary")?.textContent ?? thumbnail.alt;
+      image.src = link.href;
+      image.alt = thumbnail.alt;
+      fullSize.checked = false;
+      originalLink = link;
+      dialog.showModal();
+      viewport.scrollTo(0, 0);
+      event.preventDefault();
+    });
+  });
+  dialog.addEventListener("close", function () {
+    originalLink?.focus({ preventScroll: true });
+  });
+}
+
 if (typeof document !== "undefined") {
   initializeMenu();
   initializeScrollspy();
   initializeMobileInstallCta();
+  initializeProductZoom();
 }

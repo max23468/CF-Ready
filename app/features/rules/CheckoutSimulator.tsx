@@ -15,8 +15,11 @@ import { Disclosure } from "../../ui/ui-disclosure";
 import { scrollRespectingMotion } from "../../ui/ui-scroll";
 import {
   absentRequiredFieldsDue,
+  hasVisibleFiscalFields,
   rulesForBuyer,
+  simulatorDeliveryGroups,
   simulatorErrorMessage,
+  simulatorException,
   simulatorFieldError,
   simulatorOutcome,
   simulatorScenarioValues,
@@ -37,6 +40,7 @@ const outcomeTone: Record<SimulatorOutcome, "neutral" | "info" | "success" | "cr
   noChecks: "neutral",
   editing: "info",
   blocked: "critical",
+  blockedByShopify: "critical",
   ready: "success",
 };
 
@@ -45,6 +49,7 @@ const outcomeIcon = {
   noChecks: "minus-circle",
   editing: "clock",
   blocked: "alert-circle",
+  blockedByShopify: "alert-circle",
   ready: "check-circle",
 } as const;
 
@@ -122,14 +127,8 @@ export function CheckoutSimulator({
   const b2bOption = b2bFieldsOptional(configuredRules) && hasRequiredField(configuredRules);
   const rules = rulesForBuyer(configuredRules, b2bOption && b2bBuyer);
   const previewMessages = messages[previewLocale];
-  const deliveryGroups = deliveryCountry
-    ? [
-        { countryCode: deliveryCountry, selectedDeliveryOption: shippingSelected },
-        ...(mixedDelivery ? [{ countryCode: "FR", selectedDeliveryOption: shippingSelected }] : []),
-      ]
-    : [];
-
-  const outcome = simulatorOutcome({
+  const deliveryGroups = simulatorDeliveryGroups(deliveryCountry, mixedDelivery, shippingSelected);
+  const input = {
     rules,
     billingCountry,
     company,
@@ -139,7 +138,9 @@ export function CheckoutSimulator({
     deliveryGroups,
     taxCodePresent,
     pecPresent,
-  });
+  };
+  const outcome = simulatorOutcome(input);
+  const exception = outcome === "notApplied" ? simulatorException(input) : null;
 
   useEffect(() => {
     if (continueCount === 0) return;
@@ -300,6 +301,9 @@ export function CheckoutSimulator({
 
               <s-divider />
 
+              {exception && exception !== "missingFields" ? (
+                <s-paragraph>{copy.exceptions[exception]}</s-paragraph>
+              ) : null}
               <SimulatorCustomerFields
                 locale={previewLocale}
                 rules={rules}
@@ -372,12 +376,12 @@ export function CheckoutSimulator({
                   variant="primary"
                   inlineSize="fill"
                   onClick={() => {
-                    updateState({ shippingSelected: true });
+                    updateState({ step: "CHECKOUT_COMPLETION" });
                     setTouched(touchedFields);
                     setContinueCount((count) => count + 1);
                   }}
                 >
-                  {copy.continue}
+                  {step === "CHECKOUT_COMPLETION" ? copy.checkAgain : copy.continue}
                 </s-button>
               </div>
             </div>
@@ -506,12 +510,6 @@ function SimulatorCustomerFields({
   );
 }
 
-function hasVisibleFiscalFields(rules: Rules, taxCodePresent: boolean, pecPresent: boolean) {
-  return (
-    (rules.taxCode !== "unmanaged" && taxCodePresent) || (rules.pec !== "unmanaged" && pecPresent)
-  );
-}
-
 function SimulatorTaxCodeField({
   locale,
   mode,
@@ -542,19 +540,18 @@ function SimulatorTaxCodeField({
       label={checkoutLabelCopy("taxCode", locale, mode)!}
       value={value}
       required={applies && mode === "required_validated"}
-      details={
+      error={
         applies && shopifyRejectsValidTaxCode(value)
           ? texts(locale).rules.simulator.shopifyRejectsTaxCode
-          : undefined
+          : simulatorErrorMessage(
+              messages,
+              "taxCode",
+              problem,
+              revealsError(problem, touched, requiredErrorsDue),
+              value,
+              locale,
+            )
       }
-      error={simulatorErrorMessage(
-        messages,
-        "taxCode",
-        problem,
-        revealsError(problem, touched, requiredErrorsDue),
-        value,
-        locale,
-      )}
       onInput={(event) => onInput(event.currentTarget.value)}
       onBlur={onBlur}
     />

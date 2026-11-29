@@ -5,6 +5,16 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.0 — in preparazione
+
+- Il simulatore indica perché le regole non si applicano, distingue i rifiuti
+  del campo Shopify e prova il completamento anche senza consegna.
+- La Guida permette di cercare le risposte. In Messaggi al cliente puoi
+  ripristinare un testo alla volta e vedere esempi coerenti con l’errore.
+- Il sito mostra i prezzi ricorrenti in euro, anche nel JSON-LD, e il pagamento
+  unico su richiesta. La galleria offre ritagli per telefono e ingrandimento.
+  L’apertura mostra una correzione del Codice Fiscale e le pagine 404 rimandano alle guide.
+
 ## 2.12.3 — in preparazione
 
 - La Home inglese mostra le schermate di stato, regole e simulatore

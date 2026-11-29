@@ -346,6 +346,7 @@ function OnboardingPreview({ saved, t }: { saved: OnboardingData; t: OnboardingC
                 locale={saved.locale}
                 label={proposedFieldLabel(t, saved.rules, saved.locale, messageField(key))}
                 message={saved.messages[saved.locale][key]}
+                messageKey={key}
               />
             </s-stack>
           </div>
