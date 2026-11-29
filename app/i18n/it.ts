@@ -37,9 +37,9 @@ export const it = {
   errors: {
     validation_locked: "Un’altra operazione sul controllo è in corso. Riprova fra poco.",
     validation_write_failed:
-      "Non è stato possibile salvare. Shopify non ha accettato la scrittura. Riprova; se l’errore si ripete, scrivici.",
+      "Shopify ha rifiutato il salvataggio. Riprova. Se succede di nuovo, contatta l’assistenza.",
     validation_readback_failed:
-      "Non è stato possibile salvare. Shopify non ha confermato la scrittura. Riapri la pagina per vedere lo stato reale.",
+      "Shopify non ha confermato il salvataggio. Ricarica la pagina per verificare lo stato del controllo.",
     order_scopes_required:
       "Per uniformare i campi negli ordini devi concedere l’accesso agli ordini.",
     order_webhook_failed:
@@ -53,19 +53,19 @@ export const it = {
     checkout_labels_locale_missing:
       "Italiano o inglese non sono disponibili nello store. Pubblica la lingua oppure continua con quelle disponibili.",
     checkout_labels_conflict:
-      "Un’etichetta è cambiata dopo l’ultima lettura. Premi «Rileggi i campi da Shopify» prima di decidere quale testo mantenere.",
+      "Un’etichetta è cambiata dopo l’ultima lettura. Premi «Aggiorna da Shopify» prima di decidere quale testo mantenere.",
     checkout_labels_confirmation_required:
       "Conferma il confronto prima della prima scrittura automatica delle etichette.",
     checkout_labels_confirmation_pending:
       "Le regole sono salvate. Aggiorna in Shopify le etichette indicate, poi confermale in CF Ready.",
     checkout_labels_stale_digest:
-      "Shopify ha aggiornato il contenuto durante il salvataggio. Premi «Rileggi i campi da Shopify» e riprova.",
+      "Shopify ha aggiornato il contenuto durante il salvataggio. Premi «Aggiorna da Shopify» e riprova.",
     checkout_labels_partial_sync:
       "Le regole sono salvate, ma alcune etichette richiedono un nuovo tentativo.",
     checkout_labels_readback_failed:
-      "Shopify non ha confermato tutte le etichette. Premi «Rileggi i campi da Shopify» prima di modificarle ancora.",
+      "Shopify non ha confermato tutte le etichette. Premi «Aggiorna da Shopify» prima di modificarle ancora.",
     address2_restore_conflict:
-      "Il testo del campo «Interno» è cambiato dopo il confronto. Premi «Rileggi i campi da Shopify» prima del ripristino.",
+      "Il testo del campo «Interno» è cambiato dopo il confronto. Premi «Aggiorna da Shopify» prima del ripristino.",
     validation_limit_reached:
       "Questo store ha già il numero massimo di controlli al checkout consentito da Shopify. Le tue regole restano salvate. Disattiva il controllo di un’altra app da Impostazioni → Check-out, poi riprova.",
     entitlement_required: "Per attivare il controllo, avvia la prova o scegli un piano.",
@@ -88,6 +88,12 @@ export const it = {
       "La prova di questo store è già stata usata. Scegli come pagare per riattivare il controllo nel checkout.",
     no_subscription: "Non risulta alcun abbonamento da cancellare.",
     cancel_failed: "La cancellazione non è riuscita. Riprova fra poco.",
+    entitlement_write_failed:
+      "Non siamo riusciti ad aggiornare il controllo al checkout. Ricarica la pagina per verificarne lo stato.",
+    entitlement_readback_failed:
+      "Shopify non ha confermato l’aggiornamento del controllo al checkout. Ricarica la pagina per verificarne lo stato.",
+    subscription_cancel_failed:
+      "La disdetta non è confermata. Ricarica la pagina e controlla lo stato dell’abbonamento prima di riprovare.",
     generic: "Qualcosa non ha funzionato. Riprova; se l’errore si ripete, scrivici.",
   },
   home: {
@@ -118,16 +124,15 @@ export const it = {
     activated: "Controllo attivato nel checkout.",
     deactivated: "Controllo disattivato.",
     openOrders: "Apri gli ordini",
-    showPlans: "Vedi le opzioni",
+    showPlans: "Prova e piani",
     deactivateConfirm:
       "Da questo momento il checkout smette di controllare i campi. Regole e messaggi restano salvati e puoi riattivarli quando vuoi.",
     nextConfigure: "Scegli quali campi controllare nel checkout.",
     nextActivate: "Le regole sono pronte. Attivale per farle valere nel checkout.",
     nextTestOrder:
       "Controlla i prossimi ordini per verificare che le regole siano applicate come previsto.",
-    nextStartTrial:
-      "Le regole sono pronte. Avvia la prova gratuita quando vuoi oppure scegli subito un piano.",
-    nextChoosePlan: "Scegli una modalità per riattivare le regole nel checkout.",
+    nextStartTrial: "Le regole sono pronte. Puoi avviare la prova gratuita o scegliere un piano.",
+    nextChoosePlan: "Riattiva le regole al checkout.",
     checkInHeading: "Grazie per aver scelto CF Ready",
     checkInBody:
       "Il controllo nel checkout è attivo. Se hai feedback sulla configurazione o hai bisogno di aiuto, scrivici direttamente.",
@@ -158,17 +163,15 @@ export const it = {
     empty: "Il messaggio non può restare vuoto.",
     reset: "Ripristina testi predefiniti",
     resetConfirm: (language: string) =>
-      `I quattro messaggi in ${language} tornano ai testi predefiniti. Gli altri non cambiano, e la modifica vale solo dopo il salvataggio.`,
-    appearHeading: "Messaggi collegati alle regole",
-    appearIntro: "Con il controllo attivo nel checkout.",
-    appears: "Può comparire",
-    appearsNot: "Non compare",
+      `I messaggi in ${language} torneranno ai testi predefiniti quando salvi.`,
+    appearHeading: "Messaggi previsti dalle regole",
+    noneExpected: "Nessun messaggio previsto dalle regole attuali.",
     languageSelector: "Lingua dei messaggi",
     previewHeading: "Esempio del messaggio",
     previewHint:
       "L’anteprima mostra il testo; posizione e aspetto nel checkout dipendono da Shopify.",
     editorHeading: "Messaggi di errore",
-    previewCurrentFieldLabel: "Etichetta attuale di Shopify",
+    previewCurrentFieldLabel: "Etichetta generale in Shopify",
     previewProposedFieldLabel: "Etichetta proposta da CF Ready",
     manageLabels: "Modifica le etichette dei campi",
   },
@@ -202,14 +205,12 @@ export const it = {
     step1Preview:
       "Scegli le regole per le consegne in Italia e guarda in anteprima i messaggi che vedranno i clienti.",
     step2Heading: "Scegli cosa controllare",
-    step2Body: "Puoi cambiare queste scelte quando vuoi da Regole checkout.",
     step3Heading: "Anteprima delle regole",
     labelsMixedDescription:
       "La modalità Mista supporta aggiornamenti automatici e verifiche manuali. «Regole checkout» mostra eventuali verifiche ancora da completare.",
-    step3Body: "Con le regole che hai scelto:",
     step3Messages: "Messaggi nel checkout",
     step3MessagesBody:
-      "Questi messaggi possono comparire quando i dati del checkout non rispettano le regole scelte. Puoi modificarli in italiano e inglese da Messaggi al cliente.",
+      "Puoi modificare questi messaggi in italiano e inglese da «Messaggi al cliente».",
     step3NoMessages:
       "Codice Fiscale e PEC sono entrambi non gestiti: CF Ready non mostra messaggi di errore per questi campi. Puoi tornare al passo 2 per scegliere cosa controllare.",
     step4Heading: "Riepilogo",
@@ -233,7 +234,7 @@ export const it = {
   },
   support: {
     heading: "Assistenza",
-    body: "Ti risponde direttamente chi sviluppa l’app. Puoi scrivere in chat oppure inviare un’email con i dati tecnici già compilati.",
+    body: "Ti risponde chi sviluppa CF Ready. Puoi scrivere in chat o via email.",
     minimizeChat: "Riduci",
     chatTitle: "Chat di assistenza CF Ready",
     chatFallback: "Se la chat non si carica, scrivi a",
@@ -241,7 +242,7 @@ export const it = {
       "L’email precompilata contiene dominio dello store, versione, lingua e stato tecnico dell’app. In chat questi dati non vengono inviati automaticamente: puoi copiarli con «Copia diagnostica».",
     subject: "Assistenza CF Ready",
     chooseCategory: "Scegli l’argomento",
-    requestSupport: "Richiedi assistenza",
+    requestSupport: "Scrivi un’email",
     categories: {
       checkout: "Checkout e regole",
       billing: "Piano e pagamento",
@@ -253,7 +254,7 @@ export const it = {
     fieldLanguage: "Lingua",
     fieldCountry: "Paese rilevato",
     fieldEntitlement: "Prova o piano attivo",
-    fieldEntitlementKind: "Tipo di diritto",
+    fieldEntitlementKind: "Tipo di accesso",
     fieldValidation: "Controllo attivo nel checkout",
     fieldErrorCode: "Ultimo codice di errore",
     fieldConfigSchema: "Versione schema configurazione",
@@ -351,17 +352,14 @@ export const it = {
     faqHeading: "Domande frequenti",
     expandAll: "Espandi tutte",
     collapseAll: "Comprimi tutte",
-    asideHeading: "Cosa fa e cosa non fa CF Ready",
     asideLinks: "Dove si configura",
-    asideBody:
-      "CF Ready controlla il Codice Fiscale e la PEC nei campi nativi del checkout italiano secondo le regole che scegli. Controlla la forma dei valori, non l’identità di chi li inserisce. Non emette fatture e non gestisce Partita IVA o Codice SDI.",
     groups: [
       {
         heading: "Regole e controllo",
         entries: [
           {
             q: "Che cosa fa CF Ready?",
-            a: "CF Ready controlla il Codice Fiscale e la PEC nei campi fiscali nativi del checkout italiano di Shopify. Per ciascun campo puoi scegliere se lasciarlo non gestito, controllarlo solo quando è compilato o renderlo obbligatorio. Puoi anche richiedere la PEC solo quando il campo Azienda è compilato. CF Ready può inoltre allineare le etichette mostrate ai clienti. Non aggiunge campi al tema, non emette fatture e non gestisce Partita IVA o Codice SDI.",
+            a: "Con CF Ready scegli quando chiedere Codice Fiscale e PEC nei campi nativi del checkout italiano di Shopify. Puoi verificare il formato dei dati inseriti o renderli obbligatori, con regole separate per ciascun campo. Per la PEC puoi far scattare l’obbligo quando il cliente compila il campo Azienda nell’indirizzo di fatturazione. Puoi anche allineare le etichette del checkout alle regole che hai scelto.",
           },
           {
             id: "taxCodeLabel",
@@ -404,11 +402,11 @@ export const it = {
           },
           {
             q: "Come completo la verifica manuale delle etichette?",
-            a: "In «Regole checkout», scegli la lingua e apri il caso che richiede attenzione. Segui i passaggi mostrati per controllare il checkout reale e, se necessario, modificare i testi nell’editor Shopify. Dopo aver salvato in Shopify, torna in CF Ready e premi «Rileggi i campi da Shopify». Quando i valori coincidono, conferma la verifica manuale. «Ultima lettura da Shopify» indica quando CF Ready ha riletto i campi; «Ultima conferma manuale nel checkout» indica quando hai confermato il controllo nel checkout reale.",
+            a: "In «Regole checkout», scegli la lingua e apri il caso che richiede attenzione. Segui i passaggi mostrati per controllare il checkout reale e, se necessario, modificare i testi nell’editor Shopify. Dopo aver salvato in Shopify, torna in CF Ready e premi «Aggiorna da Shopify». Quando i valori coincidono, conferma la verifica manuale. «Ultima lettura da Shopify» indica quando CF Ready ha riletto i campi; «Ultima conferma manuale nel checkout» indica quando hai confermato il controllo nel checkout reale.",
           },
           {
             q: "Perché Codice Fiscale o PEC hanno ancora un’etichetta diversa?",
-            a: "Controlla di aver selezionato la lingua corretta e apri tutti i casi indicati in «Testi del checkout». Un mercato può ereditare il testo generale oppure avere una personalizzazione propria. Dopo ogni modifica in Shopify premi «Rileggi i campi da Shopify» e verifica infine il checkout reale per la lingua e il mercato interessati.",
+            a: "Controlla di aver selezionato la lingua corretta e apri tutti i casi indicati in «Etichette in italiano e inglese». Un mercato può ereditare il testo generale oppure avere una personalizzazione propria. Dopo ogni modifica in Shopify premi «Aggiorna da Shopify» e verifica infine il checkout reale per la lingua e il mercato interessati.",
           },
           {
             q: "Cosa succede se interrompo la gestione o disinstallo CF Ready?",
@@ -433,12 +431,12 @@ export const it = {
             a: "CF Ready opera nel checkout online di Shopify, compresi i checkout accelerati supportati da Shopify. Non interviene nel POS, negli ordini creati e completati direttamente dal pannello di amministrazione né nelle generazioni successive degli ordini ricorrenti in abbonamento.",
           },
           {
-            q: "Quali dati conserva CF Ready?",
-            a: "CF Ready non riceve né conserva Codici Fiscali, indirizzi PEC, ordini o dati dei clienti. Conserva la configurazione del negozio, lo stato della prova e del piano, eventi tecnici e i testi delle etichette necessari alla sincronizzazione e al ripristino. Shopify può conservare i valori inseriti dai clienti come parte dell’ordine.",
+            q: "Quali dati usa CF Ready?",
+            a: "Al checkout, il controllo di Codice Fiscale e PEC avviene in Shopify. Con il tuo permesso, CF Ready conta gli ordini che contengono ciascun campo. Se attivi l’uniformazione, legge e aggiorna i valori in Shopify senza conservarli. CF Ready conserva le impostazioni del negozio, lo stato della prova e del piano, i testi necessari per ripristinare le etichette e gli eventi tecnici dell’app.",
           },
           {
             q: "Cosa faccio se qualcosa non torna?",
-            a: "Usa «Aggiorna e verifica» nella sezione «Il controllo non compare?» di questa pagina per controllare regole, attivazione e piano. Usa «Rileggi i campi da Shopify» in Regole checkout per aggiornare le etichette. Verifica poi un checkout reale nella lingua e nel mercato interessati. Se il problema resta, premi «Copia diagnostica» nel box Assistenza e incolla il risultato nella richiesta.",
+            a: "Usa «Aggiorna e verifica» nella sezione «Il controllo non compare?» di questa pagina per controllare regole, attivazione e piano. Usa «Aggiorna da Shopify» in Regole checkout per aggiornare le etichette. Verifica poi un checkout reale nella lingua e nel mercato interessati. Se il problema resta, premi «Copia diagnostica» nel box Assistenza e incolla il risultato nella richiesta.",
           },
         ],
       },
@@ -605,8 +603,7 @@ export const it = {
       taxCodePresent: "Shopify mostra il campo Codice Fiscale",
       pecPresent: "Shopify mostra il campo PEC",
       b2bBuyer: "Account aziendale (B2B)",
-      shopifyRejectsTaxCode:
-        "CF Ready accetta questo codice, ma oggi il campo di Shopify lo rifiuta: nel checkout reale l’ordine si blocca.",
+      shopifyRejectsTaxCode: "Shopify rifiuta questo formato al checkout.",
       missingRequiredField: (label: string) =>
         `Il campo «${label}» è obbligatorio, ma Shopify non lo mostra in questo scenario: l’ordine viene bloccato al completamento.`,
       showMissingFields:
@@ -629,13 +626,13 @@ export const it = {
         noChecks: "Nessun controllo",
         editing: "Compilazione in corso",
         blocked: "Checkout bloccato",
-        ready: "Checkout pronto",
+        ready: "Controlli di CF Ready superati",
       },
     },
     labels: {
       heading: "Etichette del checkout",
       loading: "Rilettura delle etichette Shopify in corso…",
-      nativeHeading: "Testi del checkout in tutte le lingue",
+      nativeHeading: "Etichette in italiano e inglese",
       permissionsHeading: "Controlla le etichette Shopify",
       permissionsBody:
         "Per confrontare le etichette, CF Ready ha bisogno di accedere a traduzioni, lingue e mercati.",
@@ -667,8 +664,8 @@ export const it = {
         partial: "Mista",
       },
       fieldColumn: "Campo",
-      current: "Campo attuale",
-      proposed: "Campo dopo il salvataggio",
+      current: "Testo attuale",
+      proposed: "Testo proposto",
       language: "Lingua delle etichette",
       italian: "Italiano",
       english: "Inglese",
@@ -683,7 +680,7 @@ export const it = {
       unpublished: "Lingua non pubblicata.",
       marketAmbiguous:
         "Shopify segnala almeno un mercato con una configurazione ereditata o non univoca. CF Ready accorpa i valori uguali e indica quali checkout aggiuntivi controllare.",
-      refresh: "Rileggi i campi da Shopify",
+      refresh: "Aggiorna da Shopify",
       refreshComplete: "Campi riletti da Shopify.",
       lastReadLabel: "Ultima lettura da Shopify",
       neverSynced: "Nessuna lettura riuscita",
@@ -706,15 +703,15 @@ export const it = {
             ]
           : []),
         "Per ogni caso indicato, aggiungi un prodotto al carrello e raggiungi il checkout. Imposta Italia come paese di consegna e seleziona un indirizzo italiano riconosciuto da Shopify: Codice Fiscale e PEC compaiono dopo che l’indirizzo è stato acquisito.",
-        "Confronta le etichette di Codice Fiscale e PEC con «Campo dopo il salvataggio» nella tabella di CF Ready.",
+        "Confronta le etichette di Codice Fiscale e PEC con «Testo proposto» nella tabella di CF Ready.",
         "Se differiscono, premi «Apri l’editor dei testi del checkout». In Shopify, nella sezione «Lingua del check-out», premi «Modifica contenuto del check-out».",
         ...(primary && !market
           ? [
-              "Nell’editor premi «Cerca e filtra i risultati». Per Codice Fiscale cerca il valore indicato come «Campo attuale» e modifica «Checkout localized fields additional information → Tax credential it».",
-              "Per PEC cerca «PEC», scorri fino a «Checkout localized fields additional information» e modifica «Tax email it». Inserisci per entrambi il relativo «Campo dopo il salvataggio», poi premi «Salva».",
+              "Nell’editor premi «Cerca e filtra i risultati». Per Codice Fiscale cerca il valore indicato come «Testo attuale» e modifica «Checkout localized fields additional information → Tax credential it».",
+              "Per PEC cerca «PEC», scorri fino a «Checkout localized fields additional information» e modifica «Tax email it». Inserisci per entrambi il relativo «Testo proposto», poi premi «Salva».",
               ...(verificationMarkets.length > 0
                 ? [
-                    `Se un’etichetta differisce soltanto in ${verificationMarkets.join(", ")}, premi «Traduci» nell’editor, apri il selettore «Traduzione in…» e scegli «Adatta un mercato». Apri uno alla volta ${verificationMarkets.join(", ")} con lingua ${language}, quindi in «Checkout and system» usa «Filtra campi» per cercare «Tax credential it» o «Tax email it», inserisci il relativo «Campo dopo il salvataggio» e salva.`,
+                    `Se un’etichetta differisce soltanto in ${verificationMarkets.join(", ")}, premi «Traduci» nell’editor, apri il selettore «Traduzione in…» e scegli «Adatta un mercato». Apri uno alla volta ${verificationMarkets.join(", ")} con lingua ${language}, quindi in «Checkout and system» usa «Filtra campi» per cercare «Tax credential it» o «Tax email it», inserisci il relativo «Testo proposto» e salva.`,
                   ]
                 : []),
             ]
@@ -723,12 +720,12 @@ export const it = {
               market
                 ? `Apri il selettore «Traduzione in…» e scegli «Adatta un mercato» → ${market} → ${language}.`
                 : `Controlla che in alto sia selezionato «Traduzione in ${language}». Se non lo è, apri il selettore «Traduzione in…» e scegli ${language} sotto «Traduci per tutti i mercati».`,
-              "Apri «Checkout and system». In «Filtra campi» cerca «Tax credential it» e «Tax email it», inserisci per ciascuno il relativo «Campo dopo il salvataggio», poi premi «Salva».",
+              "Apri «Checkout and system». In «Filtra campi» cerca «Tax credential it» e «Tax email it», inserisci per ciascuno il relativo «Testo proposto», poi premi «Salva».",
             ]),
-        "Torna in CF Ready e premi «Rileggi i campi da Shopify». Quando i due valori coincidono, il pulsante di conferma si attiva.",
+        "Torna in CF Ready e premi «Aggiorna da Shopify». Quando i due valori coincidono, il pulsante di conferma si attiva.",
       ],
       manualMismatch:
-        "Shopify restituisce ancora un testo diverso. Correggilo seguendo le «Istruzioni», quindi premi «Rileggi i campi da Shopify».",
+        "Shopify restituisce ancora un testo diverso. Correggilo seguendo le «Istruzioni», quindi premi «Aggiorna da Shopify».",
       openStorefront: "Apri il negozio",
       openCheckoutContentEditor: "Apri l’editor dei testi del checkout",
       confirmGuided: "Conferma verifica manuale",
@@ -785,13 +782,10 @@ export const it = {
       "La PEC è obbligatoria quando è compilato il campo Azienda. Negli altri casi resta facoltativa e CF Ready la controlla se viene inserita.",
     pecOptional: "La PEC può restare vuota; se inserita, deve avere un formato email valido.",
     b2bOptional: "Nei checkout B2B i campi obbligatori sono facoltativi.",
-    summaryBlocking: "Un cliente italiano non completa l’ordine senza i dati richiesti.",
-    summaryConditional:
-      "La PEC è obbligatoria per gli ordini italiani con il campo Azienda compilato.",
-    summaryChecking:
-      "I dati che i clienti italiani inseriscono vengono controllati, ma nessuno è obbligatorio.",
+    summaryBlocking: "Il cliente deve compilare i campi obbligatori.",
+    summaryConditional: "PEC richiesta se il cliente compila Azienda in fatturazione.",
+    summaryChecking: "CF Ready controlla i campi facoltativi se il cliente li compila.",
     disabled: "Il controllo non è attivo: queste regole non valgono per i tuoi clienti.",
-    lapsed:
-      "Il piano non è attivo, quindi il controllo è sospeso e il checkout non blocca gli ordini.",
+    lapsed: "Scegli un piano per riattivare i controlli di CF Ready al checkout.",
   },
 };

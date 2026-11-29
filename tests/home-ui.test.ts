@@ -105,7 +105,7 @@ test("il prossimo passo collega la pagina giusta", () => {
   expect(homeNextStep({ rules: configured, validationEnabled: true }, "lapsed", t)).toEqual({
     text: t.home.nextChoosePlan,
     href: null,
-    label: t.home.showPlans,
+    label: t.trialContinuity.choosePlan,
   });
 });
 
@@ -204,7 +204,7 @@ test("i testi iniziali non presuppongono una configurazione precedente", () => {
     it.onboarding.step4Body,
     it.plan.notStartedStatus,
     it.plan.oneTimeChargeNotStarted,
-    it.messages.appearIntro,
+    it.messages.noneExpected,
   ].join(" ");
   const initialEnglish = [
     en.home.badgeNotStarted,
@@ -213,7 +213,7 @@ test("i testi iniziali non presuppongono una configurazione precedente", () => {
     en.onboarding.step4Body,
     en.plan.notStartedStatus,
     en.plan.oneTimeChargeNotStarted,
-    en.messages.appearIntro,
+    en.messages.noneExpected,
   ].join(" ");
 
   expect(initialItalian).not.toMatch(/riattiv|disattivat|già attiv|tornano validi/i);

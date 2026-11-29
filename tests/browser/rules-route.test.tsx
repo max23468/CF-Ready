@@ -1659,11 +1659,11 @@ describe("Regole: salvataggio ed etichette (audit §5.1)", () => {
     italian.value = "it";
     await dispatch(italian, new Event("change", { bubbles: true }));
     const summary = view.container.querySelector("#checkout-native-labels summary");
-    expect(summary?.textContent).toContain("Testi del checkout in tutte le lingue");
+    expect(summary?.textContent).toContain("Etichette in italiano e inglese");
     expect(summary?.textContent).toContain("Un checkout in inglese richiede una verifica.");
   });
 
-  test("il banner delle etichette porta a Testi del checkout", async () => {
+  test("il banner delle etichette porta al pannello delle lingue", async () => {
     router.loaderData = { ...baseData, labelSnapshot: snapshot("labels-r1") };
     router.actionData = { ok: true, labelsErrorCode: "checkout_labels_confirmation_pending" };
     const view = await mount(<CheckoutRules />);

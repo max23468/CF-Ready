@@ -5,6 +5,12 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.12.1 — in preparazione
+
+- Rivisti in italiano e inglese i testi dell’app, del checkout e del sito.
+  La Guida distingue il controllo al checkout, i conteggi e l’uniformazione
+  negli ordini. Il simulatore chiarisce a quali controlli si riferisce l’esito.
+
 ## 2.12.0 — in preparazione
 
 - Il riepilogo dell’onboarding controlla l’etichetta del Codice Fiscale senza

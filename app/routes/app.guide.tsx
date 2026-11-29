@@ -257,18 +257,14 @@ export default function Guide() {
               </s-stack>
             </div>
           </s-section>
-          <s-section heading={t.guide.asideHeading}>
-            <s-stack direction="block" gap="base">
+          <s-section heading={t.guide.asideLinks}>
+            <s-stack direction="block" gap="small-100" alignItems="start">
               <BrandLockup alt="CF Ready" />
-              <s-paragraph>{t.guide.asideBody}</s-paragraph>
-              <s-stack direction="block" gap="small-100" alignItems="start">
-                <s-heading>{t.guide.asideLinks}</s-heading>
-                <s-link href={APP_ROUTES.rules}>{t.nav.rules}</s-link>
-                <s-link href={APP_ROUTES.messages}>{t.nav.messages}</s-link>
-                <s-link commandFor={ONBOARDING_WINDOW_ID} command="--show">
-                  {t.onboarding.reopen}
-                </s-link>
-              </s-stack>
+              <s-link href={APP_ROUTES.rules}>{t.nav.rules}</s-link>
+              <s-link href={APP_ROUTES.messages}>{t.nav.messages}</s-link>
+              <s-link commandFor={ONBOARDING_WINDOW_ID} command="--show">
+                {t.onboarding.reopen}
+              </s-link>
             </s-stack>
           </s-section>
           <OnboardingWindow />

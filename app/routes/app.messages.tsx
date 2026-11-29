@@ -326,23 +326,19 @@ function MessagesEditor({
 }
 
 function MessageVisibilityAside({ t, rules }: { t: MessagesCopy; rules: MessagesData["rules"] }) {
+  const keys = MESSAGE_KEYS.filter((key) => messageAppears(rules, key));
   return (
     <s-section heading={t.messages.appearHeading}>
       <s-stack direction="block" gap="base">
-        <s-paragraph>{t.messages.appearIntro}</s-paragraph>
-        {[true, false].map((appears) => {
-          const keys = MESSAGE_KEYS.filter((key) => messageAppears(rules, key) === appears);
-          return keys.length > 0 ? (
-            <s-stack key={String(appears)} direction="block" gap="small-100">
-              <s-heading>{appears ? t.messages.appears : t.messages.appearsNot}</s-heading>
-              <s-unordered-list>
-                {keys.map((key) => (
-                  <s-list-item key={key}>{t.messages[key]}</s-list-item>
-                ))}
-              </s-unordered-list>
-            </s-stack>
-          ) : null;
-        })}
+        {keys.length > 0 ? (
+          <s-unordered-list>
+            {keys.map((key) => (
+              <s-list-item key={key}>{t.messages[key]}</s-list-item>
+            ))}
+          </s-unordered-list>
+        ) : (
+          <s-paragraph>{t.messages.noneExpected}</s-paragraph>
+        )}
         <s-link href={APP_ROUTES.rules}>{t.nav.rules}</s-link>
       </s-stack>
     </s-section>

@@ -42,9 +42,9 @@ export const en: typeof it = {
   errors: {
     validation_locked: "The check is being updated. Try again shortly.",
     validation_write_failed:
-      "Couldn’t save. Shopify didn’t accept the write. Try again; if it keeps failing, contact us.",
+      "Shopify rejected the changes. Try again. If it happens again, contact support.",
     validation_readback_failed:
-      "Couldn’t save. Shopify didn’t confirm the write. Reload the page to see the real state.",
+      "Shopify didn’t confirm the changes. Reload the page to check the status.",
     order_scopes_required: "Grant access to orders to standardize fields in orders.",
     order_webhook_failed:
       "Shopify didn’t confirm new order notifications. Rules weren’t saved: try again.",
@@ -57,18 +57,18 @@ export const en: typeof it = {
     checkout_labels_locale_missing:
       "Italian or English isn’t available on this store. Publish it or continue with the available languages.",
     checkout_labels_conflict:
-      "A label changed after the last read. Select “Read fields again from Shopify” before choosing which text to keep.",
+      "A label changed after the last read. Select “Refresh from Shopify” before choosing which text to keep.",
     checkout_labels_confirmation_required:
       "Confirm the comparison before the first automatic label write.",
     checkout_labels_confirmation_pending:
       "Rules were saved. Update the listed labels in Shopify, then confirm them in CF Ready.",
     checkout_labels_stale_digest:
-      "Shopify updated the content during the save. Select “Read fields again from Shopify” and try again.",
+      "Shopify updated the content during the save. Select “Refresh from Shopify” and try again.",
     checkout_labels_partial_sync: "Rules were saved, but some labels need another attempt.",
     checkout_labels_readback_failed:
-      "Shopify didn’t confirm every label. Select “Read fields again from Shopify” before making another change.",
+      "Shopify didn’t confirm every label. Select “Refresh from Shopify” before making another change.",
     address2_restore_conflict:
-      "The second address line changed after the comparison. Select “Read fields again from Shopify” before restoring it.",
+      "The second address line changed after the comparison. Select “Refresh from Shopify” before restoring it.",
     validation_limit_reached:
       "This store already has the maximum number of active checkout checks Shopify allows. Your rules are still saved. Turn off another app’s check in Settings → Checkout, then try again.",
     entitlement_required: "Start the trial or choose a plan to turn on the check.",
@@ -90,6 +90,12 @@ export const en: typeof it = {
       "This store has already used its trial. Choose how to pay to apply the checkout rules again.",
     no_subscription: "There’s no subscription to cancel.",
     cancel_failed: "The cancellation didn’t go through. Try again shortly.",
+    entitlement_write_failed:
+      "We couldn’t update the checkout check. Reload the page to check its status.",
+    entitlement_readback_failed:
+      "Shopify didn’t confirm the update to the checkout check. Reload the page to check its status.",
+    subscription_cancel_failed:
+      "Cancellation hasn’t been confirmed. Reload the page and check your subscription status before trying again.",
     generic: "Something went wrong. Try again; if it keeps failing, contact us.",
   },
   home: {
@@ -119,15 +125,14 @@ export const en: typeof it = {
     activated: "Check turned on in checkout.",
     deactivated: "Check turned off.",
     openOrders: "Open orders",
-    showPlans: "See the options",
+    showPlans: "Trial and plans",
     deactivateConfirm:
       "From now on checkout stops checking the fields. Rules and messages stay saved and you can turn them back on whenever you want.",
     nextConfigure: "Choose which fields to check in checkout.",
     nextActivate: "Your rules are ready. Turn them on to apply them in checkout.",
     nextTestOrder: "Review your next orders to confirm that the rules are applied as expected.",
-    nextStartTrial:
-      "Your rules are ready. Start the free trial whenever you want, or choose a plan now.",
-    nextChoosePlan: "Choose a plan to apply your rules in checkout again.",
+    nextStartTrial: "Your rules are ready. Start your free trial or choose a plan.",
+    nextChoosePlan: "Reactivate your checkout rules.",
     checkInHeading: "Thank you for choosing CF Ready",
     checkInBody:
       "The checkout check is active. If you have feedback on the setup or need help, message us directly.",
@@ -157,17 +162,15 @@ export const en: typeof it = {
     empty: "The message can’t be empty.",
     reset: "Restore default texts",
     resetConfirm: (language: string) =>
-      `The four ${language} messages go back to their default texts. The others don’t change, and it only takes effect once you save.`,
-    appearHeading: "Messages linked to your rules",
-    appearIntro: "While the checkout check is active.",
-    appears: "Can appear",
-    appearsNot: "Does not appear",
+      `The ${language} messages will return to their defaults when you save.`,
+    appearHeading: "Messages for your rules",
+    noneExpected: "Your current rules don’t trigger any messages.",
     languageSelector: "Message language",
     previewHeading: "Message example",
     previewHint:
       "The preview shows the text; its position and appearance at checkout depend on Shopify.",
     editorHeading: "Error messages",
-    previewCurrentFieldLabel: "Current Shopify label",
+    previewCurrentFieldLabel: "General label in Shopify",
     previewProposedFieldLabel: "Label proposed by CF Ready",
     manageLabels: "Edit field labels",
   },
@@ -201,14 +204,12 @@ export const en: typeof it = {
     step1Preview:
       "Choose the rules for deliveries in Italy and preview the messages customers will see.",
     step2Heading: "Choose what to check",
-    step2Body: "You can change these choices whenever you want from Checkout rules.",
     step3Heading: "Rules preview",
     labelsMixedDescription:
       "Mixed mode supports automatic updates and manual checks. “Checkout rules” shows any checks still to complete.",
-    step3Body: "With the rules you selected:",
     step3Messages: "Checkout messages",
     step3MessagesBody:
-      "These messages may appear when checkout data does not meet the selected rules. You can edit them in Italian and English from Customer messages.",
+      "You can edit these messages in Italian and English from “Customer messages”.",
     step3NoMessages:
       "Tax code and PEC are both unmanaged: CF Ready does not show error messages for these fields. You can go back to step 2 to choose what to check.",
     step4Heading: "Summary",
@@ -232,7 +233,7 @@ export const en: typeof it = {
   },
   support: {
     heading: "Support",
-    body: "The person who builds the app answers you directly. You can use the chat or send an email with the technical details already filled in.",
+    body: "The person who builds CF Ready answers you. You can reach us by chat or email.",
     minimizeChat: "Minimize",
     chatTitle: "CF Ready support chat",
     chatFallback: "If the chat does not load, write to",
@@ -240,7 +241,7 @@ export const en: typeof it = {
       "The prefilled email includes your store domain, app version, language and technical status. These details are not sent automatically in chat: you can copy them with “Copy diagnostics”.",
     subject: "CF Ready support",
     chooseCategory: "Choose a topic",
-    requestSupport: "Get support",
+    requestSupport: "Write an email",
     categories: {
       checkout: "Checkout and rules",
       billing: "Plan and payment",
@@ -252,7 +253,7 @@ export const en: typeof it = {
     fieldLanguage: "Language",
     fieldCountry: "Detected country",
     fieldEntitlement: "Trial or plan active",
-    fieldEntitlementKind: "Entitlement type",
+    fieldEntitlementKind: "Access type",
     fieldValidation: "Check active at checkout",
     fieldErrorCode: "Last error code",
     fieldConfigSchema: "Configuration schema version",
@@ -348,17 +349,14 @@ export const en: typeof it = {
     faqHeading: "Frequently asked questions",
     expandAll: "Expand all",
     collapseAll: "Collapse all",
-    asideHeading: "What CF Ready does and doesn’t do",
     asideLinks: "Where to set it up",
-    asideBody:
-      "CF Ready checks the Italian tax code and PEC in Shopify’s native Italian checkout fields according to the rules you choose. It checks the format of the values, not the identity of the person entering them. It doesn’t issue invoices or handle VAT numbers or SDI codes.",
     groups: [
       {
         heading: "Rules and checks",
         entries: [
           {
             q: "What does CF Ready do?",
-            a: "CF Ready checks the Italian tax code (Codice Fiscale) and certified email address (PEC) in Shopify’s native Italian checkout fields. It can leave them unmanaged, check them when optional, or make them required, including requiring PEC only when Company is filled in. It can also align the labels shown to customers. It doesn’t add fields to the theme, issue invoices, or handle VAT numbers or SDI codes.",
+            a: "With CF Ready, you choose when to ask for Codice Fiscale and PEC in Shopify’s native Italian checkout fields. Set rules for each field to check the format when it’s filled in or make it required. You can require PEC when the customer fills in Company in their billing address. You can also align the checkout labels with your rules.",
           },
           {
             id: "taxCodeLabel",
@@ -401,11 +399,11 @@ export const en: typeof it = {
           },
           {
             q: "How do I complete a manual label check?",
-            a: "On “Checkout rules”, choose the language and open the case that needs attention. Follow the displayed steps to check a real checkout and, if necessary, edit the texts in Shopify’s editor. After saving in Shopify, return to CF Ready and select “Read fields again from Shopify”. When the values match, confirm the manual check. “Last read from Shopify” shows when CF Ready read the fields; “Last manual confirmation in checkout” shows when you confirmed the real-checkout check.",
+            a: "On “Checkout rules”, choose the language and open the case that needs attention. Follow the displayed steps to check a real checkout and, if necessary, edit the texts in Shopify’s editor. After saving in Shopify, return to CF Ready and select “Refresh from Shopify”. When the values match, confirm the manual check. “Last read from Shopify” shows when CF Ready read the fields; “Last manual confirmation in checkout” shows when you confirmed the real-checkout check.",
           },
           {
             q: "Why do the tax code or PEC still have a different label?",
-            a: "Check that you selected the correct language and open every case listed under “Checkout text”. A market can inherit the general text or have its own customization. After each Shopify edit, select “Read fields again from Shopify”, then check a real checkout for the affected language and market.",
+            a: "Check that you selected the correct language and open every case listed under “Labels in Italian and English”. A market can inherit the general text or have its own customization. After each Shopify edit, select “Refresh from Shopify”, then check a real checkout for the affected language and market.",
           },
           {
             q: "What happens if I stop label management or uninstall CF Ready?",
@@ -430,12 +428,12 @@ export const en: typeof it = {
             a: "CF Ready runs in Shopify’s online checkout, including accelerated checkouts supported by Shopify. It doesn’t act in POS, on orders created and completed directly in the admin, or on later generations of recurring subscription orders.",
           },
           {
-            q: "What data does CF Ready store?",
-            a: "CF Ready doesn’t receive or store tax codes, PEC addresses, orders, or customer data. It stores the shop configuration, trial and plan status, technical events, and label texts required for synchronization and restoration. Shopify can retain the values entered by customers as part of the order.",
+            q: "What data does CF Ready use?",
+            a: "Codice Fiscale and PEC are checked in Shopify at checkout. With your permission, CF Ready counts the orders that contain each field. If you turn on standardization, it reads and updates the values in Shopify without keeping a copy. CF Ready stores your store settings, trial and plan status, the text needed to restore labels, and technical events.",
           },
           {
             q: "What should I do if something doesn’t look right?",
-            a: "Use “Refresh and check” under “Is the check missing?” on this page to check rules, activation, and plan. Use “Read fields again from Shopify” on Checkout rules to refresh labels. Then check a real checkout for the affected language and market. If the issue remains, select “Copy diagnostics” in the Support box and paste the result into your request.",
+            a: "Use “Refresh and check” under “Is the check missing?” on this page to check rules, activation, and plan. Use “Refresh from Shopify” on Checkout rules to refresh labels. Then check a real checkout for the affected language and market. If the issue remains, select “Copy diagnostics” in the Support box and paste the result into your request.",
           },
         ],
       },
@@ -597,8 +595,7 @@ export const en: typeof it = {
       taxCodePresent: "Shopify shows the Italian tax code field",
       pecPresent: "Shopify shows the PEC field",
       b2bBuyer: "Company account (B2B)",
-      shopifyRejectsTaxCode:
-        "CF Ready accepts this code, but Shopify’s field currently rejects it: the real checkout blocks the order.",
+      shopifyRejectsTaxCode: "Shopify rejects this format at checkout.",
       missingRequiredField: (label: string) =>
         `The “${label}” field is required, but Shopify does not show it in this scenario: the order is blocked at completion.`,
       showMissingFields:
@@ -621,13 +618,13 @@ export const en: typeof it = {
         noChecks: "No checks",
         editing: "Filling in details",
         blocked: "Checkout blocked",
-        ready: "Checkout ready",
+        ready: "CF Ready checks passed",
       },
     },
     labels: {
       heading: "Checkout labels",
       loading: "Reading Shopify labels…",
-      nativeHeading: "Checkout text in all languages",
+      nativeHeading: "Labels in Italian and English",
       permissionsHeading: "Check Shopify labels",
       permissionsBody:
         "To compare labels, CF Ready needs access to translations, languages and markets.",
@@ -659,8 +656,8 @@ export const en: typeof it = {
         partial: "Mixed",
       },
       fieldColumn: "Field",
-      current: "Current field",
-      proposed: "Field after saving",
+      current: "Current text",
+      proposed: "Proposed text",
       language: "Label language",
       italian: "Italian",
       english: "English",
@@ -675,7 +672,7 @@ export const en: typeof it = {
       unpublished: "Language not published.",
       marketAmbiguous:
         "Shopify reports at least one market with an inherited or non-unique configuration. CF Ready groups matching values and identifies the additional checkouts to verify.",
-      refresh: "Read fields again from Shopify",
+      refresh: "Refresh from Shopify",
       refreshComplete: "Fields refreshed from Shopify.",
       lastReadLabel: "Last read from Shopify",
       neverSynced: "No successful read yet",
@@ -698,15 +695,15 @@ export const en: typeof it = {
             ]
           : []),
         "For every case listed, add a product to the cart and continue to checkout. Set Italy as the delivery country and select an Italian address recognized by Shopify: the tax code and PEC fields appear after the address is accepted.",
-        "Compare the Italian tax code and PEC labels with the “Field after saving” value in the CF Ready table.",
+        "Compare the Italian tax code and PEC labels with the “Proposed text” value in the CF Ready table.",
         "If they differ, select “Open the checkout text editor”. In Shopify, under “Checkout language”, select “Edit checkout content”.",
         ...(primary && !market
           ? [
-              "In the editor, select “Search and filter results”. For the tax code, search for the value shown as “Current field” and edit “Checkout localized fields additional information → Tax credential it”.",
-              "For PEC, search for “PEC”, scroll to “Checkout localized fields additional information”, and edit “Tax email it”. Enter the corresponding “Field after saving” for both fields, then select “Save”.",
+              "In the editor, select “Search and filter results”. For the tax code, search for the value shown as “Current text” and edit “Checkout localized fields additional information → Tax credential it”.",
+              "For PEC, search for “PEC”, scroll to “Checkout localized fields additional information”, and edit “Tax email it”. Enter the corresponding “Proposed text” for both fields, then select “Save”.",
               ...(verificationMarkets.length > 0
                 ? [
-                    `If a label differs only in ${verificationMarkets.join(", ")}, select “Translate” in the editor, open the “Translating into…” selector, and choose “Adapt a market”. Open ${verificationMarkets.join(", ")} one at a time with ${language} selected, then under “Checkout and system” use “Filter fields” to find “Tax credential it” or “Tax email it”, enter the corresponding “Field after saving”, and save.`,
+                    `If a label differs only in ${verificationMarkets.join(", ")}, select “Translate” in the editor, open the “Translating into…” selector, and choose “Adapt a market”. Open ${verificationMarkets.join(", ")} one at a time with ${language} selected, then under “Checkout and system” use “Filter fields” to find “Tax credential it” or “Tax email it”, enter the corresponding “Proposed text”, and save.`,
                   ]
                 : []),
             ]
@@ -715,12 +712,12 @@ export const en: typeof it = {
               market
                 ? `Open the “Translating into…” selector and choose “Adapt a market” → ${market} → ${language}.`
                 : `Check that “Translating into ${language}” is selected at the top. If it isn’t, open the “Translating into…” selector and choose ${language} under “Translate for all markets”.`,
-              "Open “Checkout and system”. Under “Filter fields”, search for “Tax credential it” and “Tax email it”, enter the corresponding “Field after saving” for each one, then select “Save”.",
+              "Open “Checkout and system”. Under “Filter fields”, search for “Tax credential it” and “Tax email it”, enter the corresponding “Proposed text” for each one, then select “Save”.",
             ]),
-        "Return to CF Ready and select “Read fields again from Shopify”. When the two values match, the confirmation button becomes available.",
+        "Return to CF Ready and select “Refresh from Shopify”. When the two values match, the confirmation button becomes available.",
       ],
       manualMismatch:
-        "Shopify is still returning a different text. Correct it by following the “Instructions”, then select “Read fields again from Shopify”.",
+        "Shopify is still returning a different text. Correct it by following the “Instructions”, then select “Refresh from Shopify”.",
       openStorefront: "Open storefront",
       openCheckoutContentEditor: "Open the checkout text editor",
       confirmGuided: "Confirm manual verification",
@@ -778,10 +775,10 @@ export const en: typeof it = {
       "PEC is required when the Company field is filled in. Otherwise it’s optional and CF Ready checks it when entered.",
     pecOptional: "PEC can be left empty; if entered, it must use a valid email format.",
     b2bOptional: "In B2B checkouts, required fields are optional.",
-    summaryBlocking: "An Italian customer can’t complete the order without the required fields.",
-    summaryConditional: "PEC is required for Italian orders when the Company field is filled in.",
-    summaryChecking: "What Italian customers enter is checked, but nothing is required.",
+    summaryBlocking: "Customers must fill in the required fields.",
+    summaryConditional: "PEC is required when customers fill in Company in the billing address.",
+    summaryChecking: "CF Ready checks optional fields when customers fill them in.",
     disabled: "The check is turned off, so these rules don’t apply to customers.",
-    lapsed: "Your plan isn’t active, so the check is paused and checkout won’t block orders.",
+    lapsed: "Choose a plan to reactivate CF Ready’s checkout checks.",
   },
 };

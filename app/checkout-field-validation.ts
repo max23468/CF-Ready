@@ -188,7 +188,7 @@ const taxCodeHints = {
   it: {
     vatPrefix: "Sembra una Partita IVA: inserisci il Codice Fiscale senza il prefisso IT.",
     separators: "Scrivilo senza spazi, punti o trattini.",
-    length: "Deve avere 16 caratteri oppure 11 cifre.",
+    length: "Controlla di aver scritto il Codice Fiscale per intero.",
     characters: "Usa solo lettere e numeri.",
     date_structure: "Controlla l’ordine di lettere e numeri e la data di nascita.",
     check_character: "Controlla ogni carattere: l’ultimo non corrisponde agli altri.",
@@ -196,7 +196,7 @@ const taxCodeHints = {
   en: {
     vatPrefix: "This looks like a VAT number: enter the tax code without the IT prefix.",
     separators: "Enter it without spaces, dots, or hyphens.",
-    length: "It must have 16 characters or 11 digits.",
+    length: "Make sure you entered your full Italian tax code.",
     characters: "Use only letters and numbers.",
     date_structure: "Check the order of letters and numbers and the date of birth.",
     check_character: "Check each character: the last one does not match the others.",

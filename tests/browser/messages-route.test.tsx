@@ -7,7 +7,7 @@ import { click, dispatch } from "./render";
 import { router, mount, labelSlot } from "./route-support";
 
 describe("Messaggi", () => {
-  test("raggruppa i messaggi per disponibilità in IT/EN senza gruppi vuoti", async () => {
+  test("elenca solo i messaggi previsti dalle regole in IT e EN", async () => {
     for (const locale of ["it", "en"] as const) {
       for (const rules of [
         DEFAULT_CONFIG.rules,
@@ -23,21 +23,16 @@ describe("Messaggi", () => {
         const view = await mount(<CustomerMessages />);
         const aside = view.container.querySelector('s-stack[slot="aside"]')!;
         const copy = texts(locale).messages;
-        const groups = [...aside.querySelectorAll("s-unordered-list")];
-        expect(groups).toHaveLength(rules.taxCode === "optional_validated" ? 2 : 1);
         const available =
           rules.taxCode === "unmanaged"
             ? []
             : rules.taxCode === "optional_validated"
               ? [copy.taxCodeInvalid]
               : [copy.taxCodeRequired, copy.taxCodeInvalid, copy.pecRequired, copy.pecInvalid];
-        const shown = groups.find(
-          (group) => group.parentElement!.querySelector("s-heading")!.textContent === copy.appears,
+        expect([...aside.querySelectorAll("s-list-item")].map((item) => item.textContent)).toEqual(
+          available,
         );
-        expect(
-          [...(shown?.querySelectorAll("s-list-item") ?? [])].map((item) => item.textContent),
-        ).toEqual(available);
-        expect(aside.querySelectorAll("s-list-item")).toHaveLength(4);
+        expect(aside.textContent?.includes(copy.noneExpected)).toBe(available.length === 0);
         expect(aside.querySelector("s-badge")).toBeNull();
         await view.unmount();
       }
@@ -54,8 +49,10 @@ describe("Messaggi", () => {
     const view = await mount(<CustomerMessages />);
     const preview = view.container.querySelector(".customer-messages-preview")!;
     const copy = texts("it").messages;
-    expect(preview.textContent).not.toContain(copy.appearIntro);
-    expect(view.container.textContent?.split(copy.appearIntro)).toHaveLength(2);
+    expect(preview.textContent).not.toContain(copy.appearHeading);
+    expect(
+      view.container.querySelectorAll(`s-section[heading="${copy.appearHeading}"]`),
+    ).toHaveLength(1);
     expect(view.container.textContent?.split(copy.previewHint)).toHaveLength(2);
     expect(view.container.querySelectorAll('s-link[href="/app/rules"]')).toHaveLength(2);
     expect(view.container.querySelector(".customer-messages-preview__local s-icon")).toBeNull();
