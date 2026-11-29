@@ -14,6 +14,13 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 - Il sito mostra i prezzi ricorrenti in euro, anche nel JSON-LD, e il pagamento
   unico su richiesta. La galleria offre ritagli per telefono e ingrandimento.
   L’apertura mostra una correzione del Codice Fiscale e le pagine 404 rimandano alle guide.
+- Il sito ha una pagina indice delle Guide in italiano e in inglese; menu,
+  percorso e pagina 404 puntano lì.
+- La Home mostra la valutazione e tre recensioni dello Shopify App Store,
+  riportate anche nei dati strutturati.
+- Le Guide mostrano la data di pubblicazione accanto a quella di aggiornamento.
+- Title della Home più chiaro, logo nei dati strutturati, schermate più leggere
+  su mobile e date della sitemap aggiornate.
 
 ## 2.12.3 — in preparazione
 

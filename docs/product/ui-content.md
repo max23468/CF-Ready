@@ -552,12 +552,20 @@ installazione (D-140). La galleria usa schermate reali dell’app per ciascuna
 lingua, con dettagli leggibili su mobile e ingrandimento nella pagina. La Home
 pubblica il listino ricorrente dei nuovi store, in euro, sia nella pagina sia nelle
 offerte del JSON-LD (D-239). Per il pagamento unico indica «Su richiesta».
+La Home mostra anche la valutazione media e il numero di recensioni della listing,
+con il link alle recensioni, e tre citazioni brevi e testuali con nome dello store e
+data, nella lingua originale (D-240); valutazione e numero si aggiornano quando
+cambiano nella listing.
 I dati strutturati descrivono solo ciò che la pagina mostra. La Home usa
-`Organization`, `WebSite`, `SoftwareApplication` e `FAQPage`. Le Guide usano
+`Organization` con logo, `WebSite`, `SoftwareApplication` con `aggregateRating` e
+`review` per le sole citazioni visibili, e `FAQPage`. Le Guide usano
 `BreadcrumbList`, `Article` e `FAQPage`. Le domande coincidono con quelle visibili.
+Le pagine indice `/guide/` e `/en/guides/`, verso cui puntano menu, percorso e 404,
+usano `BreadcrumbList` e `CollectionPage`.
 
 Le Guide rispondono a una domanda reale dei merchant, con la frase cercata all'inizio del
-titolo, e mostrano la data di aggiornamento. Una Guida nuova arriva ogni due settimane,
+titolo, e mostrano la data di pubblicazione e quella di aggiornamento, le stesse dei dati
+strutturati. Una Guida nuova arriva ogni due settimane,
 scelta dalle ricerche lette ogni lunedì in Search Console e Bing (D-224); ogni Guida
 entra nella sitemap, con `lastmod`, e in `llms.txt` nella stessa modifica.
 

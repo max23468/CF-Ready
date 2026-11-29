@@ -661,6 +661,32 @@ figcaption {
   line-height: var(--cf-leading-small);
 }
 
+/* Citazioni brevi dalle recensioni dello Shopify App Store, con store e data. */
+.reviews {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--cf-space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reviews figure {
+  block-size: 100%;
+  padding: var(--cf-space-6);
+  border: var(--cf-border-subtle);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-color-surface);
+}
+
+.reviews blockquote {
+  margin: 0;
+}
+
+.reviews blockquote p {
+  margin: 0;
+}
+
 .guide-list {
   margin: 0;
   padding: 0;
