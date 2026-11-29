@@ -6,6 +6,33 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Schermate italiane del sito 2.12.2
+
+Il 29 novembre 2026 Codex ha verificato il commit
+`d521da3be25938f3167fe63ccf8e5285f24c3ce9` (tree
+`23e85009cf0e6b471c938bbd557727912b87c7a3`) con Shopify CLI e ruleset
+5.1.0, nelle configurazioni Development e Production.
+
+La verifica incrementale ha esaminato rendering e CSP. La Home italiana
+punta a tre WebP statici dello stesso dominio, senza input, script o
+contenuto attivo. I ritagli escludono identificativi e diagnostica.
+Nel lockfile cambia soltanto la versione del progetto, senza dipendenze
+aggiunte o segreti. I manifest Shopify sono invariati.
+Gli altri esiti e le evidenze sulle occorrenze immutate sono riusati dalla
+review di `813efd227973251a8832bab0aafa7f8425c54088`.
+
+La CLI ha analizzato 398 file e confermato le versioni dei 36 controlli
+agente e le 10 occorrenze già motivate. Le due review combinate sono
+valide, con `scopeDiffers: false` e nessun controllo mancante. Prove in
+`cf-ready-publications/security-2122-d521da3/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `7b0df19dc0eeb97ff3e1b1658c3d4500fca1df82a2fc6dd7aef73d0fbeeb2870` |
+| Scansione Development | `1136cb7540a1c7306253978fee83aca2be10a02c709df8cf33a25888c26c0444` |
+| Record agente Production | `252b38db7f237c7ec42f9a8e69ac0516524380d1607041acb46f6b06079039c1` |
+| Scansione Production | `ba121776bb40c4b0f742439efedf7ff4cd6a4fd667c3df8a51236dc3187c1ae3` |
+
 ## Revisione dei testi 2.12.1
 
 Il 29 novembre 2026 Codex ha verificato il commit
