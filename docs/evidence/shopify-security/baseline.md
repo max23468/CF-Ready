@@ -6,6 +6,37 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Simulatore, Guida, messaggi e sito 2.13.0
+
+Il 29 novembre 2026 Codex ha verificato il commit
+`ea7396dcfb1f8bdf1e9efe98732e42d6f7933375` (tree
+`47b19f8999304279eb541ad8575e3af703847de9`) con Shopify CLI e ruleset
+5.1.0, nella configurazione Development.
+
+La review incrementale ha ripetuto i controlli su autenticazione, sessioni,
+ambito del negozio, riscrittura delle configurazioni, accessi e credenziali
+delle route interessate. L'autenticazione precede la lettura dei moduli e
+l'identità del negozio deriva dalla sessione. Il ripristino dei messaggi modifica
+la bozza locale e usa il salvataggio autenticato esistente. Le ricerche e il
+simulatore elaborano i dati nel browser e i testi sono resi da React e Polaris.
+La galleria del sito usa collegamenti relativi a immagini statiche e assegna
+le didascalie con `textContent`. Le policy CSP e i manifest Shopify sono
+invariati. Il lockfile cambia soltanto per la versione del progetto. Gli altri
+esiti provengono dalla review di `2a85593bde8293da141ea2b29d58e015a6969b68`.
+
+La CLI ha analizzato 399 file. Le 10 occorrenze deterministiche note
+coincidono per controllo, file e riga e restano valutate dalla CI tramite
+`known-deterministic-findings.json`. La review ha riconfermato le motivazioni
+esistenti e completato tutti i 36 controlli agente. Il record combinato è
+valido, con `scopeDiffers: false` e nessun controllo mancante. Prove in
+`cf-ready-publications/security-2130-ea7396d/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `29d42df6f65afee9c18b3097b0490db2c084d06f89f974e1d45441c5298b4683` |
+| Scansione Development | `cb4d8eb1d10c4f1451686929951c9f15335fec99fbdc276f2e0c1ab9e3a5a146` |
+| Review Development | `1cfb98ef91e439ff6df1d9e1b7bb5030421647689a9fb3ac2c0d1e4e590f5a23` |
+
 ## Schermate inglesi del sito 2.12.3
 
 Codex ha verificato il commit `2a85593bde8293da141ea2b29d58e015a6969b68`
