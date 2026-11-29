@@ -189,6 +189,10 @@ export default function Guide() {
     }
   };
 
+  const answerFor = (entry: { id?: string; a: string }) =>
+    entry.id === "billing" && diagnostics.entitlementKind === "complimentary"
+      ? t.guide.complimentaryBillingAnswer
+      : entry.a;
   const terms = searchableFaqText(faqQuery).split(" ").filter(Boolean);
   const faqGroups = terms.length
     ? t.guide.groups
@@ -197,7 +201,7 @@ export default function Guide() {
           entries: group.entries.filter((entry) => {
             const content = [
               entry.q,
-              entry.a,
+              answerFor(entry),
               "aliases" in entry ? entry.aliases : "",
               ...("steps" in entry && Array.isArray(entry.steps) ? entry.steps : []),
             ].join(" ");
@@ -335,13 +339,7 @@ export default function Guide() {
                           summary={<span className="guide-faq__question">{entry.q}</span>}
                         >
                           <div className="guide-faq__answer">
-                            <s-paragraph color="subdued">
-                              {"id" in entry &&
-                              entry.id === "billing" &&
-                              diagnostics.entitlementKind === "complimentary"
-                                ? t.guide.complimentaryBillingAnswer
-                                : entry.a}
-                            </s-paragraph>
+                            <s-paragraph color="subdued">{answerFor(entry)}</s-paragraph>
                           </div>
                         </Disclosure>
                       )}

@@ -274,6 +274,13 @@ describe("Guida", () => {
     const faq = view.container.querySelector("#faq")!.textContent!;
     expect(faq).toContain(it.guide.complimentaryBillingAnswer);
     expect(faq).not.toContain("14 giorni");
+    const search = view.container.querySelector("s-search-field")!;
+    search.value = "omaggio permanente";
+    await dispatch(search, new Event("input", { bubbles: true }));
+    expect(view.container.querySelectorAll("#faq details")).toHaveLength(1);
+    expect(view.container.querySelector("#faq")!.textContent).toContain(
+      it.guide.complimentaryBillingAnswer,
+    );
   });
 
   test("espande FAQ, cambia categoria e registra copia riuscita o fallita", async () => {
