@@ -1634,8 +1634,10 @@ test("il sito italiano e inglese mantiene il contratto pubblico essenziale", () 
     assert.equal((italian.match(/<h2>/g) ?? []).length, (english.match(/<h2>/g) ?? []).length);
   }
 
-  assert.match(pairs[2][0], /non viene inviato ai nostri sistemi, non viene registrato/);
-  assert.match(pairs[2][1], /never sent to our systems, never logged/);
+  assert.match(pairs[2][0], /non vengono inviati a CF Ready, registrati o conservati/);
+  assert.match(pairs[2][1], /does not receive, log or store the values entered/);
+  assert.match(pairs[2][0], /Conteggi degli ordini\.<\/strong>[^<]+senza leggerne i valori/);
+  assert.match(pairs[2][1], /Order counts\.<\/strong>[^<]+without reading the values/);
   assert.match(pairs[3][0], /cancella automaticamente l’abbonamento ricorrente/);
   assert.match(pairs[3][1], /automatically cancels the recurring subscription/);
   assert.deepEqual(

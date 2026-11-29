@@ -21,7 +21,7 @@ export function homeNextStep(
   if (state !== "entitled") {
     return planBannerVisible
       ? null
-      : { text: t.home.nextChoosePlan, href: null, label: t.home.showPlans };
+      : { text: t.home.nextChoosePlan, href: null, label: t.trialContinuity.choosePlan };
   }
   if (!configured) return configure;
   return data.validationEnabled

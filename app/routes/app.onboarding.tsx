@@ -298,31 +298,28 @@ function OnboardingIntroduction({ t }: { t: OnboardingCopy }) {
 function OnboardingRules(props: CurrentStepProps) {
   const { saved, t } = props;
   return (
-    <>
-      <s-paragraph>{t.onboarding.step2Body}</s-paragraph>
-      <s-stack direction="block" gap="large">
-        <s-stack direction="block" gap="small-300">
-          <s-heading>{t.rules.taxCodeLabel}</s-heading>
-          <RuleModeChoiceList
-            name="taxCode"
-            label={t.rules.taxCodeLabel}
-            modes={TAX_CODE_RULE_MODES}
-            selected={saved.rules.taxCode}
-            copy={t.rules.taxCode}
-          />
-        </s-stack>
-        <s-stack direction="block" gap="small-300">
-          <s-heading>{t.rules.pecLabel}</s-heading>
-          <RuleModeChoiceList
-            name="pec"
-            label={t.rules.pecLabel}
-            modes={PEC_RULE_MODES}
-            selected={saved.rules.pec}
-            copy={t.rules.pec}
-          />
-        </s-stack>
+    <s-stack direction="block" gap="large">
+      <s-stack direction="block" gap="small-300">
+        <s-heading>{t.rules.taxCodeLabel}</s-heading>
+        <RuleModeChoiceList
+          name="taxCode"
+          label={t.rules.taxCodeLabel}
+          modes={TAX_CODE_RULE_MODES}
+          selected={saved.rules.taxCode}
+          copy={t.rules.taxCode}
+        />
       </s-stack>
-    </>
+      <s-stack direction="block" gap="small-300">
+        <s-heading>{t.rules.pecLabel}</s-heading>
+        <RuleModeChoiceList
+          name="pec"
+          label={t.rules.pecLabel}
+          modes={PEC_RULE_MODES}
+          selected={saved.rules.pec}
+          copy={t.rules.pec}
+        />
+      </s-stack>
+    </s-stack>
   );
 }
 
@@ -330,7 +327,6 @@ function OnboardingPreview({ saved, t }: { saved: OnboardingData; t: OnboardingC
   const messages = MESSAGE_KEYS.filter((key) => messageAppears(saved.rules, key));
   return (
     <>
-      <s-paragraph>{t.onboarding.step3Body}</s-paragraph>
       {describeCheckout({ rules: saved.rules, status: "active" }, saved.locale).map((line) => (
         <s-paragraph key={line}>{line}</s-paragraph>
       ))}

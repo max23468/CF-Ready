@@ -98,6 +98,9 @@ Il Partner Dashboard resta autorevole per i file effettivamente pubblicati.
 
 ## Sito pubblico
 
-L’inserimento degli screenshot nella Home del sito richiede un task dedicato
-che scelga immagini e layout; questa consegna aggiorna soltanto i materiali
-locali della listing.
+La Home mostra tre schermate dell’app: stato del controllo, regole e simulatore.
+Per la revisione dei testi della 2.12.1, ricatturale dall’app aggiornata in
+italiano e inglese e usa in ogni pagina le immagini nella lingua corrispondente.
+Per la listing, sostituisci nelle due gallerie gli screenshot in cui compaiono
+i testi rivisti, a partire da Home, Messaggi, Regole, Simulatore e Assistenza.
+Segui le verifiche sullo store reale previste per l’ambiente pubblicato.

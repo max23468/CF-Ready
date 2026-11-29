@@ -6,6 +6,34 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Revisione dei testi 2.12.1
+
+Il 29 novembre 2026 Codex ha verificato il commit
+`813efd227973251a8832bab0aafa7f8425c54088` (tree
+`9e4b65f4060b69d19241841a563aa8db6c972f9e`) con Shopify CLI e ruleset
+5.1.0, nelle configurazioni Development e Production.
+
+La review incrementale ha verificato i confini delle route modificate, il
+rendering delle stringhe localizzate, i link e i dati strutturati del sito.
+Le route conservano l'autenticazione e le operazioni esistenti. I nuovi
+contenuti sono stringhe fisse e i dati strutturati non interpolano input.
+Gli esiti fuori diff provengono dalla review di `a7eb60026038b182e55f5281160b0ac2e80bc775`.
+I manifest dei due ambienti mantengono scope e topic dei webhook. Le
+differenze riguardano l'identità dell'app, gli URL e il loro aggiornamento
+automatico in Development.
+
+La CLI ha analizzato 398 file e confermato le versioni dei 36 controlli
+agente e le 10 occorrenze deterministiche già motivate. Le due review
+combinate sono valide, con `scopeDiffers: false` e nessun controllo
+mancante. Prove in `cf-ready-publications/security-2121-813efd2/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `4d21e0c133719e9639c41eb6e21c0faf174e1b472e66d7f15b733e389e20bac0` |
+| Scansione Development | `59d4b13eafd7974e6024e417b2b73e9bfebdb261730999025d0ade58791165b1` |
+| Record agente Production | `10b93567aa6bfc66ea1ad40088af601d3f427e284d73aa5ad46c3314ea110660` |
+| Scansione Production | `c437a543383d41988099b1d66b1c1c9c66f53e04d5d868cf987a20993a6a1dc8` |
+
 ## Rifiniture di Home e onboarding Development 2.12.0
 
 Il 28 novembre 2026 Codex ha verificato il commit

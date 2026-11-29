@@ -53,23 +53,22 @@ text that repeats the tagline is useless to someone who cannot see the image.
 
 ## App details
 
-> Prevent Italian orders with missing or invalid Codice Fiscale (Tax ID). For Codice
-> Fiscale and PEC, choose whether to leave them unmanaged, make them optional or
-> required; you can require PEC when the customer fills in Company. CF Ready
-> uses Shopify’s native checkout fields: configure and preview rules before
-> activation, with no code or Shopify Plus. Checks apply only to Italy. We never
-> store tax data and, if the app fails, checkout stays open. Validation is formal,
-> not identity-based
+> CF Ready checks Codice Fiscale and PEC in Shopify’s native Italian checkout
+> fields. For each field, choose whether to leave it as it is, check it when
+> the customer fills it in, or make it required. You can require PEC when the
+> customer fills in Company in their billing address. Customize messages in
+> Italian and English and try your rules in the simulator before you turn them
+> on.
 
-**489/500 characters.**
+**381/500 characters.**
 
 ## Key features
 
-1. `Prevent Italian orders without a formally valid Codice Fiscale (Tax ID).`
+1. `Require PEC when the customer fills in the Company field.`
 2. `Configure Codice Fiscale and PEC with separate rules.`
 3. `Preview rules and messages in the simulator before activation.`
 4. `Works with no code, theme changes, or Shopify Plus.`
-5. `We never store customers' tax data.`
+5. `Customize customer messages in Italian and English.`
 
 ## Search terms
 

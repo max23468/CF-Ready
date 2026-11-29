@@ -53,7 +53,7 @@
 
       <h2>2. Who this policy is for</h2>
       <p>This policy describes the processing that concerns <strong>the merchant</strong>, meaning whoever installs and uses CF Ready in their Shopify store, and visitors to this website.</p>
-      <p>Your <strong>customers’</strong> data is a different matter, and worth stating plainly. During the Codice Fiscale and PEC check at checkout, the value entered is never sent to our systems, never logged and never stored. Only if you turn on standardization in orders does CF Ready process these two values for the time needed to update them in Shopify, without storing them. For customer data, the merchant remains the data controller and Shopify is the infrastructure provider.</p>
+      <p>Codice Fiscale and PEC are checked in Shopify at checkout. CF Ready does not receive, log or store the values entered during the checkout check. The merchant remains the controller of customer data and Shopify provides the infrastructure.</p>
 
       <h2>3. Data we process</h2>
       <p>We process only what is needed to run the app on your store.</p>
@@ -62,17 +62,17 @@
         <li><strong>Shopify API credentials</strong>: session tokens, stored encrypted and used solely to operate on your store.</li>
         <li><strong>App configuration</strong>: the rules you chose for Codice Fiscale and PEC, the messages shown to customers, the state of the guided setup and whether the check is active.</li>
         <li><strong>Checkout labels</strong>: enabled languages and markets and translation text for the Codice Fiscale, PEC and second address line fields. When you ask CF Ready to manage or restore them, we retain the text needed to do so.</li>
-        <li><strong>Standardized tax code and PEC in orders</strong>, only if you turn the option on: CF Ready processes the Codice Fiscale and PEC of new orders and of orders from the last 60 days to save them in Shopify in a consistent format, without storing them; we only record how many orders were updated and aggregate statistics on the use of the two fields, without their values.</li>
+        <li><strong>Order counts.</strong> With your permission, CF Ready reads which orders contain a Codice Fiscale and which contain a PEC, without reading the values.</li>
+        <li><strong>Standardization in orders.</strong> If you turn this on, CF Ready reads Codice Fiscale and PEC in new orders and orders placed in the last 60 days. It updates them directly in Shopify without storing them. We record how many orders were updated and aggregate usage statistics for the two fields, without their values.</li>
         <li><strong>Commercial status</strong>: trial start and expiry, payment mode and subscription status, technical references provided by Shopify.</li>
         <li><strong>Technical records</strong>: essential events such as installation, uninstallation, check activation, error codes and receipts of the messages Shopify sends us.</li>
         <li><strong>App performance metrics</strong>: load time and responsiveness of the app’s pages in the Shopify admin (Core Web Vitals), with app version, app section and connection country.</li>
         <li><strong>Support requests</strong>: the content of email or chat messages and the contact details you provide to receive a reply. When you open the chat, the support chat provider also receives technical browser connection data.</li>
       </ul>
 
-      <h2>4. Data we do not process</h2>
-      <p>By design, the app does not store:</p>
+      <h2>4. Data we do not store</h2>
       <ul>
-        <li>your customers’ Codice Fiscale values and PEC addresses, which it reads only for the order features you turn on;</li>
+        <li>your customers’ Codice Fiscale values and PEC addresses, which CF Ready reads only if you turn on standardization;</li>
         <li>line items, amounts and other order data, which it does not read;</li>
         <li>customer records and addresses;</li>
         <li>products, catalogues and inventory;</li>

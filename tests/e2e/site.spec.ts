@@ -123,7 +123,7 @@ test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Codice Fiscale obbligatorio e validato nel checkout.",
+      name: "Rendi obbligatorio il Codice Fiscale al checkout Shopify",
     }),
   ).toBeVisible();
   const skipLink = page.getByRole("link", { name: "Vai al contenuto" });
@@ -252,7 +252,7 @@ test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Make Codice Fiscale required and validated at checkout.",
+      name: "Require Codice Fiscale at Shopify checkout",
     }),
   ).toBeVisible();
 

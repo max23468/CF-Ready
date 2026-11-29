@@ -64,15 +64,15 @@ export const DEFAULT_CONFIG: CheckoutConfig = {
   messages: {
     it: {
       taxCodeRequired: "Inserisci il Codice Fiscale per completare l’ordine.",
-      taxCodeInvalid: "Il Codice Fiscale inserito non è formalmente valido. Controllalo e riprova.",
+      taxCodeInvalid: "Controlla la correttezza del Codice Fiscale.",
       pecRequired: "Inserisci l’indirizzo PEC per completare l’ordine.",
-      pecInvalid: "L’indirizzo PEC inserito non ha un formato email valido.",
+      pecInvalid: "Controlla la correttezza dell’indirizzo PEC.",
     },
     en: {
       taxCodeRequired: "Enter your Italian tax code to complete the order.",
-      taxCodeInvalid: "The Italian tax code entered is not formally valid. Check it and try again.",
+      taxCodeInvalid: "Check that your Italian tax code is correct.",
       pecRequired: "Enter your certified email address (PEC) to complete the order.",
-      pecInvalid: "The certified email address (PEC) does not have a valid email format.",
+      pecInvalid: "Check that your certified email address (PEC) is correct.",
     },
   },
 };
