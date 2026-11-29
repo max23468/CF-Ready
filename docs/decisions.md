@@ -73,7 +73,7 @@ Documento di tema: [billing.md](product/billing.md).
 | D-053…D-055 | Rimborso una tantum manuale; pagamento unico legato allo store e comprensivo degli aggiornamenti. | Eccezioni valutate a mano; nessuna frammentazione. |
 | D-056…D-061 | Prezzi per generazione (lancio, bilanciato, futuro solo con più valore), mantenuti durante il rapporto e nei cambi di piano, anche per le prove iniziate in promozione. | Premia chi arriva prima senza aumenti legati al solo tempo. |
 | D-129 | In Production addebiti reali; i diritti si leggono da Shopify senza filtrare il flag test. | Il reviewer deve vedere il piano attivo. |
-| D-131, D-207 | Addebiti sempre in EUR; il controvalore USD in listing è il più piccolo importo in `,x9` la cui stima Shopify in euro supera l'addebito di almeno lo 0,5%. | Prezzo unico; la stima in euro della listing non scende sotto l'addebito. |
+| D-131, D-238 | Addebiti in EUR. Nella scheda Shopify App Store la stima in euro deve coincidere con l’addebito o restare di poco inferiore. | Evita che la vetrina mostri un prezzo superiore a quello dell’app. La sezione prezzi indica anche l’importo esatto. |
 | D-135 | Omaggi permanenti assegnati dall'owner, senza charge Shopify. | Lo store dell'owner usa l'app senza pagarla. |
 | D-221 | Dalla 2.8.0 le nuove prove ricevono il prezzo bilanciato; il pagamento unico esce dal listino e l'owner lo assegna al singolo store a un prezzo concordato. Restiamo su Manual Pricing. | App Pricing ha solo prezzi in USD, convertiti con l'1,5% a carico del merchant o dell'owner, e nessuna una tantum. |
 | D-160 | Il ciclo periodico rilegge il billing e aggiorna il diritto nel metafield. | I rinnovi Shopify non inviano webhook. |
