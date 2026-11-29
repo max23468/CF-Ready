@@ -37,7 +37,7 @@ export function syncPublicPricing(html, locale, plans) {
   };
   const pageUrl = locale === "it" ? "https://cfready.it/#prezzo" : "https://cfready.it/en/#pricing";
   let updated = html;
-  const offers = Object.entries(plans).map(([kind, { amount, currency, interval }]) => {
+  const offers = Object.entries(plans).map(([kind, { amount, currency }]) => {
     const marker = new RegExp(`(<strong data-plan-price="${kind}">)[^<]*(</strong>)`);
     if (!marker.test(html)) throw new Error(`Importo ${kind} assente dalla Home ${locale}.`);
     const amountText = new Intl.NumberFormat(locale, { style: "currency", currency }).format(
@@ -50,13 +50,6 @@ export function syncPublicPricing(html, locale, plans) {
       url: pageUrl,
       price: amount,
       priceCurrency: currency,
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: amount,
-        priceCurrency: currency,
-        unitCode: interval === "ANNUAL" ? "ANN" : "MON",
-        billingIncrement: 1,
-      },
     };
   });
   const structuredData = /(<script type="application\/ld\+json">)([^<]+)(<\/script>)/;
