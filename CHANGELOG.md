@@ -5,6 +5,11 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.12.2 — in preparazione
+
+- Aggiornate le schermate di Home, Regole e Simulatore nella pagina italiana
+  del sito. Le schermate provengono dall’app in Production.
+
 ## 2.12.1 — in preparazione
 
 - Rivisti in italiano e inglese i testi dell’app, del checkout e del sito.
