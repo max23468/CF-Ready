@@ -70,12 +70,12 @@ test("soltanto il successo con readback evita la seconda lettura della pagina", 
 test("l'anteprima distingue l'etichetta attuale da quella proposta in entrambe le lingue", () => {
   expect(texts("it").messages).toMatchObject({
     previewHeading: "Esempio del messaggio",
-    previewCurrentFieldLabel: "Etichetta attuale di Shopify",
+    previewCurrentFieldLabel: "Etichetta generale in Shopify",
     previewProposedFieldLabel: "Etichetta proposta da CF Ready",
   });
   expect(texts("en").messages).toMatchObject({
     previewHeading: "Message example",
-    previewCurrentFieldLabel: "Current Shopify label",
+    previewCurrentFieldLabel: "General label in Shopify",
     previewProposedFieldLabel: "Label proposed by CF Ready",
   });
 });

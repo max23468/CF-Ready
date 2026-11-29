@@ -11,8 +11,8 @@ import {
 import { quoteLabel, texts } from "../../app/i18n";
 
 test("l'azione di assistenza è esplicita in italiano e inglese", () => {
-  expect(texts("it").support.requestSupport).toBe("Richiedi assistenza");
-  expect(texts("en").support.requestSupport).toBe("Get support");
+  expect(texts("it").support.requestSupport).toBe("Scrivi un’email");
+  expect(texts("en").support.requestSupport).toBe("Write an email");
 });
 
 test("la recensione si chiede solo alle condizioni di ui-content.md, Recensioni", () => {

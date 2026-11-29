@@ -55,23 +55,22 @@ elettronica, fuori perimetro (BFS 4.3.1, 30 ottobre 2026).
 
 ## Dettagli app
 
-> Evita ordini italiani con Codice Fiscale mancante o non valido. Scegli per
-> Codice Fiscale e PEC se non gestirli, renderli facoltativi o obbligatori; puoi
-> richiedere la PEC quando il cliente compila Azienda. CF Ready usa i campi
-> nativi del checkout: configuri e provi le regole prima di attivarle, senza
-> codice né Shopify Plus. I controlli valgono solo per l’Italia. Non conserviamo
-> i dati fiscali e, se l’app ha errori, il checkout resta aperto.
-> La verifica è formale, non anagrafica.
+> CF Ready controlla Codice Fiscale e PEC nei campi nativi del checkout
+> italiano di Shopify. Scegli per ogni campo se lasciarlo com’è, controllarlo
+> quando il cliente lo compila o renderlo obbligatorio. Puoi richiedere la PEC
+> quando il cliente compila Azienda nell’indirizzo di fatturazione.
+> Personalizza i messaggi in italiano e inglese e prova le regole nel
+> simulatore prima di attivarle.
 
-**484/500 caratteri.**
+**387/500 caratteri.**
 
 ## Punti in evidenza
 
-1. `Evita ordini italiani senza un Codice Fiscale formalmente valido.`
+1. `Richiedi la PEC quando il cliente compila il campo Azienda.`
 2. `Configura Codice Fiscale e PEC con regole separate.`
 3. `Prova regole e messaggi nel simulatore prima di attivarli.`
 4. `Funziona senza codice, modifiche al tema o Shopify Plus.`
-5. `Non conserviamo i dati fiscali dei clienti.`
+5. `Personalizza i messaggi al cliente in italiano e inglese.`
 
 ## Ricerca e SEO
 

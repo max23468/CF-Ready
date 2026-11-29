@@ -12,11 +12,20 @@ describe("contratto errori applicativi", () => {
     expect(parseAppErrorCode(null)).toBeNull();
   });
 
-  test("usa il copy localizzato quando esiste e il fallback per errori interni o futuri", () => {
-    const errors = texts("it").errors;
-    expect(localizedError(errors, "validation_locked")).toBe(errors.validation_locked);
-    expect(localizedError(errors, "entitlement_write_failed")).toBe(errors.generic);
-    expect(localizedError(errors, "future_error")).toBe(errors.generic);
+  test("usa i messaggi specifici per gli errori noti e il fallback per quelli futuri", () => {
+    for (const locale of ["it", "en"] as const) {
+      const errors = texts(locale).errors;
+      for (const code of [
+        "validation_locked",
+        "entitlement_write_failed",
+        "entitlement_readback_failed",
+        "subscription_cancel_failed",
+      ] as const) {
+        expect(localizedError(errors, code)).toBe(errors[code]);
+        expect(errors[code]).not.toBe(errors.generic);
+      }
+      expect(localizedError(errors, "future_error")).toBe(errors.generic);
+    }
   });
 
   test("non trasforma un errore persistito sconosciuto in assenza di errore", () => {

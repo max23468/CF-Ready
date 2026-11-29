@@ -89,7 +89,7 @@ test("una Validation attiva senza piano non viene descritta come disattivata", (
 test("la Home descrive lo stato reale prima delle regole", () => {
   const rules = { taxCode: "required_validated", pec: "unmanaged" } as const;
 
-  expect(homeCheckoutSummary({ rules, status: "active" }, "it")).toContain("non completa l’ordine");
+  expect(homeCheckoutSummary({ rules, status: "active" }, "it")).toContain("campi obbligatori");
   expect(homeCheckoutSummary({ rules, status: "disabled" }, "it")).toBe(
     texts("it").checkout.disabled,
   );

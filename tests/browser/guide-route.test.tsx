@@ -30,7 +30,7 @@ describe("Guida", () => {
     expect(document.activeElement).toBe(answer.querySelector("summary"));
     expect(answer.querySelectorAll("s-ordered-list s-list-item")).toHaveLength(3);
     expect(answer.textContent).toContain("Tax credential it");
-    expect(answer.textContent).not.toMatch(/B2B locations|Rileggi i campi da Shopify/);
+    expect(answer.textContent).not.toMatch(/B2B locations|Aggiorna da Shopify/);
 
     const editorUrl = "shopify://admin/themes/42/language?category=checkout+%26+system&query=CF";
     router.fetcher.data = { editorUrl };

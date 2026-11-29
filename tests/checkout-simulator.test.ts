@@ -103,7 +103,7 @@ test("il simulatore mostra i messaggi configurati effettivi", () => {
     `${messages.taxCodeInvalid} Sembra una Partita IVA: inserisci il Codice Fiscale senza il prefisso IT.`,
   );
   expect(simulatorErrorMessage(messages, "taxCode", "invalid", true, "RSSMRA85T10A56")).toBe(
-    `${messages.taxCodeInvalid} It must have 16 characters or 11 digits.`,
+    `${messages.taxCodeInvalid} Make sure you entered your full Italian tax code.`,
   );
   expect(simulatorErrorMessage(messages, "pec", "required", true)).toBe(messages.pecRequired);
   expect(simulatorErrorMessage(messages, "pec", "invalid", true, "mario@", "it")).toBe(

@@ -706,7 +706,7 @@ test("Polaris reale: assistenza compatta e disponibilità vicino agli editor su 
       // BFS 4.1.2: il riepilogo laterale resta raggiungibile a ogni larghezza.
       const aside = view.container.querySelector<HTMLElement>('s-stack[slot="aside"]')!;
       expect(getComputedStyle(aside).display).not.toBe("none");
-      expect(aside.textContent).toContain(texts(locale).messages.appearIntro);
+      expect(aside.textContent).toContain(texts(locale).messages.taxCodeInvalid);
       // Gli elementi Polaris sono `display: contents`: si misura la colonna che li riceve.
       const asideColumn = aside.assignedSlot!.parentElement!.getBoundingClientRect();
       expect(asideColumn.height).toBeGreaterThan(0);
@@ -880,7 +880,7 @@ test("Polaris reale: anteprima Messaggi visibile prima dei campi e riepilogo sen
       expect(fieldTop(it.pecRequired).top).toBeGreaterThan(fieldTop(it.taxCodeInvalid).bottom);
     }
     // La disponibilità si legge solo nel riepilogo laterale.
-    expect(preview.textContent).not.toContain(it.appearIntro);
+    expect(preview.textContent).not.toContain(it.noneExpected);
     // M6: nessun badge di lingua nell'anteprima.
     expect(preview.textContent).not.toContain(it.italian);
     // M4: il contatore è sempre visibile, quindi il focus non sposta i campi sotto.
@@ -893,17 +893,11 @@ test("Polaris reale: anteprima Messaggi visibile prima dei campi e riepilogo sen
     await page.getByRole("textbox", { name: it.taxCodeRequired, exact: true }).click();
     // WebKit arrotonda il bordo di focus Polaris a mezzo pixel; il difetto era di circa 20 px.
     expect(Math.abs(fieldTop(it.taxCodeInvalid).top + window.scrollY - below)).toBeLessThan(1);
-    // M-4: uno stato per gruppo, senza badge ripetuti su ogni messaggio.
+    // Con entrambi i campi non gestiti il riepilogo indica che non sono previsti messaggi.
     const aside = messages.container.querySelector('s-stack[slot="aside"]')!;
     expect(aside.querySelectorAll("s-badge")).toHaveLength(0);
-    expect(aside.querySelectorAll("s-heading")).toHaveLength(1);
-    expect(aside.querySelector("s-heading")!.textContent).toBe(it.appearsNot);
-    expect([...aside.querySelectorAll("s-list-item")].map((item) => item.textContent)).toEqual([
-      it.taxCodeRequired,
-      it.taxCodeInvalid,
-      it.pecRequired,
-      it.pecInvalid,
-    ]);
+    expect(aside.querySelectorAll("s-list-item")).toHaveLength(0);
+    expect(aside.textContent).toContain(it.noneExpected);
     // M8: nella conferma la lingua è un nome comune, minuscolo.
     expect(
       messages.container.querySelector("s-modal#restore-en s-paragraph")!.textContent,

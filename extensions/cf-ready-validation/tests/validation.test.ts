@@ -37,7 +37,7 @@ const messages = {
 };
 
 // Il valore invalido delle matrici ha una lunghezza errata: la Function aggiunge la causa formale.
-const lengthHint = "Deve avere 16 caratteri oppure 11 cifre.";
+const lengthHint = "Controlla di aver scritto il Codice Fiscale per intero.";
 
 function expectedMessage(key: keyof typeof messages.it) {
   if (key === "pecInvalid") return `${messages.it[key]} Scrivi l’indirizzo senza spazi.`;
@@ -900,7 +900,7 @@ describe("regole e messaggi", () => {
       "RSSMRA85T10A562A",
       "CF non valido Controlla ogni carattere: l’ultimo non corrisponde agli altri.",
     ],
-    ["DE", "RSSMRA85T10A56", "Invalid tax code It must have 16 characters or 11 digits."],
+    ["DE", "RSSMRA85T10A56", "Invalid tax code Make sure you entered your full Italian tax code."],
   ])("aggiunge al messaggio del merchant la causa in %s per %s", (language, value, message) => {
     const config = { ...baseConfig, rules: { taxCode: "required_validated", pec: "unmanaged" } };
     expect(
