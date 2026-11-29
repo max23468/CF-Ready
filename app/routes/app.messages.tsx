@@ -202,7 +202,7 @@ export default function CustomerMessages() {
           problem={problem}
         />
 
-        <RestoreMessageModals t={t} restore={restore} />
+        <RestoreMessageModals t={t} restore={restore} activeLocale={activeLocale} />
       </PageWithAside>
     </form>
   );
@@ -259,6 +259,7 @@ function MessagesEditor({
             }
             heading={t.messages.previewHeading}
             message={draft[activeLocale][selectedKey]}
+            messageKey={selectedKey}
             selectedLabel={t.messages[selectedKey]}
           />
           <div>
@@ -290,6 +291,16 @@ function MessagesEditor({
                             error={invalid}
                             onFocus={() => setSelectedKey(key)}
                           />
+                          <div>
+                            <s-button
+                              variant="tertiary"
+                              accessibilityLabel={`${t.messages.resetOne} · ${t.messages[key]}`}
+                              commandFor={`restore-${activeLocale}-${key}`}
+                              command="--show"
+                            >
+                              {t.messages.resetOne}
+                            </s-button>
+                          </div>
                           <div className="customer-messages-preview__local">
                             <s-box background="subdued" borderRadius="base" padding="base">
                               <s-stack direction="block" gap="small-100">
@@ -304,6 +315,7 @@ function MessagesEditor({
                                   locale={activeLocale}
                                   label={fieldLabelFor(key).label}
                                   message={value}
+                                  messageKey={key}
                                 />
                               </s-stack>
                             </s-box>
@@ -348,31 +360,39 @@ function MessageVisibilityAside({ t, rules }: { t: MessagesCopy; rules: Messages
 function RestoreMessageModals({
   t,
   restore,
+  activeLocale,
 }: {
   t: MessagesCopy;
-  restore: (locale: Locale) => void;
+  restore: (locale: Locale, key?: MessageKey) => void;
+  activeLocale: Locale;
 }) {
-  return (["it", "en"] as const).map((locale) => {
-    const language = t.rules.labels.languageNames[locale];
+  const targets = [
+    { locale: "it", key: undefined },
+    { locale: "en", key: undefined },
+    ...MESSAGE_KEYS.map((key) => ({ locale: activeLocale, key })),
+  ] as const;
+  return targets.map(({ locale, key }) => {
+    const id = key ? `restore-${locale}-${key}` : `restore-${locale}`;
+    const heading = key ? t.messages[key] : t.messages.reset;
+    const button = key ? t.messages.resetOne : t.messages.reset;
     return (
-      <s-modal
-        key={locale}
-        id={`restore-${locale}`}
-        heading={t.messages.reset}
-        accessibilityLabel={t.messages.reset}
-      >
-        <s-paragraph>{t.messages.resetConfirm(language)}</s-paragraph>
-        <s-button slot="secondary-actions" commandFor={`restore-${locale}`} command="--hide">
+      <s-modal key={id} id={id} heading={heading} accessibilityLabel={heading}>
+        <s-paragraph>
+          {key
+            ? t.messages.resetOneConfirm(heading)
+            : t.messages.resetConfirm(t.rules.labels.languageNames[locale])}
+        </s-paragraph>
+        <s-button slot="secondary-actions" commandFor={id} command="--hide">
           {t.common.cancel}
         </s-button>
         <s-button
           slot="primary-action"
           variant="primary"
-          commandFor={`restore-${locale}`}
+          commandFor={id}
           command="--hide"
-          onClick={() => restore(locale)}
+          onClick={() => restore(locale, key)}
         >
-          {t.messages.reset}
+          {button}
         </s-button>
       </s-modal>
     );

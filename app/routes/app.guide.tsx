@@ -152,6 +152,7 @@ export default function Guide() {
   const { locale, shopDomain, version, diagnosticId, diagnostics } = useLoaderData<typeof loader>();
   const t = texts(locale);
   const [expanded, setExpanded] = useState(false);
+  const [faqQuery, setFaqQuery] = useState("");
   const [copyFailed, setCopyFailed] = useState(false);
   const [supportCategory, setSupportCategory] = useState<SupportCategory>("checkout");
   const diagnosticsFetcher = useFetcher<typeof action>();
@@ -187,6 +188,29 @@ export default function Guide() {
       setCopyFailed(true);
     }
   };
+
+  const answerFor = (entry: { id?: string; a: string }) =>
+    entry.id === "billing" && diagnostics.entitlementKind === "complimentary"
+      ? t.guide.complimentaryBillingAnswer
+      : entry.a;
+  const terms = searchableFaqText(faqQuery).split(" ").filter(Boolean);
+  const faqGroups = terms.length
+    ? t.guide.groups
+        .map((group) => ({
+          ...group,
+          entries: group.entries.filter((entry) => {
+            const content = [
+              entry.q,
+              answerFor(entry),
+              "aliases" in entry ? entry.aliases : "",
+              ...("steps" in entry && Array.isArray(entry.steps) ? entry.steps : []),
+            ].join(" ");
+            const words = new Set(searchableFaqText(content).split(" "));
+            return terms.every((term) => words.has(term));
+          }),
+        }))
+        .filter((group) => group.entries.length > 0)
+    : t.guide.groups;
 
   const toggleAll = () => {
     const entries = document.querySelectorAll<HTMLDetailsElement>("#faq .guide-faq__entry");
@@ -272,12 +296,28 @@ export default function Guide() {
       }
     >
       <s-section id="faq" heading={t.guide.faqHeading}>
-        <s-button slot="secondary-actions" onClick={toggleAll}>
+        <s-button slot="secondary-actions" onClick={toggleAll} disabled={faqGroups.length === 0}>
           {expanded ? t.guide.collapseAll : t.guide.expandAll}
         </s-button>
         <s-stack direction="block" gap="base">
+          <s-search-field
+            label={t.guide.faqSearch}
+            value={faqQuery}
+            onInput={(event) => {
+              for (const entry of document.querySelectorAll<HTMLDetailsElement>(
+                "#faq .guide-faq__entry[open]",
+              )) {
+                entry.open = false;
+              }
+              setFaqQuery(event.currentTarget.value);
+              setExpanded(false);
+            }}
+          />
           <div className="guide-faq__groups">
-            {t.guide.groups.map((group) => (
+            <div role="status" className="guide-faq__search-status">
+              {faqGroups.length === 0 ? <s-paragraph>{t.guide.faqNoResults}</s-paragraph> : null}
+            </div>
+            {faqGroups.map((group) => (
               <div className="guide-faq__group" key={group.heading}>
                 <s-heading>{group.heading}</s-heading>
                 <div className="guide-faq__entries">
@@ -299,13 +339,7 @@ export default function Guide() {
                           summary={<span className="guide-faq__question">{entry.q}</span>}
                         >
                           <div className="guide-faq__answer">
-                            <s-paragraph color="subdued">
-                              {"id" in entry &&
-                              entry.id === "billing" &&
-                              diagnostics.entitlementKind === "complimentary"
-                                ? t.guide.complimentaryBillingAnswer
-                                : entry.a}
-                            </s-paragraph>
+                            <s-paragraph color="subdued">{answerFor(entry)}</s-paragraph>
                           </div>
                         </Disclosure>
                       )}
@@ -327,6 +361,15 @@ export default function Guide() {
 // margine di scorrimento lascia il titolo visibile sopra di esso e sotto l'intestazione
 // fissa dell'Admin.
 const DIAGNOSIS_ID = "validation-diagnosis";
+
+function searchableFaqText(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
 
 function TaxCodeLabelFaq({
   question,

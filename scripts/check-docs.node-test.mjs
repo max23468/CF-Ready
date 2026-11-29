@@ -12,7 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 import {
   checkDocs,
@@ -26,6 +26,12 @@ import {
 } from "./check-docs.mjs";
 import { diffCheckBase, runDiffCheck } from "./diff-check.mjs";
 import { preparePagesSite } from "./prepare-pages-site.mjs";
+import {
+  loadPublicPlans,
+  publicPricingPages,
+  syncPublicPricing,
+  writePublicPricing,
+} from "./site-pricing.mjs";
 import { loadWorkerConfig } from "./worker-config.mjs";
 import {
   assertNeeds,
@@ -700,7 +706,7 @@ test("llms.txt indicizza le pagine pubbliche senza prezzi né recapiti diversi",
   assert.match(full, /CF Ready doesn't store them/);
 });
 
-test("i dati strutturati restano verificabili e non inventano prezzo o recensioni", () => {
+test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async () => {
   const home = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   const englishHome = readFileSync(new URL("../site/en/index.html", import.meta.url), "utf8");
   const node = (html, type) => jsonLdGraph(html).find((entry) => entry["@type"] === type);
@@ -720,14 +726,25 @@ test("i dati strutturati restano verificabili e non inventano prezzo o recension
     assert.equal(app["@id"], "https://cfready.it/#app");
     assert.equal(app.installUrl, "https://apps.shopify.com/cf-ready");
     assert.equal(app.award, "Built for Shopify");
+    assert.equal(app.offers.length, 2);
   }
 
   for (const path of siteHtmlPages) {
     const html = readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
     // Il media kit Shopify ammette un solo badge Built for Shopify per pagina.
     assert.ok((html.match(/class="bfs-badge"/g) ?? []).length <= 1, path);
-    // Prezzo e recensioni stanno nella listing (D-140): mai nel markup del sito.
-    assert.doesNotMatch(html, /aggregateRating|"offers"|"review"/, path);
+    assert.doesNotMatch(html, /aggregateRating|"review"/, path);
+    if (!Object.values(publicPricingPages).includes(path))
+      assert.doesNotMatch(html, /"offers"/, path);
+  }
+
+  const plans = await loadPublicPlans();
+  for (const [locale, path] of Object.entries(publicPricingPages)) {
+    const html = readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+    assert.ok(
+      html === syncPublicPricing(html, locale, plans),
+      `Aggiorna ${path} con node scripts/site-pricing.mjs`,
+    );
   }
 
   for (const path of [...indexableSitePages.keys()].filter((path) => path.includes("guide"))) {
@@ -742,6 +759,35 @@ test("i dati strutturati restano verificabili e non inventano prezzo o recension
     assert.ok(article.datePublished <= article.dateModified, path);
     assert.equal(article.publisher["@id"], "https://cfready.it/#organization", path);
     assert.equal(graph.filter((entry) => entry["@type"] === "FAQPage").length, 1, path);
+  }
+});
+
+test("il generatore aggiorna entrambi gli HTML del listino ed è idempotente", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "cf-ready-listino-"));
+  try {
+    mkdirSync(join(directory, "en"));
+    for (const path of Object.values(publicPricingPages)) {
+      const html = readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+      writeFileSync(
+        join(directory, path),
+        html.replace(/(<strong data-plan-price="monthly">)[^<]+/, "$1obsoleto"),
+      );
+    }
+    const site = pathToFileURL(`${directory}/`);
+    await writePublicPricing(site);
+    for (const path of Object.values(publicPricingPages)) {
+      const expected = readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8");
+      assert.equal(readFileSync(join(directory, path), "utf8"), expected);
+    }
+    await writePublicPricing(site);
+    for (const path of Object.values(publicPricingPages)) {
+      assert.equal(
+        readFileSync(join(directory, path), "utf8"),
+        readFileSync(new URL(`../site/${path}`, import.meta.url), "utf8"),
+      );
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
   }
 });
 

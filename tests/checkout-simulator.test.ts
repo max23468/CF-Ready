@@ -13,6 +13,8 @@ import {
 import { DEFAULT_CONFIG } from "../app/config";
 import {
   simulatorErrorMessage,
+  simulatorDeliveryGroups,
+  simulatorException,
   simulatorFieldError,
   rulesForBuyer,
   simulatorOutcome,
@@ -39,7 +41,29 @@ test("il simulatore applica le regole soltanto con consegna e fatturazione itali
     "notApplied",
   );
   expect(simulatorOutcome({ ...input, billingCountry: "DE" })).toBe("notApplied");
+  expect(simulatorException({ ...input, billingCountry: "DE" })).toBe("foreignBilling");
+  expect(
+    simulatorException({ ...input, deliveryGroups: simulatorDeliveryGroups("", true, false) }),
+  ).toBe("foreignDelivery");
+  expect(simulatorException({ ...input, deliveryGroups: [], taxCodePresent: false })).toBe(
+    "missingFields",
+  );
 });
+
+test.each(["numericTaxCode", "omocodiaTaxCode"] as const)(
+  "il verdetto segnala il blocco nativo Shopify per %s",
+  (scenario) => {
+    expect(
+      simulatorOutcome({
+        ...simulatorScenarioValues[scenario],
+        rules: requiredTaxCode,
+        billingCountry: "IT",
+        step: "CHECKOUT_COMPLETION",
+        deliveryGroups: simulatorDeliveryGroups("IT", false, true),
+      }),
+    ).toBe("blockedByShopify");
+  },
+);
 
 test("il simulatore attende Continua per un required vuoto ma segnala subito un valore invalido", () => {
   const input = {

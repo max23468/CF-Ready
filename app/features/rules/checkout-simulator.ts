@@ -22,7 +22,13 @@ export function rulesForBuyer(rules: Rules, businessBuyer: boolean): Rules {
 }
 
 export type SimulatorFieldError = "required" | "invalid" | null;
-export type SimulatorOutcome = "notApplied" | "noChecks" | "editing" | "blocked" | "ready";
+export type SimulatorOutcome =
+  | "notApplied"
+  | "noChecks"
+  | "editing"
+  | "blocked"
+  | "blockedByShopify"
+  | "ready";
 export type SimulatorScenario =
   | "valid"
   | "invalidTaxCode"
@@ -90,25 +96,23 @@ export function simulatorOutcome({
   deliveryGroups,
   taxCodePresent = true,
   pecPresent = true,
-}: {
-  rules: Rules;
-  billingCountry: string;
-  company?: string;
-  taxCode: string;
-  pec: string;
-  step: "CHECKOUT_INTERACTION" | "CHECKOUT_COMPLETION";
-  deliveryGroups: readonly { countryCode?: string | null; selectedDeliveryOption?: boolean }[];
-  taxCodePresent?: boolean;
-  pecPresent?: boolean;
-}): SimulatorOutcome {
-  if (!checkoutCountryApplies(billingCountry, deliveryGroups)) return "notApplied";
-  const absentFieldsBlock = absentFieldsBlockOrder(
-    rules.blockAbsentWithoutDelivery,
-    deliveryGroups,
-    billingCountry,
-  );
-  if (!taxCodePresent && !pecPresent && !absentFieldsBlock) return "notApplied";
+}: SimulatorInput): SimulatorOutcome {
+  if (
+    simulatorException({
+      rules,
+      billingCountry,
+      company,
+      deliveryGroups,
+      taxCodePresent,
+      pecPresent,
+    })
+  ) {
+    return "notApplied";
+  }
   if (rules.taxCode === "unmanaged" && rules.pec === "unmanaged") return "noChecks";
+  if (rules.taxCode !== "unmanaged" && taxCodePresent && shopifyRejectsValidTaxCode(taxCode)) {
+    return "blockedByShopify";
+  }
 
   const checkRequiredEmpty = requiredFieldsAreDue(step, deliveryGroups);
   const absentRequiredField = absentRequiredFieldsDue(rules, step, deliveryGroups, billingCountry);
@@ -142,6 +146,58 @@ export function simulatorOutcome({
     return "blocked";
   }
   return problems.includes("required") ? "editing" : "ready";
+}
+
+type SimulatorInput = {
+  rules: Rules;
+  billingCountry: string;
+  company?: string;
+  taxCode: string;
+  pec: string;
+  step: "CHECKOUT_INTERACTION" | "CHECKOUT_COMPLETION";
+  deliveryGroups: readonly { countryCode?: string | null; selectedDeliveryOption?: boolean }[];
+  taxCodePresent?: boolean;
+  pecPresent?: boolean;
+};
+
+export function simulatorDeliveryGroups(
+  deliveryCountry: string,
+  mixedDelivery: boolean,
+  shippingSelected: boolean,
+) {
+  return [
+    ...(deliveryCountry
+      ? [{ countryCode: deliveryCountry, selectedDeliveryOption: shippingSelected }]
+      : []),
+    ...(mixedDelivery ? [{ countryCode: "FR", selectedDeliveryOption: shippingSelected }] : []),
+  ];
+}
+
+export function hasVisibleFiscalFields(rules: Rules, taxCodePresent: boolean, pecPresent: boolean) {
+  return (
+    (rules.taxCode !== "unmanaged" && taxCodePresent) || (rules.pec !== "unmanaged" && pecPresent)
+  );
+}
+
+export function simulatorException({
+  rules,
+  billingCountry,
+  company = "",
+  deliveryGroups,
+  taxCodePresent = true,
+  pecPresent = true,
+}: Pick<
+  SimulatorInput,
+  "rules" | "billingCountry" | "company" | "deliveryGroups" | "taxCodePresent" | "pecPresent"
+>) {
+  if (billingCountry && billingCountry !== "IT") return "foreignBilling";
+  if (!checkoutCountryApplies(billingCountry, deliveryGroups)) return "foreignDelivery";
+  if (rules.taxCode === "unmanaged" && rules.pec === "unmanaged") return null;
+  if (hasVisibleFiscalFields(rules, taxCodePresent, pecPresent)) return null;
+  const canBlockAbsent =
+    (rules.taxCode === "required_validated" || pecIsRequired(rules.pec, company)) &&
+    absentFieldsBlockOrder(rules.blockAbsentWithoutDelivery, deliveryGroups, billingCountry);
+  return canBlockAbsent ? null : "missingFields";
 }
 
 type SimulatorDeliveryGroups = readonly { countryCode?: string | null }[];

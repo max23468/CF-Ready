@@ -1306,7 +1306,7 @@ test("Polaris reale: simulatore stretto e focus tastiera leggibile", async () =>
   expect(view.container.textContent).toContain(texts("it").rules.simulator.heading);
 });
 
-test("Polaris reale: Continua porta in vista e mette a fuoco il primo campo in errore", async () => {
+test("Polaris reale: Continua completa uno scenario senza consegna e mette a fuoco il primo errore", async () => {
   await page.viewport(390, 360);
   const view = await mount(
     <CheckoutSimulator
@@ -1314,6 +1314,15 @@ test("Polaris reale: Continua porta in vista e mette a fuoco il primo campo in e
       rules={{ taxCode: "required_validated", pec: "required_validated" }}
       messages={DEFAULT_CONFIG.messages}
     />,
+  );
+  const simulator = texts("it").rules.simulator;
+  const delivery = view.container.querySelector<HTMLElement & { value: string }>(
+    `s-select[label="${simulator.deliveryCountry}"]`,
+  )!;
+  await page.getByRole("combobox", { name: simulator.deliveryCountry }).selectOptions("unknown");
+  expect(delivery.value).toBe("unknown");
+  expect(view.container.querySelector(".checkout-simulator__outcome")!.textContent).toBe(
+    simulator.outcomes.editing,
   );
   const [taxCode] = view.container.querySelectorAll("s-text-field");
   const button = view.container.querySelector<HTMLElement>(
@@ -1330,8 +1339,9 @@ test("Polaris reale: Continua porta in vista e mette a fuoco il primo campo in e
     })
     .toBe(true);
   expect(view.container.querySelector(".checkout-simulator__outcome")!.textContent).toBe(
-    texts("it").rules.simulator.outcomes.blocked,
+    simulator.outcomes.blocked,
   );
+  expect(button.textContent).toBe(simulator.checkAgain);
 });
 
 test("Polaris reale: onboarding stretto, avanzamento visivo e passo 3 a blocchi", async () => {

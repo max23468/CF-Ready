@@ -6,6 +6,7 @@ import {
   currentSection,
   initializeMenu,
   initializeMobileInstallCta,
+  initializeProductZoom,
   initializeScrollspy,
   orderSections,
   shouldHideMasthead,
@@ -54,6 +55,44 @@ function attributes() {
     },
   };
 }
+
+test("la galleria apre la schermata intera, conserva i clic modificati e restituisce il focus", () => {
+  const title = {};
+  const image = {};
+  const fullSize = { checked: true };
+  const calls = [];
+  const viewport = { scrollTo: (...position) => calls.push(position) };
+  const elements = {
+    h3: title,
+    img: image,
+    "#product-zoom-full": fullSize,
+    ".product-zoom-image": viewport,
+  };
+  const dialog = eventTarget({
+    querySelector: (selector) => elements[selector],
+    showModal: () => calls.push("open"),
+  });
+  const label = { textContent: "Impostazioni CF e PEC" };
+  const thumbnail = { alt: "Regole per Codice Fiscale e PEC" };
+  const link = eventTarget({
+    href: "https://cfready.it/assets/regole-cf-pec-it.webp",
+    querySelector: () => thumbnail,
+    closest: () => ({ querySelector: () => label }),
+    focus: (options) => calls.push(options),
+  });
+  const doc = { querySelector: () => dialog, querySelectorAll: () => [link] };
+  initializeProductZoom(doc);
+  const click = { button: 0, preventDefault: () => calls.push("preventDefault") };
+  link.dispatch("click", { ...click, metaKey: true });
+  assert.deepEqual(calls, []);
+  link.dispatch("click", click);
+  assert.equal(title.textContent, label.textContent);
+  assert.equal(image.alt, thumbnail.alt);
+  assert.equal(image.src, link.href);
+  assert.equal(fullSize.checked, false);
+  dialog.dispatch("close");
+  assert.deepEqual(calls, ["open", [0, 0], "preventDefault", { preventScroll: true }]);
+});
 
 function link(hash) {
   return { hash, ...attributes() };

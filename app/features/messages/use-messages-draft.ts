@@ -131,7 +131,20 @@ export function useMessagesDraft(saved: SavedMessages, result: MessageResult | u
     remount(MESSAGE_FIELDS);
   };
 
-  const restore = (locale: Locale) => {
+  const restore = (locale: Locale, key?: MessageKey) => {
+    if (problem?.locale === locale && (!key || key === problem.key)) setDiscardedResult(result);
+    if (key) {
+      draftRef.current = updateMessageDraft(
+        draftRef.current,
+        locale,
+        key,
+        DEFAULT_CONFIG.messages[locale][key],
+      );
+      setDraft(draftRef.current);
+      setSelectedKey(key);
+      remount([`${locale}.${key}`]);
+      return;
+    }
     draftRef.current = {
       ...draftRef.current,
       [locale]: { ...DEFAULT_CONFIG.messages[locale] },

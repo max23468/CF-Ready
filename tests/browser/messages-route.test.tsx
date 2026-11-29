@@ -7,6 +7,37 @@ import { click, dispatch } from "./render";
 import { router, mount, labelSlot } from "./route-support";
 
 describe("Messaggi", () => {
+  test("ripristina un solo messaggio e mostra un valore di esempio per il formato errato", async () => {
+    router.loaderData = {
+      locale: "it",
+      configHash: "hash",
+      messages: {
+        ...DEFAULT_CONFIG.messages,
+        it: {
+          ...DEFAULT_CONFIG.messages.it,
+          pecInvalid: "PEC personalizzata",
+          pecRequired: "PEC richiesta",
+        },
+      },
+      rules: DEFAULT_CONFIG.rules,
+    };
+    const view = await mount(<CustomerMessages />);
+    const field = (key: string) =>
+      view.container.querySelector<HTMLElement & { value: string }>(
+        `s-text-area[name="it.${key}"]`,
+      )!;
+    const restore = view.container.querySelector(
+      "#restore-it-pecInvalid s-button[slot=primary-action]",
+    )!;
+    await click(restore);
+    expect(field("pecInvalid").value).toBe(DEFAULT_CONFIG.messages.it.pecInvalid);
+    expect(field("pecRequired").value).toBe("PEC richiesta");
+    const preview = view.container.querySelector<HTMLElement & { value?: string }>(
+      ".customer-messages-preview s-text-field",
+    )!;
+    expect(preview.value ?? preview.getAttribute("value")).toBe("cliente@");
+  });
+
   test("elenca solo i messaggi previsti dalle regole in IT e EN", async () => {
     for (const locale of ["it", "en"] as const) {
       for (const rules of [
