@@ -167,7 +167,7 @@ export function initializeScrollspy(doc = document, win = window) {
   });
 }
 
-function initializeProductZoom(doc = document) {
+export function initializeProductZoom(doc = document) {
   var dialog = doc.querySelector(".product-zoom");
   if (!dialog || typeof dialog.showModal !== "function") return;
   var title = dialog.querySelector("h3");

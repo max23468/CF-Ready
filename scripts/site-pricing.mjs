@@ -69,12 +69,16 @@ export function syncPublicPricing(html, locale, plans) {
   });
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+export async function writePublicPricing(siteDirectory = new URL("../site/", import.meta.url)) {
   const plans = await loadPublicPlans();
   for (const [locale, path] of Object.entries(publicPricingPages)) {
-    const file = new URL(`../site/${path}`, import.meta.url);
+    const file = new URL(path, siteDirectory);
     const html = readFileSync(file, "utf8");
     const updated = syncPublicPricing(html, locale, plans);
     if (updated !== html) writeFileSync(file, updated);
   }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await writePublicPricing();
 }
