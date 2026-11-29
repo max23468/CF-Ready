@@ -1,4 +1,4 @@
-import { beforeEach, expect, test, vi } from "vitest";
+import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
   bindings: {} as Record<string, unknown>,
@@ -51,6 +51,15 @@ vi.mock("@shopify/shopify-app-react-router/server", () => ({
   AppDistribution: { AppStore: "app-store" },
   shopifyApp: mocks.shopifyApp,
 }));
+
+// La prima trasformazione dei moduli è lenta quando gira l’intera suite: la si
+// paga qui, nel tempo degli hook, e ogni test reimporta moduli già trasformati.
+beforeAll(async () => {
+  state.bindings = { DB: { name: "db" } };
+  mocks.shopifyApp.mockReturnValue({ authenticate: {}, unauthenticated: {} });
+  await import("../app/shopify.server");
+  await import("../app/root");
+});
 
 beforeEach(() => {
   vi.resetModules();
