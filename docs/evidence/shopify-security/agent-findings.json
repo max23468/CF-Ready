@@ -5,7 +5,7 @@
     "name": "shopify-app-security",
     "version": "5.1.0"
   },
-  "generated_at": "2026-11-29T14:42:56.734Z",
+  "generated_at": "2026-11-29T20:06:50.916Z",
   "scope": {
     "include_dirs": [],
     "excludes": [],
@@ -521,7 +521,7 @@
             "file": "app/routes/app.engagement.tsx",
             "line": 14
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -582,7 +582,7 @@
             "file": "app/routes/app.guide.tsx",
             "line": 52
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -643,7 +643,7 @@
             "file": "app/routes/app.guide.tsx",
             "line": 76
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -704,7 +704,7 @@
             "file": "app/routes/app.messages.tsx",
             "line": 75
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -765,7 +765,7 @@
             "file": "app/routes/app.rules.tsx",
             "line": 60
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -826,7 +826,7 @@
             "file": "app/routes/app.rules.tsx",
             "line": 111
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -887,7 +887,7 @@
             "file": "app/routes/app.tsx",
             "line": 31
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -964,7 +964,7 @@
             "file": "app/routes/app.tsx",
             "line": 115
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -1038,7 +1038,7 @@
             "file": "tests/browser/components.test.tsx",
             "line": 22
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -1099,7 +1099,7 @@
             "file": "tests/browser/visual-surfaces.test.tsx",
             "line": 31
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {

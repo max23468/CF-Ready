@@ -162,6 +162,8 @@ export const it = {
     tooLong: `Massimo ${MESSAGE_MAX_LENGTH} caratteri.`,
     empty: "Il messaggio non può restare vuoto.",
     reset: "Ripristina testi predefiniti",
+    resetOne: "Ripristina predefinito",
+    resetOneConfirm: (label: string) => `«${label}» tornerà al testo predefinito quando salvi.`,
     resetConfirm: (language: string) =>
       `I messaggi in ${language} torneranno ai testi predefiniti quando salvi.`,
     appearHeading: "Messaggi previsti dalle regole",
@@ -318,8 +320,7 @@ export const it = {
       disabled: "Il controllo è disattivato o assente. Puoi attivarlo dalla Home.",
       configured: "Almeno un campo è configurato per essere controllato.",
       unconfigured: "Entrambi i campi sono non gestiti: scegli le regole da applicare.",
-      notChecked:
-        "Diagnostica non ancora eseguita in questa sessione. Questo non indica che il controllo sia disattivato.",
+      notChecked: "Il dettaglio di regole, attivazione e piano compare dopo «Aggiorna e verifica».",
       openPlan: "Verifica il piano",
       openRules: "Configura i controlli",
       openLabels: "Verifica le etichette del checkout",
@@ -350,6 +351,8 @@ export const it = {
       "Il tuo negozio ha un piano omaggio permanente: non ci sono prove né pagamenti da gestire.",
     heading: "Guida e FAQ",
     faqHeading: "Domande frequenti",
+    faqSearch: "Cerca nelle domande frequenti",
+    faqNoResults: "Nessuna domanda corrisponde alla ricerca.",
     expandAll: "Espandi tutte",
     collapseAll: "Comprimi tutte",
     asideLinks: "Dove si configura",
@@ -377,6 +380,7 @@ export const it = {
           },
           {
             q: "Che cosa viene controllato?",
+            aliases: "codice giusto rifiutato codice corretto respinto",
             a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Dal 6 novembre 2026 il campo di Shopify rifiuta da sé i codici numerici e quelli con omocodia, prima del controllo di CF Ready: finché Shopify non lo corregge, chi ha questi codici non può completare l’ordine. Per la PEC controlla soltanto che il valore abbia il formato di un indirizzo email. CF Ready non verifica l’identità del titolare, l’esistenza della casella o la sua iscrizione nei registri PEC.",
           },
           {
@@ -394,6 +398,7 @@ export const it = {
         entries: [
           {
             q: "Come devo gestire il campo «Interno»?",
+            aliases: "indirizzo 2 riga 2 address 2",
             a: "«Interno» è la seconda riga dell’indirizzo e non deve essere usato per raccogliere il Codice Fiscale. In «Regole checkout» apri «Campo Interno» e indica se in Shopify il campo è obbligatorio, facoltativo o non mostrato. Quando è visibile, CF Ready può controllarne il testo e ripristinare le traduzioni supportate, ma Shopify non comunica automaticamente all’app quale configurazione è attiva.",
           },
           {
@@ -451,6 +456,8 @@ export const it = {
     subscription: (date: string) => `Abbonamento attivo fino al ${date}.`,
     trialOver: "Prova terminata: scegli come continuare per riattivare le regole.",
     trialEnded: "Prova terminata.",
+    trialEndNote:
+      "Alla fine della prova serve un piano per continuare ad applicare le regole. Regole e messaggi restano salvati e non parte nessun addebito automatico.",
     none: "Nessun piano attivo.",
     notStartedStatus: "La prova gratuita non è ancora iniziata.",
     notStartedHeading: "Prima di attivare il controllo",
@@ -603,7 +610,7 @@ export const it = {
       taxCodePresent: "Shopify mostra il campo Codice Fiscale",
       pecPresent: "Shopify mostra il campo PEC",
       b2bBuyer: "Account aziendale (B2B)",
-      shopifyRejectsTaxCode: "Shopify rifiuta questo formato al checkout.",
+      shopifyRejectsTaxCode: "Il codice è formalmente valido, ma Shopify rifiuta questo formato.",
       missingRequiredField: (label: string) =>
         `Il campo «${label}» è obbligatorio, ma Shopify non lo mostra in questo scenario: l’ordine viene bloccato al completamento.`,
       showMissingFields:
@@ -621,11 +628,17 @@ export const it = {
       },
       clear: "Svuota",
       continue: "Continua",
+      checkAgain: "Verifica di nuovo",
+      exceptions: {
+        foreignBilling: "Il Paese di fatturazione è estero.",
+        foreignDelivery: "Le destinazioni di consegna indicate sono tutte estere.",
+      },
       outcomes: {
         notApplied: "Regole non applicate",
         noChecks: "Nessun controllo",
         editing: "Compilazione in corso",
         blocked: "Checkout bloccato",
+        blockedByShopify: "Bloccato dal campo Shopify",
         ready: "Controlli di CF Ready superati",
       },
     },

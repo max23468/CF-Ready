@@ -17,6 +17,9 @@ export function PlanStatus({
     <s-section heading={t.plan.heading}>
       <s-stack direction="block" gap="small-100">
         <s-paragraph>{status}</s-paragraph>
+        {data.entitlement.kind === "trial" ? (
+          <s-paragraph color="subdued">{t.plan.trialEndNote}</s-paragraph>
+        ) : null}
         {data.periodEnd && data.planKind !== "one_time" ? (
           <s-paragraph>
             {data.accountStatus === "ending"

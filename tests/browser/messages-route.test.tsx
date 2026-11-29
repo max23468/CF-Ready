@@ -7,6 +7,37 @@ import { click, dispatch } from "./render";
 import { router, mount, labelSlot } from "./route-support";
 
 describe("Messaggi", () => {
+  test("ripristina un solo messaggio e mostra un valore di esempio per il formato errato", async () => {
+    router.loaderData = {
+      locale: "it",
+      configHash: "hash",
+      messages: {
+        ...DEFAULT_CONFIG.messages,
+        it: {
+          ...DEFAULT_CONFIG.messages.it,
+          pecInvalid: "PEC personalizzata",
+          pecRequired: "PEC richiesta",
+        },
+      },
+      rules: DEFAULT_CONFIG.rules,
+    };
+    const view = await mount(<CustomerMessages />);
+    const field = (key: string) =>
+      view.container.querySelector<HTMLElement & { value: string }>(
+        `s-text-area[name="it.${key}"]`,
+      )!;
+    const restore = view.container.querySelector(
+      "#restore-it-pecInvalid s-button[slot=primary-action]",
+    )!;
+    await click(restore);
+    expect(field("pecInvalid").value).toBe(DEFAULT_CONFIG.messages.it.pecInvalid);
+    expect(field("pecRequired").value).toBe("PEC richiesta");
+    const preview = view.container.querySelector<HTMLElement & { value?: string }>(
+      ".customer-messages-preview s-text-field",
+    )!;
+    expect(preview.value ?? preview.getAttribute("value")).toBe("cliente@");
+  });
+
   test("elenca solo i messaggi previsti dalle regole in IT e EN", async () => {
     for (const locale of ["it", "en"] as const) {
       for (const rules of [
@@ -73,6 +104,35 @@ describe("Messaggi", () => {
     await dispatch(field, new Event("input", { bubbles: true }));
     expect(Number(field.getAttribute("rows"))).toBeGreaterThanOrEqual(13);
     expect(field.getAttribute("error")).toBeNull();
+  });
+
+  test("segnala l'errore all'uscita dal campo e lo toglie al rientro", async () => {
+    router.loaderData = {
+      locale: "it",
+      configHash: "hash",
+      messages: DEFAULT_CONFIG.messages,
+      rules: DEFAULT_CONFIG.rules,
+    };
+    const view = await mount(<CustomerMessages />);
+    const copy = texts("it").messages;
+    const field = view.container.querySelector(
+      's-text-area[name="it.pecInvalid"]',
+    ) as HTMLElement & { value: string };
+    await dispatch(field, new FocusEvent("focusin", { bubbles: true }));
+    for (const value of ["", "x".repeat(201)]) {
+      Object.assign(field, { name: "it.pecInvalid", value });
+      await dispatch(field, new Event("input", { bubbles: true }));
+      expect(field.getAttribute("error")).toBeNull();
+    }
+    await dispatch(field, new FocusEvent("focusout", { bubbles: true }));
+    expect(field.getAttribute("error")).toBe(copy.tooLong);
+
+    await dispatch(field, new FocusEvent("focusin", { bubbles: true }));
+    expect(field.getAttribute("error")).toBeNull();
+    Object.assign(field, { name: "it.pecInvalid", value: " " });
+    await dispatch(field, new Event("input", { bubbles: true }));
+    await dispatch(field, new FocusEvent("focusout", { bubbles: true }));
+    expect(field.getAttribute("error")).toBe(copy.empty);
   });
 
   test("carica l'anteprima delle etichette dopo il primo render", async () => {

@@ -282,8 +282,9 @@ offrono `Account aziendale (B2B)`. Dopo le regole:
   interattivo che usa gli stessi controlli formali e messaggi configurati;
 - menu `Prova uno scenario` con esempi validi, Codice Fiscale non valido, PEC non
   valida, CF numerico a 11 cifre, omocodia, Azienda compilata senza PEC e campi
-  vuoti; per i primi due il campo mostra sotto il valore la nota che il campo
-  nativo di Shopify oggi lo rifiuta (FR-103); le opzioni non pertinenti
+  vuoti. Per il CF numerico e l’omocodia il risultato indica il blocco nativo
+  di Shopify e il campo spiega che il codice è formalmente valido (FR-103).
+  Le opzioni non pertinenti
   alle regole correnti non sono mostrate; una breve istruzione chiarisce che la
   scelta compila i campi e aggiorna il risultato del simulatore;
 - spiegazione diagnostica locale per lunghezza, caratteri, struttura o data,
@@ -291,6 +292,8 @@ offrono `Account aziendale (B2B)`. Dopo le regole:
   cliente vede nel checkout;
 - opzioni avanzate richiudibili per fase del checkout, selezione della spedizione,
   consegne miste e campi Shopify presenti o assenti;
+- `Continua` passa al controllo di completamento, anche senza spedizione. Se le
+  regole non si applicano, il simulatore indica la condizione che le esclude;
 - condizioni geografiche D-143 non modificabili, spiegate in modo sintetico
   accanto ai due selettori Paese del simulatore;
 - sotto `Etichette del checkout`, il merchant dichiara se la seconda riga
@@ -334,14 +337,15 @@ Comportamenti:
 - contatore sempre visibile, senza spostamenti al focus;
 - anteprima testuale Polaris aggiornata durante la scrittura, senza simulare
   l’intero checkout: sopra i 560 px della colonna mostra il messaggio selezionato;
-  fino a 560 px mostra gli esempi accanto ai campi e nasconde l'anteprima principale;
+  fino a 560 px mostra gli esempi accanto ai campi e nasconde l'anteprima principale.
+  Per gli errori di formato mostra un valore di esempio errato;
 - disponibilità dei messaggi raccolta nel riepilogo della colonna laterale, con
   la condizione che il controllo sia attivo; su mobile il riepilogo scende sotto
   i campi come nelle altre pagine (Built for Shopify 4.1.2);
   una sola nota distingue l'anteprima
   dall'aspetto del checkout reale e un link porta alla modifica delle etichette;
 - Save Bar comune;
-- `Ripristina testi predefiniti` separato per lingua;
+- ripristino di un singolo testo o di tutti i testi della lingua selezionata;
 - conferma prima del ripristino.
 
 Titoli e descrizioni non ripetono ciò che il layout o l'azione mostrano già;
@@ -378,7 +382,7 @@ Dopo l’acquisto:
 
 ## Guida e FAQ
 
-Pagina unica con sezioni espandibili, chiuse per default e accompagnate dal
+Pagina unica con ricerca per testo e sinonimi. Le sezioni sono chiuse per default e accompagnate dal
 comando unico `Espandi tutte` / `Comprimi tutte`. Le voci sono raccolte in tre
 gruppi visivi:
 
@@ -543,15 +547,25 @@ Italiano principale e inglese completo per:
 
 Le versioni devono restare semanticamente allineate; niente traduzioni automatiche parziali.
 
-Il sito risponde alle ricerche informative, la listing conserva prezzo autorevole,
-recensioni e installazione (D-140). Il sito usa soltanto schermate reali dell'app e non
-introduce testimonianze, contatori, prezzi duplicati o markup per offerte, rating e
-recensioni. I dati strutturati descrivono solo ciò che la pagina mostra: `Organization`,
-`WebSite`, `SoftwareApplication` e `FAQPage` in Home, `BreadcrumbList`, `Article` e
-`FAQPage` nelle Guide, con le domande identiche a quelle visibili.
+Il sito risponde alle ricerche informative e la listing ospita recensioni e
+installazione (D-140). La galleria usa schermate reali dell’app per ciascuna
+lingua, con dettagli leggibili su mobile e ingrandimento nella pagina. La Home
+pubblica il listino ricorrente dei nuovi store, in euro, sia nella pagina sia nelle
+offerte del JSON-LD (D-239). Per il pagamento unico indica «Su richiesta».
+La Home mostra anche la valutazione media e il numero di recensioni della listing,
+con il link alle recensioni, e tre citazioni brevi e testuali con nome dello store e
+data, nella lingua originale (D-240); valutazione e numero si aggiornano quando
+cambiano nella listing.
+I dati strutturati descrivono solo ciò che la pagina mostra. La Home usa
+`Organization` con logo, `WebSite`, `SoftwareApplication` con `aggregateRating` e
+`review` per le sole citazioni visibili, e `FAQPage`. Le Guide usano
+`BreadcrumbList`, `Article` e `FAQPage`. Le domande coincidono con quelle visibili.
+Le pagine indice `/guide/` e `/en/guides/`, verso cui puntano menu, percorso e 404,
+usano `BreadcrumbList` e `CollectionPage`.
 
 Le Guide rispondono a una domanda reale dei merchant, con la frase cercata all'inizio del
-titolo, e mostrano la data di aggiornamento. Una Guida nuova arriva ogni due settimane,
+titolo, e mostrano la data di pubblicazione e quella di aggiornamento, le stesse dei dati
+strutturati. Una Guida nuova arriva ogni due settimane,
 scelta dalle ricerche lette ogni lunedì in Search Console e Bing (D-224); ogni Guida
 entra nella sitemap, con `lastmod`, e in `llms.txt` nella stessa modifica.
 

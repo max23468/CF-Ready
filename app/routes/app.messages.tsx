@@ -1,5 +1,5 @@
 import { boundary } from "@shopify/shopify-app-react-router/server";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type {
   ActionFunctionArgs,
   HeadersFunction,
@@ -202,7 +202,7 @@ export default function CustomerMessages() {
           problem={problem}
         />
 
-        <RestoreMessageModals t={t} restore={restore} />
+        <RestoreMessageModals t={t} restore={restore} activeLocale={activeLocale} />
       </PageWithAside>
     </form>
   );
@@ -233,6 +233,14 @@ function MessagesEditor({
   problem: { locale: Locale; key: MessageKey } | undefined;
 }) {
   const previewField = fieldLabelFor(selectedKey);
+  // Un campo si giudica quando il merchant lo lascia: mentre scrive non vede errori, e
+  // tornando nel campo per correggere l'errore sparisce fino all'uscita successiva.
+  const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [visitedFields, setVisitedFields] = useState<ReadonlySet<string>>(() => new Set());
+  const leaveField = (name: string) => {
+    setFocusedField((current) => (current === name ? null : current));
+    setVisitedFields((current) => (current.has(name) ? current : new Set(current).add(name)));
+  };
   return (
     <div className="customer-messages-editor">
       <s-section heading={t.messages.editorHeading}>
@@ -259,6 +267,7 @@ function MessagesEditor({
             }
             heading={t.messages.previewHeading}
             message={draft[activeLocale][selectedKey]}
+            messageKey={selectedKey}
             selectedLabel={t.messages[selectedKey]}
           />
           <div>
@@ -272,24 +281,42 @@ function MessagesEditor({
                   <s-stack key={field} direction="block" gap="base">
                     {keys.map((key) => {
                       const value = draft[activeLocale][key];
+                      const name = `${activeLocale}.${key}`;
+                      const rejected = problem?.locale === activeLocale && problem.key === key;
                       const invalid =
-                        value.length > MESSAGE_MAX_LENGTH
-                          ? t.messages.tooLong
-                          : problem?.locale === activeLocale && problem.key === key
-                            ? t.messages.empty
-                            : undefined;
+                        focusedField === name
+                          ? undefined
+                          : value.length > MESSAGE_MAX_LENGTH
+                            ? t.messages.tooLong
+                            : rejected || (visitedFields.has(name) && !value.trim())
+                              ? t.messages.empty
+                              : undefined;
                       return (
                         <s-stack key={key} direction="block" gap="small-100">
                           <UncontrolledMessageTextArea
                             key={`${activeLocale}-${mounted[`${activeLocale}.${key}`] ?? 0}`}
                             initialValue={value}
                             label={t.messages[key]}
-                            name={`${activeLocale}.${key}`}
+                            name={name}
                             rows={rowsFor(value)}
                             details={t.messages.counter(value.length)}
                             error={invalid}
-                            onFocus={() => setSelectedKey(key)}
+                            onFocus={() => {
+                              setSelectedKey(key);
+                              setFocusedField(name);
+                            }}
+                            onBlur={() => leaveField(name)}
                           />
+                          <div>
+                            <s-button
+                              variant="tertiary"
+                              accessibilityLabel={`${t.messages.resetOne} · ${t.messages[key]}`}
+                              commandFor={`restore-${activeLocale}-${key}`}
+                              command="--show"
+                            >
+                              {t.messages.resetOne}
+                            </s-button>
+                          </div>
                           <div className="customer-messages-preview__local">
                             <s-box background="subdued" borderRadius="base" padding="base">
                               <s-stack direction="block" gap="small-100">
@@ -304,6 +331,7 @@ function MessagesEditor({
                                   locale={activeLocale}
                                   label={fieldLabelFor(key).label}
                                   message={value}
+                                  messageKey={key}
                                 />
                               </s-stack>
                             </s-box>
@@ -348,31 +376,39 @@ function MessageVisibilityAside({ t, rules }: { t: MessagesCopy; rules: Messages
 function RestoreMessageModals({
   t,
   restore,
+  activeLocale,
 }: {
   t: MessagesCopy;
-  restore: (locale: Locale) => void;
+  restore: (locale: Locale, key?: MessageKey) => void;
+  activeLocale: Locale;
 }) {
-  return (["it", "en"] as const).map((locale) => {
-    const language = t.rules.labels.languageNames[locale];
+  const targets = [
+    { locale: "it", key: undefined },
+    { locale: "en", key: undefined },
+    ...MESSAGE_KEYS.map((key) => ({ locale: activeLocale, key })),
+  ] as const;
+  return targets.map(({ locale, key }) => {
+    const id = key ? `restore-${locale}-${key}` : `restore-${locale}`;
+    const heading = key ? t.messages[key] : t.messages.reset;
+    const button = key ? t.messages.resetOne : t.messages.reset;
     return (
-      <s-modal
-        key={locale}
-        id={`restore-${locale}`}
-        heading={t.messages.reset}
-        accessibilityLabel={t.messages.reset}
-      >
-        <s-paragraph>{t.messages.resetConfirm(language)}</s-paragraph>
-        <s-button slot="secondary-actions" commandFor={`restore-${locale}`} command="--hide">
+      <s-modal key={id} id={id} heading={heading} accessibilityLabel={heading}>
+        <s-paragraph>
+          {key
+            ? t.messages.resetOneConfirm(heading)
+            : t.messages.resetConfirm(t.rules.labels.languageNames[locale])}
+        </s-paragraph>
+        <s-button slot="secondary-actions" commandFor={id} command="--hide">
           {t.common.cancel}
         </s-button>
         <s-button
           slot="primary-action"
           variant="primary"
-          commandFor={`restore-${locale}`}
+          commandFor={id}
           command="--hide"
-          onClick={() => restore(locale)}
+          onClick={() => restore(locale, key)}
         >
-          {t.messages.reset}
+          {button}
         </s-button>
       </s-modal>
     );

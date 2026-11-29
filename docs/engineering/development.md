@@ -371,8 +371,12 @@ serve il `404.html` più vicino al percorso: `site/404.html` in italiano e
 `site/en/404.html` in inglese, senza traduzione via script.
 `sitemap.xml` è l'elenco delle pagine indicizzabili: test e smoke del deploy lo
 leggono, quindi una Guida nuova entra lì con `lastmod`, insieme a canonical,
-hreflang, `llms.txt` e lista Guide della Home. Le regole dei contenuti e dei dati
+hreflang, `llms.txt`, lista Guide della Home e pagina indice delle Guide. Le regole dei contenuti e dei dati
 strutturati stanno in [ui-content.md](../product/ui-content.md#contenuti-pubblici).
+
+Dopo una modifica al listino per i nuovi store, esegui `node scripts/site-pricing.mjs`.
+Genera importi visibili e offerte JSON-LD nelle due Home dalla configurazione
+dell’app. Il controllo documentale verifica che gli HTML siano aggiornati.
 
 Cloudflare Web Analytics è attivo sul progetto Pages con iniezione automatica:
 il token resta nella configurazione Cloudflare e non va aggiunto agli HTML. La

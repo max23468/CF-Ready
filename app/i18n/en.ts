@@ -161,6 +161,8 @@ export const en: typeof it = {
     tooLong: `${MESSAGE_MAX_LENGTH} characters maximum.`,
     empty: "The message can’t be empty.",
     reset: "Restore default texts",
+    resetOne: "Restore default",
+    resetOneConfirm: (label: string) => `“${label}” will return to its default text when you save.`,
     resetConfirm: (language: string) =>
       `The ${language} messages will return to their defaults when you save.`,
     appearHeading: "Messages for your rules",
@@ -315,8 +317,7 @@ export const en: typeof it = {
       disabled: "The check is off or missing. You can turn it on from Home.",
       configured: "At least one field is set up for checking.",
       unconfigured: "Both fields are unmanaged: choose which rules to apply.",
-      notChecked:
-        "Diagnostics have not been run in this session. This does not mean the check is inactive.",
+      notChecked: "Details on rules, activation and plan appear after “Refresh and check”.",
       openPlan: "Check plan",
       openRules: "Configure the checks",
       openLabels: "Check the checkout labels",
@@ -347,6 +348,8 @@ export const en: typeof it = {
       "Your store has a permanent complimentary plan: there is no trial or payment to manage.",
     heading: "Help and FAQ",
     faqHeading: "Frequently asked questions",
+    faqSearch: "Search frequently asked questions",
+    faqNoResults: "No questions match your search.",
     expandAll: "Expand all",
     collapseAll: "Collapse all",
     asideLinks: "Where to set it up",
@@ -374,6 +377,7 @@ export const en: typeof it = {
           },
           {
             q: "What does CF Ready check?",
+            aliases: "correct code rejected valid code refused",
             a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. Since 6 November 2026, Shopify’s own field rejects numeric codes and codes with omocodia before CF Ready checks them: until Shopify fixes this, buyers with these codes can’t complete the order. For PEC, it only checks that the value has an email-address format. CF Ready doesn’t verify the holder’s identity, whether the mailbox exists, or whether it is listed in a PEC registry.",
           },
           {
@@ -391,6 +395,7 @@ export const en: typeof it = {
         entries: [
           {
             q: "How should I manage the second address line?",
+            aliases: "address 2 address line 2 interno",
             a: "The second address line (“Apartment, suite, etc.”) must not be used to collect the Italian tax code. On “Checkout rules”, open “Second address line” and indicate whether the field is required, optional, or hidden in Shopify. When it is visible, CF Ready can check its text and restore supported translations, but Shopify doesn’t automatically tell the app which configuration is active.",
           },
           {
@@ -448,6 +453,8 @@ export const en: typeof it = {
     subscription: (date: string) => `Subscription active until ${date}.`,
     trialOver: "Trial over: choose a plan to apply your rules again.",
     trialEnded: "Trial ended.",
+    trialEndNote:
+      "When the trial ends, you need a plan to keep applying the rules. Rules and messages stay saved, and nothing is charged automatically.",
     none: "No active plan.",
     notStartedStatus: "The free trial has not started yet.",
     notStartedHeading: "Before turning the check on",
@@ -613,11 +620,17 @@ export const en: typeof it = {
       },
       clear: "Clear",
       continue: "Continue",
+      checkAgain: "Check again",
+      exceptions: {
+        foreignBilling: "The billing country is outside Italy.",
+        foreignDelivery: "All specified delivery destinations are outside Italy.",
+      },
       outcomes: {
         notApplied: "Rules not applied",
         noChecks: "No checks",
         editing: "Filling in details",
         blocked: "Checkout blocked",
+        blockedByShopify: "Blocked by Shopify’s field",
         ready: "CF Ready checks passed",
       },
     },

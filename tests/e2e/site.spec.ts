@@ -42,7 +42,7 @@ test("404 con una sola lingua e recupero coerente con il percorso", async ({ pag
       "Page not found | CF Ready",
       [
         ["Return Home", "/en/"],
-        ["Read the guides", "/en/guides/required-codice-fiscale-shopify-checkout"],
+        ["Read the guides", "/en/guides/"],
       ],
     ],
     [
@@ -52,7 +52,7 @@ test("404 con una sola lingua e recupero coerente con il percorso", async ({ pag
       "Pagina non trovata | CF Ready",
       [
         ["Torna alla Home", "/"],
-        ["Consulta le guide", "/guide/codice-fiscale-obbligatorio-shopify"],
+        ["Consulta le guide", "/guide/"],
       ],
     ],
   ] as const) {
@@ -118,7 +118,7 @@ test("testata desktop con logo, menu e pulsanti allineati", async ({ page }) => 
 
 test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("CF Ready | Codice Fiscale obbligatorio nel checkout Shopify");
+  await expect(page).toHaveTitle("App Shopify per il Codice Fiscale obbligatorio | CF Ready");
 
   await expect(
     page.getByRole("heading", {
@@ -141,6 +141,29 @@ test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   await expect(page.locator("a.shot-link")).toHaveCount(3);
   await page.locator(".product-detail summary").first().click();
   await expect(page.locator(".product-detail img").first()).toBeVisible();
+  const shot = page.getByRole("link", {
+    name: "Ingrandisci le impostazioni di Codice Fiscale e PEC",
+  });
+  await expect(shot.locator("img")).toHaveJSProperty(
+    "currentSrc",
+    new URL(
+      (page.viewportSize()?.width ?? 0) <= 640
+        ? "/assets/regole-cf-pec-dettaglio-it.webp"
+        : "/assets/regole-cf-pec-it.webp",
+      page.url(),
+    ).href,
+  );
+  await shot.click();
+  const zoom = page.getByRole("dialog", { name: /Impostazioni separate/ });
+  await expect(zoom).toBeVisible();
+  await expect(zoom.locator("img")).toHaveAttribute("src", /regole-cf-pec-it\.webp$/);
+  await zoom.getByRole("checkbox", { name: "Dimensione reale" }).check();
+  expect(await zoom.locator("img").evaluate((image) => image.getBoundingClientRect().width)).toBe(
+    1600,
+  );
+  await page.keyboard.press("Escape");
+  await expect(zoom).toBeHidden();
+  await expect(shot).toBeFocused();
   await page.locator(".product-detail summary").first().press("Enter");
   await page.locator(".faq summary").first().click();
   await expect(page.locator(".faq details").first()).toHaveAttribute("open", "");
@@ -248,7 +271,7 @@ test("sito pubblico bilingue e percorsi essenziali", async ({ page }) => {
   if (mobile) await menu.click();
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/$/);
-  await expect(page).toHaveTitle("CF Ready | Required Codice Fiscale at Shopify checkout");
+  await expect(page).toHaveTitle("Shopify app to require Codice Fiscale | CF Ready");
   await expect(
     page.getByRole("heading", {
       level: 1,

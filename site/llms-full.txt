@@ -48,7 +48,7 @@ Customer tax codes and PEC addresses stay in Shopify: CF Ready doesn't store the
 
 ## Guides
 
-Each guide answers one merchant question and has an Italian version, listed in llms.txt.
+Each guide answers one merchant question and has an Italian version, listed in llms.txt. All guides: https://cfready.it/en/guides/
 
 - How to require Codice Fiscale at Shopify checkout: https://cfready.it/en/guides/required-codice-fiscale-shopify-checkout
 - Shopify's native Italian tax fields: https://cfready.it/en/guides/shopify-italian-tax-fields-codice-fiscale-pec

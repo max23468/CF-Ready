@@ -6,6 +6,96 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Audit con le checklist di checklist.design 2.13.0
+
+Il 29 novembre 2026 Claude Code ha verificato il commit
+`f692e15b4c73193ae83ad58254bbf2985b080b76` (tree
+`be13e6e7f805f7a4549065a0a8ba5b8acf654fbb`) con Shopify CLI e ruleset
+5.1.0, nelle configurazioni Development e Production.
+
+Dal commit della review precedente cambiano componenti e route `.tsx`,
+`app/i18n/`, `site/`, test e changelog; lockfile e manifest Shopify sono
+invariati. La review incrementale ha ripetuto i controlli delle righe route e
+rendering della tabella. In `app.messages.tsx` cambia solo lo stato client di
+focus e uscita dai campi: loader, action, autenticazione e scritture sono
+invariati. I nuovi testi sono costanti i18n resi come testo JSX. Le pagine del
+sito aggiungono un link `mailto:` e un SVG statico senza script né handler;
+`site/_headers`, `menu.js` e la CSP sono invariati. Gli altri 17 esiti
+provengono dalla review di `c4339ec5dd93f0319293260458701755cd5456bd`.
+
+La CLI ha analizzato 401 file. Le 10 occorrenze deterministiche note
+coincidono per controllo, file e riga, e le 21 citazioni delle evidenze sono
+ancora alle stesse righe. Le due review combinate sono valide, con
+`scopeDiffers: false`, nessun controllo mancante e nessun blocco. Prove in
+`cf-ready-publications/security-2130-f692e15/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `ede6b46ef4207e5e59cb0e1146075880e834cc70c4473014b59c465fd970878d` |
+| Scansione Development | `53a7df2befc9a01ac574c979533d8e4ca0d84063a61c6cfff5499fcfd5dd11c0` |
+| Review Development | `a35ab5540a6319aa04e58c9c699b69b26906b632ac50e79ca401d3561464dfaa` |
+| Record agente Production | `2978e6e190ea6bcafdb5f173431b3e75ec406e3bec249d5df554263d27536cbe` |
+| Scansione Production | `cf04d6111312c8aa6901a53704ba0c301b2067dc58346f6281193f44bb7a4d72` |
+| Review Production | `d0cd568d04c2d847013c951472415dc10d2e2f4571f530634e8946e615e58ac9` |
+
+## Indice delle Guide e recensioni del sito 2.13.0
+
+Il 29 novembre 2026 Claude Code ha verificato il commit
+`c4339ec5dd93f0319293260458701755cd5456bd` (tree
+`181d69a405fe16cee4761aaa082b3b6c76fc50fe`) con Shopify CLI e ruleset
+5.1.0, nella configurazione Development.
+
+Dal commit della review precedente cambiano soltanto `site/`, documenti e
+test. La review incrementale ha ripetuto `CROSS_SITE_SCRIPTING`,
+`UNSAFE_INNERHTML`, `TEXT_SETTING_HTML_SMUGGLING`, `STATIC_FRAME_ANCESTORS` e
+`MISSING_EMBEDDED_CSP`. Le pagine nuove e modificate sono HTML statico senza
+input né script aggiunti; il JSON-LD contiene solo stringhe costanti, con
+recensioni e valutazione copiate dalla listing. `site/_headers`, `menu.js`,
+la CSP del sito e i manifest Shopify sono invariati. Gli altri 31 esiti
+provengono dalla review di `14687928679c294c04d652ef41e63e519c9498a9`.
+
+La CLI ha analizzato 401 file. Le 10 occorrenze deterministiche note
+coincidono per controllo, file e riga. Il record combinato è valido, con
+`scopeDiffers: false`, nessun controllo mancante e nessun blocco. Prove in
+`cf-ready-publications/security-2130-c4339ec/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `a44b11db954af0e47f7b11ce7607abf8211579061068132c2791cb71521e2774` |
+| Scansione Development | `e7a811535281555a8bffb54e756eff63237af30e8917a6d1ca281034747f488f` |
+| Review Development | `0e4fa779d1b007e6ef7a1ed9ea380ff8cdbe90310ab7e0a42c5fe5a2588a242a` |
+
+## Simulatore, Guida, messaggi e sito 2.13.0
+
+Il 29 novembre 2026 Codex ha verificato il commit
+`14687928679c294c04d652ef41e63e519c9498a9` (tree
+`b4ea1f38897e0ec02d45a945151df36d79d1e9c8`) con Shopify CLI e ruleset
+5.1.0, nella configurazione Development.
+
+La review incrementale ha ripetuto i controlli su autenticazione, sessioni,
+ambito del negozio, riscrittura delle configurazioni, accessi e credenziali
+delle route interessate. L'autenticazione precede la lettura dei moduli e
+l'identità del negozio deriva dalla sessione. Il ripristino dei messaggi modifica
+la bozza locale e usa il salvataggio autenticato esistente. Le ricerche e il
+simulatore elaborano i dati nel browser e i testi sono resi da React e Polaris.
+La galleria del sito usa collegamenti relativi a immagini statiche e assegna
+le didascalie con `textContent`. Le policy CSP e i manifest Shopify sono
+invariati. Il lockfile cambia soltanto per la versione del progetto. Gli altri
+esiti provengono dalla review di `2a85593bde8293da141ea2b29d58e015a6969b68`.
+
+La CLI ha analizzato 399 file. Le 10 occorrenze deterministiche note
+coincidono per controllo, file e riga e restano valutate dalla CI tramite
+`known-deterministic-findings.json`. La review ha riconfermato le motivazioni
+esistenti e completato tutti i 36 controlli agente. Il record combinato è
+valido, con `scopeDiffers: false` e nessun controllo mancante. Prove in
+`cf-ready-publications/security-2130-1468792/`.
+
+| Prova | SHA-256 |
+| --- | --- |
+| Record agente Development | `50ee72fd55636355b3cbfc4af15eb91ab0e195343508431b9dc0759018e021aa` |
+| Scansione Development | `d3038a99befe4455bea37a9c31384b9d289c10aa7aad00b0bfe5054b26b9ca32` |
+| Review Development | `cbe0b53f70daf260c68c1eedcf9b91d85a08a1184a24926f9fde6a7ef0265130` |
+
 ## Schermate inglesi del sito 2.12.3
 
 Codex ha verificato il commit `2a85593bde8293da141ea2b29d58e015a6969b68`
