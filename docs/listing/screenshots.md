@@ -9,7 +9,13 @@ italiani sono stati sostituiti nella scheda pubblica e verificati sul CDN
 Shopify nell’ordine del manifest. La descrizione e le funzionalità
 approvate sono pubbliche in entrambe le lingue.
 
-La serie inglese della galleria risale alla cattura dell’8 ottobre 2026.
+La nuova serie inglese riprende le stesse sei viste dell’app Production
+2.12.2 su Numisleo. Dopo la cattura, il profilo Shopify è tornato a Italiano
+con formato Italiano (Italia). Le bozze di regole e messaggi sono state
+scartate. Il readback ha confermato il controllo attivo, il Codice Fiscale
+obbligatorio, la PEC facoltativa e i messaggi personalizzati del negozio.
+I sei PNG inglesi sono pubblici e sono stati verificati sul CDN Shopify
+nell’ordine del manifest.
 
 La serie 2.x preparata l’8 ottobre 2026 contiene sei PNG desktop per lingua,
 1600 × 900 pixel, con interfaccia e didascalie interamente italiane oppure
@@ -109,7 +115,5 @@ Il Partner Dashboard resta autorevole per i file effettivamente pubblicati.
 
 ## Sito pubblico
 
-La Home italiana usa le nuove catture di stato del controllo, regole e
-simulatore da Numisleo. La Home inglese usa ancora le immagini precedenti.
-Quando sarà disponibile la cattura inglese, usa quelle tre schermate sulla
-Home inglese e le sei corrispondenti nella galleria App Store.
+La Home italiana e quella inglese usano le catture di stato del controllo,
+regole e simulatore da Numisleo nella rispettiva lingua.
