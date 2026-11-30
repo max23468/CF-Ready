@@ -255,15 +255,24 @@ export async function readBilling(db: D1Database) {
       }>(),
     db
       .prepare(
-        `SELECT ${BILLING_STATUS_CATEGORY_SQL} AS category, COUNT(*) AS count
-         FROM shops s
-         LEFT JOIN trials t ON t.shop_id = s.id
-         LEFT JOIN billing_accounts b ON b.shop_id = s.id
-         LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id
-         WHERE s.installation_status = 'active'
+        `SELECT CASE
+                  WHEN test_plan AND base_category IN ('trial_expired', 'trial_never', 'other')
+                    THEN 'test'
+                  ELSE base_category
+                END AS category, COUNT(*) AS count
+         FROM (
+           SELECT ${BILLING_STATUS_CATEGORY_SQL} AS base_category,
+                  (b.is_test = 1 AND b.entitlement_status IN ('active', 'ending')
+                   AND b.plan_kind IN ('monthly', 'annual', 'one_time')) AS test_plan
+             FROM shops s
+             LEFT JOIN trials t ON t.shop_id = s.id
+             LEFT JOIN billing_accounts b ON b.shop_id = s.id
+             LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id
+            WHERE s.installation_status = 'active'
+         )
          GROUP BY category`,
       )
-      .all<{ category: BillingStatusCategory; count: number }>(),
+      .all<{ category: BillingStatusCategory | "test"; count: number }>(),
     db
       .prepare(
         `SELECT
@@ -311,8 +320,8 @@ export async function readBilling(db: D1Database) {
     netMrr += monthly * kept * row.count;
   }
   const status = Object.fromEntries(
-    BILLING_STATUS_CATEGORIES.map((category) => [category, 0]),
-  ) as Record<BillingStatusCategory, number>;
+    [...BILLING_STATUS_CATEGORIES, "test"].map((category) => [category, 0]),
+  ) as Record<BillingStatusCategory | "test", number>;
   for (const row of categories.results) status[row.category] = row.count;
   return {
     status: {

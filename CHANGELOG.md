@@ -5,6 +5,11 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.2 — in preparazione
+
+- Il riepilogo Billing del bot distingue i negozi con un piano di test dai casi
+  da verificare.
+
 ## 2.13.1 — in preparazione
 
 - I dati strutturati delle Guide hanno date con ora e fuso orario e indicano

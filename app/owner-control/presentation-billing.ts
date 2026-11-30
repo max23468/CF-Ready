@@ -19,7 +19,7 @@ const MONEY = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR
 
 export function billingMessage(
   data: {
-    status: Record<BillingStatusCategory | "total", number>;
+    status: Record<BillingStatusCategory | "test" | "total", number>;
     mrr: number;
     arr: number;
     netMrr: number;
@@ -58,6 +58,7 @@ export function billingMessage(
     [
       section(`💳 Stato · ${countLabel(status.total, "installato", "installati")}`, [
         ...statusGroups(status),
+        ...(status.test ? [["Con piano di test", String(status.test)] as Row] : []),
         ...(status.other ? [["⚠️ Da verificare", String(status.other)] as Row] : []),
         ...uninstallRows(uninstalls),
       ]),

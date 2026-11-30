@@ -420,15 +420,23 @@ describe("query D1 e run-rate", () => {
     expect((await findShops(env.DB, "mensile")).map((shop) => shop.id)).toEqual([1]);
   });
 
-  test("esclude gli addebiti test da dashboard, filtri paid e run-rate", async () => {
+  test("mostra l'acquisto di test dopo la conversione della prova senza contarlo tra i paganti", async () => {
     await insertStore(1, "test-billing.myshopify.com", {
+      plan: ["active", "one_time", "balanced"],
+      trial: true,
+    });
+    await insertStore(2, "test-mensile.myshopify.com", {
       plan: ["active", "monthly", "balanced"],
     });
-    await env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id = 1").run();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id IN (1, 2)"),
+      env.DB.prepare("UPDATE trials SET status = 'converted' WHERE shop_id = 1"),
+    ]);
 
     expect(await readDashboard(env.DB)).toMatchObject({ monthly: 0, annual: 0, one_time: 0 });
     expect(await readBilling(env.DB)).toMatchObject({
-      status: { total: 1, monthly: 0, trial_never: 1 },
+      status: { total: 2, monthly: 0, one_time: 0, test: 2, other: 0 },
+      reconciliation: { paid: 0, awaiting: 0 },
       mrr: 0,
       arr: 0,
     });
@@ -470,6 +478,7 @@ describe("query D1 e run-rate", () => {
       refunded: 1,
       trial_expired: 2,
       trial_never: 1,
+      test: 0,
       other: 1,
     });
     const { total, ...categories } = status;

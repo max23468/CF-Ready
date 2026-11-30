@@ -357,7 +357,7 @@ describe("presentazione Telegram", () => {
   test("copre funnel, performance e versione con alternative di formato", () => {
     const billingData = {
       status: {
-        total: 12,
+        total: 13,
         monthly: 0,
         annual: 0,
         one_time: 0,
@@ -368,6 +368,7 @@ describe("presentazione Telegram", () => {
         refunded: 4,
         trial_expired: 0,
         trial_never: 1,
+        test: 1,
         other: 0,
       },
       mrr: 10,
@@ -397,7 +398,8 @@ describe("presentazione Telegram", () => {
     const exchangeRate = { date: "2026-09-08", usdPerEuro: 1.25 };
     const billing = billingMessage(billingData, revenue, undefined, exchangeRate);
     const billingText = JSON.stringify(billing);
-    expect(billingText).toContain("💳 Stato · 12 installati");
+    expect(billingText).toContain("💳 Stato · 13 installati");
+    expect(billingText).toContain("Con piano di test");
     expect(billingText).toContain("2 · 2 in scadenza");
     expect(billingText).toContain("2 · 1 trial · 1 omaggio");
     expect(billingText).toContain("8 · 1 prova mai avviata · 3 piani scaduti · 4 rimborsati");
