@@ -8,8 +8,9 @@ import {
   readOwnerControlState,
   writeOwnerControlState,
 } from "./repository.server";
+import { isMerchantStore, readExcludedStoreDomains } from "./review-stores";
 
-const REVENUE_CACHE_KEY = "revenue_v1";
+const REVENUE_CACHE_KEY = "revenue_v2";
 const REVENUE_CACHE_TTL_MS = 15 * 60 * 1000;
 
 export type EuroExchangeRate = { date: string; usdPerEuro: number };
@@ -75,7 +76,8 @@ const TRANSACTION_KINDS = {
 } as const;
 type TransactionTypename = keyof typeof TRANSACTION_KINDS;
 
-const AMOUNTS = "grossAmount { amount currencyCode } netAmount { amount currencyCode }";
+const TRANSACTION_FIELDS = `grossAmount { amount currencyCode } netAmount { amount currencyCode }
+  shop { name myshopifyDomain }`;
 
 const REVENUE_QUERY = `#graphql
   query OwnerControlRevenue($appId: ID!, $after: String, $first: Int!) {
@@ -91,7 +93,7 @@ const REVENUE_QUERY = `#graphql
         node {
           __typename
           ${Object.keys(TRANSACTION_KINDS)
-            .map((type) => `... on ${type} { ${AMOUNTS} }`)
+            .map((type) => `... on ${type} { ${TRANSACTION_FIELDS} }`)
             .join("\n          ")}
         }
       }
@@ -120,11 +122,16 @@ export function readRevenueReport(
     db,
     REVENUE_CACHE_KEY,
     { now, force: options.force, ttlMs: REVENUE_CACHE_TTL_MS },
-    () => fetchRevenueReport(config, now),
+    () => fetchRevenueReport(db, config, now),
   );
 }
 
-async function fetchRevenueReport(config: PartnerInstallConfig, now: Date): Promise<RevenueReport> {
+async function fetchRevenueReport(
+  db: D1Database,
+  config: PartnerInstallConfig,
+  now: Date,
+): Promise<RevenueReport> {
+  const excludedDomains = await readExcludedStoreDomains(db);
   const report: RevenueReport = {
     generatedAt: now.toISOString(),
     currency: null,
@@ -134,35 +141,35 @@ async function fetchRevenueReport(config: PartnerInstallConfig, now: Date): Prom
     adjustments: emptyTotals(),
   };
 
-  await forEachPartnerPage<{ __typename?: string; grossAmount?: unknown; netAmount?: unknown }>(
-    config,
-    REVENUE_QUERY,
-    {},
-    { connection: partnerTransactions },
-    (nodes) => {
-      for (const node of nodes) {
-        const kind = TRANSACTION_KINDS[node?.__typename as TransactionTypename];
-        const net = money(node?.netAmount);
-        // I crediti possono non avere un lordo: in quel caso contribuiscono soltanto al netto.
-        const grossAmount = node?.grossAmount ?? null;
-        const gross = grossAmount === null ? null : money(grossAmount);
-        if (!kind || !net || gross === undefined) {
-          throw new Error("partner_api_invalid_transaction");
-        }
-        for (const amount of gross ? [net, gross] : [net]) {
-          report.currency ??= amount.currencyCode;
-          if (amount.currencyCode !== report.currency) {
-            throw new Error("partner_api_mixed_currency");
-          }
-        }
-        for (const totals of [report.totals, report[kind]]) {
-          totals.count += 1;
-          totals.grossMinor += gross?.minor ?? net.minor;
-          totals.netMinor += net.minor;
+  await forEachPartnerPage<{
+    __typename?: string;
+    grossAmount?: unknown;
+    netAmount?: unknown;
+    shop?: { name?: string | null; myshopifyDomain?: string | null } | null;
+  }>(config, REVENUE_QUERY, {}, { connection: partnerTransactions }, (nodes) => {
+    for (const node of nodes) {
+      const kind = TRANSACTION_KINDS[node?.__typename as TransactionTypename];
+      const net = money(node?.netAmount);
+      // I crediti possono non avere un lordo: in quel caso contribuiscono soltanto al netto.
+      const grossAmount = node?.grossAmount ?? null;
+      const gross = grossAmount === null ? null : money(grossAmount);
+      if (!kind || !net || gross === undefined) {
+        throw new Error("partner_api_invalid_transaction");
+      }
+      if (!isMerchantStore(node?.shop, excludedDomains)) continue;
+      for (const amount of gross ? [net, gross] : [net]) {
+        report.currency ??= amount.currencyCode;
+        if (amount.currencyCode !== report.currency) {
+          throw new Error("partner_api_mixed_currency");
         }
       }
-    },
-  );
+      for (const totals of [report.totals, report[kind]]) {
+        totals.count += 1;
+        totals.grossMinor += gross?.minor ?? net.minor;
+        totals.netMinor += net.minor;
+      }
+    }
+  });
   return report;
 }
 

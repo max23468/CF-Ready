@@ -1,6 +1,7 @@
 import { recordedEventSql } from "../events.server.ts";
 
-export const FUNNEL_QUERY = `
+export function funnelQuery(shopFilter?: string) {
+  return `
 WITH milestones AS (
   SELECT s.id, s.installed_at, s.installation_status,
     MIN(CASE WHEN e.event_name = ${recordedEventSql("rules_saved")} THEN e.occurred_at END) AS rules_at,
@@ -15,6 +16,7 @@ WITH milestones AS (
     AND julianday(e.occurred_at) >= julianday(s.installed_at)
     AND e.event_name IN (${recordedEventSql("rules_saved", "trial_started", "validation_enabled", "app_uninstalled")})
   WHERE julianday(s.installed_at) >= julianday('now', '-28 days')
+  ${shopFilter ? `AND (${shopFilter})` : ""}
   GROUP BY s.id
 )
 SELECT strftime('%Y-%W', installed_at) AS cohort,
@@ -36,6 +38,9 @@ SELECT strftime('%Y-%W', installed_at) AS cohort,
   AVG(CASE WHEN paid_plan_at IS NOT NULL THEN (julianday(paid_plan_at) - julianday(installed_at)) * 86400 END) AS seconds_to_paid_plan
 FROM milestones GROUP BY cohort ORDER BY cohort;
 `;
+}
+
+export const FUNNEL_QUERY = funnelQuery();
 
 export function parseFunnel(rows: unknown) {
   if (!Array.isArray(rows)) throw new Error("Coorti di attivazione mancanti.");

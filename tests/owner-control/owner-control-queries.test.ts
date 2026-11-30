@@ -420,27 +420,37 @@ describe("query D1 e run-rate", () => {
     expect((await findShops(env.DB, "mensile")).map((shop) => shop.id)).toEqual([1]);
   });
 
-  test("mostra l'acquisto di test dopo la conversione della prova senza contarlo tra i paganti", async () => {
+  test("esclude i negozi di test e review dai conteggi di installazione e billing", async () => {
     await insertStore(1, "test-billing.myshopify.com", {
       plan: ["active", "one_time", "balanced"],
       trial: true,
     });
-    await insertStore(2, "test-mensile.myshopify.com", {
+    await insertStore(2, "app-review-esempio.myshopify.com", {
       plan: ["active", "monthly", "balanced"],
     });
+    await insertStore(3, "sviluppo.myshopify.com", { trial: true });
+    await insertStore(4, "merchant.myshopify.com", { trial: true });
     await env.DB.batch([
-      env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id IN (1, 2)"),
+      env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id = 1"),
       env.DB.prepare("UPDATE trials SET status = 'converted' WHERE shop_id = 1"),
+      env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 3"),
     ]);
 
-    expect(await readDashboard(env.DB)).toMatchObject({ monthly: 0, annual: 0, one_time: 0 });
+    expect(await readDashboard(env.DB)).toMatchObject({
+      active_shops: 1,
+      monthly: 0,
+      one_time: 0,
+      trials_active: 1,
+    });
     expect(await readBilling(env.DB)).toMatchObject({
-      status: { total: 2, monthly: 0, one_time: 0, test: 2, other: 0 },
+      status: { total: 1, monthly: 0, trial: 1, other: 0 },
       reconciliation: { paid: 0, awaiting: 0 },
       mrr: 0,
       arr: 0,
     });
     expect((await readShops(env.DB, "paid", 0)).count).toBe(0);
+    expect((await readShops(env.DB, "all", 0)).count).toBe(1);
+    expect((await readTrials(env.DB, 0)).count).toBe(1);
   });
 
   test("classifica ogni store attivo in una sola riga di stato billing", async () => {
@@ -478,7 +488,6 @@ describe("query D1 e run-rate", () => {
       refunded: 1,
       trial_expired: 2,
       trial_never: 1,
-      test: 0,
       other: 1,
     });
     const { total, ...categories } = status;

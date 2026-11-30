@@ -7,8 +7,9 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
 ## 2.13.2 — in preparazione
 
-- Il riepilogo Billing del bot distingue i negozi con un piano di test dai casi
-  da verificare.
+- Il bot Telegram esclude i negozi di test, interni, di sviluppo e di review
+  dai conteggi di installazione e billing. Le disinstallazioni mostrano
+  soltanto i merchant.
 
 ## 2.13.1 — in preparazione
 

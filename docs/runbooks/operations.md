@@ -537,6 +537,13 @@ D1 fornisce stato corrente, commerciale e operativo; gli aggregati Growth a 7 e
 `/shops` e `/shop` leggono dall'Admin API il piano Shopify corrente degli store
 attivi; un token non disponibile non blocca gli altri risultati.
 
+I conteggi merchant di Telegram escludono gli store riconosciuti come interni,
+di review, di sviluppo o con billing di test. Il comando `/shop` continua a
+mostrare il dettaglio del singolo store. Le viste delle disinstallazioni
+mostrano i merchant. Gli eventi Partner restano attribuiti secondo i dati
+Shopify e D1 disponibili. Lo storico anonimo precedente conserva la
+classificazione registrata al momento della disinstallazione.
+
 La sezione dei ricavi cumulati di `/billing` legge la query Partner `transactions`
 e richiede che il client Partner Production abbia anche il permesso
 `View financials`. Senza quel permesso la sezione indica l’accesso mancante e il

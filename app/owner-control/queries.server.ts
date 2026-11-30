@@ -2,7 +2,7 @@ import { SALE_MATCHED_SQL } from "../billing/sale-reconciliation";
 import { readOfflineTokenRefreshStatus } from "../offline-token-refresh.server";
 import { PARTNER_EVENTS_POLLED_KEY } from "../owner-notifications/repository.server";
 import { planPrices } from "../plans.server";
-import { FUNNEL_QUERY, parseFunnel } from "../reporting/funnel";
+import { funnelQuery, parseFunnel } from "../reporting/funnel";
 import { OPEN_STORE_ERROR_FILTER, activeTrialSql, paidAccountSql } from "../reporting/operational";
 import {
   PERFORMANCE_LATEST_VERSIONS_QUERY,
@@ -22,6 +22,7 @@ import {
   UNRESOLVED_WEBHOOK_FILTER,
   WEBHOOK_PROCESSING_MINUTES,
 } from "./incident-observations.server";
+import { MERCHANT_STORE_SQL } from "./review-stores";
 
 // Tariffe standard Shopify App Store verificate il 9 settembre 2026. La commissione operativa
 // regolamentare dipende dal Paese del merchant: quella italiana è riletta negli accrediti
@@ -162,7 +163,8 @@ export async function readDashboard(db: D1Database) {
         LEFT JOIN app_state a ON a.shop_id = s.id
         LEFT JOIN trials t ON t.shop_id = s.id
         LEFT JOIN billing_accounts b ON b.shop_id = s.id
-        LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id`,
+        LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id
+        WHERE ${MERCHANT_STORE_SQL}`,
       )
       .first<Record<string, number>>(),
     readIssues(db),
@@ -186,7 +188,7 @@ const FILTER_SQL: Record<ShopsFilter, string> = {
 };
 
 export async function readShops(db: D1Database, filter: ShopsFilter, page: number) {
-  const where = FILTER_SQL[filter];
+  const where = `(${FILTER_SQL[filter]}) AND ${MERCHANT_STORE_SQL}`;
   const offset = page * SHOPS_PAGE_SIZE;
   const [{ results }, count] = await Promise.all([
     db
@@ -243,7 +245,7 @@ export async function readBilling(db: D1Database) {
         `SELECT b.entitlement_status, b.plan_kind, b.pricing_generation, s.country_code,
                 COUNT(*) AS count
          FROM billing_accounts b JOIN shops s ON s.id = b.shop_id
-         WHERE s.installation_status = 'active' AND b.is_test = 0
+         WHERE s.installation_status = 'active' AND b.is_test = 0 AND ${MERCHANT_STORE_SQL}
          GROUP BY b.entitlement_status, b.plan_kind, b.pricing_generation, s.country_code`,
       )
       .all<{
@@ -255,24 +257,15 @@ export async function readBilling(db: D1Database) {
       }>(),
     db
       .prepare(
-        `SELECT CASE
-                  WHEN test_plan AND base_category IN ('trial_expired', 'trial_never', 'other')
-                    THEN 'test'
-                  ELSE base_category
-                END AS category, COUNT(*) AS count
-         FROM (
-           SELECT ${BILLING_STATUS_CATEGORY_SQL} AS base_category,
-                  (b.is_test = 1 AND b.entitlement_status IN ('active', 'ending')
-                   AND b.plan_kind IN ('monthly', 'annual', 'one_time')) AS test_plan
-             FROM shops s
-             LEFT JOIN trials t ON t.shop_id = s.id
-             LEFT JOIN billing_accounts b ON b.shop_id = s.id
-             LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id
-            WHERE s.installation_status = 'active'
-         )
+        `SELECT ${BILLING_STATUS_CATEGORY_SQL} AS category, COUNT(*) AS count
+         FROM shops s
+         LEFT JOIN trials t ON t.shop_id = s.id
+         LEFT JOIN billing_accounts b ON b.shop_id = s.id
+         LEFT JOIN complimentary_entitlements c ON c.shop_id = s.id
+         WHERE s.installation_status = 'active' AND ${MERCHANT_STORE_SQL}
          GROUP BY category`,
       )
-      .all<{ category: BillingStatusCategory | "test"; count: number }>(),
+      .all<{ category: BillingStatusCategory; count: number }>(),
     db
       .prepare(
         `SELECT
@@ -283,7 +276,7 @@ export async function readBilling(db: D1Database) {
          FROM billing_accounts b
          JOIN shops s ON s.id = b.shop_id
          WHERE s.installation_status = 'active'
-           AND ${paidAccountSql("b")}`,
+           AND ${paidAccountSql("b")} AND ${MERCHANT_STORE_SQL}`,
       )
       .first<{ paid: number; not_due: number; matched: number; checked_at: string | null }>(),
     db
@@ -291,7 +284,7 @@ export async function readBilling(db: D1Database) {
         `SELECT COUNT(*) AS count
            FROM billing_conversions c
            JOIN shops s ON s.id = c.shop_id
-          WHERE s.installation_status = 'active'
+          WHERE s.installation_status = 'active' AND ${MERCHANT_STORE_SQL}
             AND c.is_test = 0 AND c.credit_status = 'needs_review'
             AND NOT EXISTS (SELECT 1 FROM billing_conversion_reviews r WHERE r.conversion_id = c.id)`,
       )
@@ -320,8 +313,8 @@ export async function readBilling(db: D1Database) {
     netMrr += monthly * kept * row.count;
   }
   const status = Object.fromEntries(
-    [...BILLING_STATUS_CATEGORIES, "test"].map((category) => [category, 0]),
-  ) as Record<BillingStatusCategory | "test", number>;
+    BILLING_STATUS_CATEGORIES.map((category) => [category, 0]),
+  ) as Record<BillingStatusCategory, number>;
   for (const row of categories.results) status[row.category] = row.count;
   return {
     status: {
@@ -359,6 +352,7 @@ export async function readTrials(db: D1Database, page: number) {
          LEFT JOIN app_state a ON a.shop_id = s.id
          WHERE s.installation_status = 'active' AND t.status = 'active'
            AND t.ends_at >= date('now')
+           AND ${MERCHANT_STORE_SQL}
          ORDER BY t.ends_at, s.id LIMIT ? OFFSET ?`,
       )
       .bind(SHOPS_PAGE_SIZE, offset)
@@ -373,14 +367,15 @@ export async function readTrials(db: D1Database, page: number) {
       .prepare(
         `SELECT COUNT(*) AS count FROM trials t JOIN shops s ON s.id = t.shop_id
          WHERE s.installation_status = 'active' AND t.status = 'active'
-           AND t.ends_at >= date('now')`,
+           AND t.ends_at >= date('now') AND ${MERCHANT_STORE_SQL}`,
       )
       .first<{ count: number }>(),
     db
       .prepare(
         `SELECT COUNT(*) AS count FROM trials t JOIN shops s ON s.id = t.shop_id
          WHERE s.installation_status = 'active' AND t.status = 'active'
-           AND t.ends_at BETWEEN date('now') AND date('now', '+7 days')`,
+           AND t.ends_at BETWEEN date('now') AND date('now', '+7 days')
+           AND ${MERCHANT_STORE_SQL}`,
       )
       .first<{ count: number }>(),
   ]);
@@ -403,7 +398,7 @@ export async function readShopActivity(db: D1Database, shopId: number) {
 }
 
 export async function readFunnel(db: D1Database) {
-  const { results } = await db.prepare(FUNNEL_QUERY).all();
+  const { results } = await db.prepare(funnelQuery(MERCHANT_STORE_SQL)).all();
   return parseFunnel(results);
 }
 
