@@ -179,7 +179,7 @@ export async function renderOwnerControlAction(
     case "uninstalls": {
       // Nomi e domini si leggono dal vivo e non entrano nella cache (D-189).
       const [partner, history] = await Promise.all([
-        fetchPartnerUninstallEvents(partnerConfig, now).catch((error: unknown) => ({
+        fetchPartnerUninstallEvents(db, partnerConfig, now).catch((error: unknown) => ({
           unavailable: ownerControlErrorCode(error),
         })),
         readUninstallHistory(db),
