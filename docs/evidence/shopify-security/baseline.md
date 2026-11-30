@@ -6,6 +6,39 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Conteggi merchant del Control Center 2.13.2
+
+Il 30 novembre 2026 Codex ha verificato, su richiesta «Pubblica e promuovi»,
+il commit `7ea099e791e40b719a0ff0d6da3a93f59c6aa1a1` con tree
+`258d06f64387604f2fceeea4a046b7dc0002681c`. Il commit successivo aggiunge
+questa prova e il record agente. CLI e ruleset 5.1.0, Node 26.13.1 e npm 12.2.3.
+I manifest Shopify coincidono con quelli della Production 2.13.1
+(`360739da2e22fc95f33f262ab05a24792ce9b5a6`).
+
+La review ha ricontrollato l'applicabilità e le versioni dei 36 check rispetto
+alla prova su `f692e15b4c73193ae83ad58254bbf2985b080b76`, includendo il diff
+intermedio della 2.13.1. Quel diff rimuove metadati di prezzo dal sito e
+aggiunge test e prove. Nel candidato 2.13.2 il filtro D1 compone SQL solo da
+costanti di codice. Le letture Partner aggiungono nome e dominio dello store
+per classificare gli eventi prima dell'aggregazione. La cache conserva
+soltanto totali. Le richieste restano sul client Partner con host fisso e
+token server. Il percorso Telegram passa ancora dalla verifica del segreto,
+chat privata, identità dell'owner e claim. I dati presentati al bot restano
+nel ramo autorizzato. Il lockfile cambia soltanto la versione dell'app.
+
+Completati `check --print-instructions`, `record` e `review` con
+`--config dev` e `--config shopify.app.toml`. Entrambe le scansioni coprono
+401 file, senza file saltati o lacune. Il record contiene 30 check eseguiti,
+6 non applicabili e 10 soppressioni note, confermate dal confronto con la
+baseline. Le review combinate sono valide, con `scopeDiffers: false`, zero
+blocchi e le stesse occorrenze deterministiche. Prove grezze locali in
+`cf-ready-publications/security-2132-7ea099e/`.
+
+| Configurazione | SHA-256 record agente | SHA-256 scansione deterministica |
+| --- | --- | --- |
+| Development | `11465a7433e6cbe0d57f8cf60988312089e222aa2e7fa3e7bde74c90d99f3c6c` | `f381f1df73a176d4d9e53237ea1ba5be33e05f7b5c802d5362773a99f9e85fd7` |
+| Production | `899150691d000d784be44f6d98b1919abc1e0e87f2316f566d9d85cd2e62a45d` | `f266f3c3714377223e1079c08048a4f68747deb000575b7fd3550e6e50bcee8d` |
+
 ## Audit con le checklist di checklist.design 2.13.0
 
 Il 29 novembre 2026 Claude Code ha verificato il commit
