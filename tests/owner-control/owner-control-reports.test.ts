@@ -879,6 +879,7 @@ describe("Store di review", () => {
       ["apdevplusstaging1", "apdevplusstaging1.myshopify.com", 0, "review"],
       ["Alpha", "asa5ve-kz.myshopify.com", 0, "review"],
       ["CF Ready Dev", "cf-ready-dev.myshopify.com", 0, "review"],
+      ["store1app", "store1app.myshopify.com", 0, "review"],
       [null, "app-review-x.myshopify.com", 0, "review"],
       ["Negozio qualsiasi", "negozio.myshopify.com", 1, "review"],
       ["Mirtilla Bio", "mirtilla-bio.myshopify.com", 0, "merchant"],

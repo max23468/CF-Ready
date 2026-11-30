@@ -13,8 +13,9 @@ const REVIEW_AND_TEST_DOMAINS = [
   "asa5ve-kz.myshopify.com",
   "bvkxxq-cv.myshopify.com",
   "dnu1dk-yp.myshopify.com",
-  // Plus Store New: prove di billing e reinstallazione verificate e confermate dall'owner.
+  // Plus Store New e store1app: prove di billing e reinstallazione confermate dall'owner.
   "vufbsw-jq.myshopify.com",
+  "store1app.myshopify.com",
 ] as const;
 
 export type StoreKind = "merchant" | "review";
