@@ -482,7 +482,6 @@ describe("presentazione Telegram", () => {
       generatedAt: NOW.toISOString(),
       cachedAt: NOW.toISOString(),
       merchant: { total: 4, stores: 3, days28: 1 },
-      review: 9,
     };
     const local = (total: number, review: number) => ({
       total,
@@ -491,14 +490,13 @@ describe("presentazione Telegram", () => {
     });
     const lowLocal = uninstalls(partner, local(5, 2));
     expect(lowLocal).toContain("4 · 3 store · 1 negli ultimi 28 gg");
-    expect(lowLocal).toContain('"Disinstallazioni review"},"is_header":true},{"text":"9"');
+    expect(lowLocal).not.toContain("Disinstallazioni review");
     const highLocal = uninstalls(partner, local(18, 10));
     expect(highLocal).toContain("8 · 3 store · 1 negli ultimi 28 gg");
-    expect(highLocal).toContain('"Disinstallazioni review"},"is_header":true},{"text":"10"');
     expect(uninstalls(partner, null)).toContain("4 · 3 store");
     const offline = uninstalls({ unavailable: "partner_api_graphql_error" }, local(5, 2));
     expect(offline).toContain("3 dal 08/09/26, 14:00 · Partner non disponibile");
-    expect(offline).toContain('"Disinstallazioni review"},"is_header":true},{"text":"2"');
+    expect(offline).not.toContain("Disinstallazioni review");
     expect(uninstalls({ unavailable: "partner_api_graphql_error" }, null)).toContain(
       "Non disponibile (partner_api_graphql_error)",
     );

@@ -5,9 +5,9 @@ import {
 } from "../owner-notifications/partner-api.server";
 import { BILLING_STATUS_CATEGORIES, type BillingStatusCategory } from "./billing";
 import { ownerControlErrorCode, readCachedReport } from "./repository.server";
-import { storeKind, type StoreKind } from "./review-stores";
+import { isMerchantStore, readExcludedStoreDomains, type StoreKind } from "./review-stores";
 
-const UNINSTALLS_CACHE_KEY = "uninstalls_v2";
+const UNINSTALLS_CACHE_KEY = "uninstalls_v3";
 const UNINSTALLS_CACHE_TTL_MS = 60 * 60 * 1000;
 // Nessun evento Partner dell'app può precedere l'avvio del progetto.
 const PARTNER_HISTORY_START = "2026-07-28T00:00:00.000Z";
@@ -51,7 +51,6 @@ export type PartnerUninstallEvent = {
 type PartnerUninstalls = {
   generatedAt: string;
   merchant: { total: number; stores: number; days28: number };
-  review: number;
 };
 
 export type UninstallReport = {
@@ -101,7 +100,7 @@ function readPartnerUninstalls(
     db,
     UNINSTALLS_CACHE_KEY,
     { now, force: options.force, ttlMs: UNINSTALLS_CACHE_TTL_MS },
-    async () => summarizeUninstalls(await fetchPartnerUninstallEvents(config, now), now),
+    async () => summarizeUninstalls(await fetchPartnerUninstallEvents(db, config, now), now),
   );
 }
 
@@ -115,14 +114,15 @@ function summarizeUninstalls(events: PartnerUninstallEvent[], now = new Date()):
       stores: new Set(merchants.map((event) => event.shopId)).size,
       days28: merchants.filter((event) => Date.parse(event.occurredAt) >= start28).length,
     },
-    review: events.length - merchants.length,
   };
 }
 
 export async function fetchPartnerUninstallEvents(
+  db: D1Database,
   config: PartnerInstallConfig,
   now = new Date(),
 ): Promise<PartnerUninstallEvent[]> {
+  const excludedDomains = await readExcludedStoreDomains(db);
   const events: PartnerUninstallEvent[] = [];
 
   await forEachPartnerPage<UninstallNode>(
@@ -150,7 +150,9 @@ export async function fetchPartnerUninstallEvents(
           domain,
           reason: text(node.reason),
           description: text(node.description),
-          kind: storeKind({ name, domain }),
+          kind: isMerchantStore({ name, myshopifyDomain: domain }, excludedDomains)
+            ? "merchant"
+            : "review",
         });
       }
     },
@@ -162,7 +164,6 @@ export async function fetchPartnerUninstallEvents(
 
 export type UninstallHistory = {
   startedAt: string | null;
-  review: number;
   merchant: {
     total: number;
     status: Record<BillingStatusCategory, number>;
@@ -176,13 +177,12 @@ export async function readUninstallHistory(db: D1Database): Promise<UninstallHis
   const [{ results }, started] = await Promise.all([
     db
       .prepare(
-        `SELECT store_kind, billing_category, COUNT(*) AS count,
+        `SELECT billing_category, COUNT(*) AS count,
                 SUM(installed_days) AS days, SUM(validation_enabled) AS validation,
                 SUM(onboarding_completed) AS onboarding
-         FROM uninstall_history GROUP BY store_kind, billing_category`,
+         FROM uninstall_history WHERE store_kind = 'merchant' GROUP BY billing_category`,
       )
       .all<{
-        store_kind: StoreKind;
         billing_category: BillingStatusCategory;
         count: number;
         days: number;
@@ -204,12 +204,7 @@ export async function readUninstallHistory(db: D1Database): Promise<UninstallHis
   let days = 0;
   let validationEnabled = 0;
   let onboardingCompleted = 0;
-  let review = 0;
   for (const row of results) {
-    if (row.store_kind === "review") {
-      review += row.count;
-      continue;
-    }
     status[row.billing_category] += row.count;
     total += row.count;
     days += row.days;
@@ -218,7 +213,6 @@ export async function readUninstallHistory(db: D1Database): Promise<UninstallHis
   }
   return {
     startedAt: started?.started_at ?? null,
-    review,
     merchant: {
       total,
       status,

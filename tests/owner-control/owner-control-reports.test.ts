@@ -353,6 +353,12 @@ describe("Ricavi Partner", () => {
   });
 
   test("somma vendite, lifetime, rimborsi e crediti su più pagine con cache e cooldown", async () => {
+    await insertStore(1, "test-ricavi.myshopify.com", { plan: ["active", "one_time", "balanced"] });
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
+    const testSale = {
+      ...revenueTransaction("AppOneTimeSale", "20.00", "19.00"),
+      shop: { myshopifyDomain: "test-ricavi.myshopify.com" },
+    };
     const responses = [
       revenueResponse(
         [
@@ -365,6 +371,7 @@ describe("Ricavi Partner", () => {
         [
           { cursor: "t3", node: revenueTransaction("AppSaleAdjustment", "-3.47", "-3.27") },
           { cursor: "t4", node: revenueTransaction("AppSaleCredit", null, "-1.00") },
+          { cursor: "test", node: testSale },
         ],
         false,
       ),
@@ -566,6 +573,16 @@ describe("Growth Partner", () => {
   });
 
   test("pagina eventi, separa 7/28 giorni e riusa cache e cooldown", async () => {
+    await insertStore(1, "test-growth.myshopify.com", { plan: ["active", "monthly", "balanced"] });
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
+    const testInstall = {
+      ...growthEvent("RELATIONSHIP_INSTALLED", "2026-09-07T12:00:00.000Z"),
+      shop: { myshopifyDomain: "test-growth.myshopify.com" },
+    };
+    const reviewUninstall = {
+      ...growthEvent("RELATIONSHIP_UNINSTALLED", "2026-09-07T12:00:00.000Z"),
+      shop: { name: "app-review-esempio" },
+    };
     const responses = [
       growthResponse(
         [{ cursor: "c1", node: growthEvent("RELATIONSHIP_INSTALLED", "2026-08-20T12:00:00.000Z") }],
@@ -581,6 +598,8 @@ describe("Growth Partner", () => {
             cursor: "c3",
             node: growthEvent("RELATIONSHIP_REACTIVATED", "2026-09-06T12:00:00.000Z"),
           },
+          { cursor: "test", node: testInstall },
+          { cursor: "review", node: reviewUninstall },
         ],
         false,
       ),
@@ -641,6 +660,10 @@ describe("Disinstallazioni Partner", () => {
     Response.json({ data: { app: { events: { edges, pageInfo: { hasNextPage } } } } });
 
   test("separa merchant e review dal lancio, conta 28 giorni e riusa la cache", async () => {
+    await insertStore(1, "test-uninstall.myshopify.com", {
+      plan: ["active", "one_time", "balanced"],
+    });
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
     const responses = [
       page(
         [
@@ -661,6 +684,9 @@ describe("Disinstallazioni Partner", () => {
             name: "CF Ready Dev",
             myshopifyDomain: "cf-ready-dev.myshopify.com",
           }),
+          uninstallEdge("r3", "2026-09-06T12:00:00.000Z", "gid://shopify/Shop/7", {
+            myshopifyDomain: "test-uninstall.myshopify.com",
+          }),
         ],
         false,
       ),
@@ -670,7 +696,6 @@ describe("Disinstallazioni Partner", () => {
     const report = await readUninstallReport(env.DB, PARTNER, { now: NOW });
     expect(report.partner).toMatchObject({
       merchant: { total: 3, stores: 2, days28: 2 },
-      review: 2,
     });
     expect(report.local).toMatchObject({ total: expect.any(Number), review: expect.any(Number) });
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -690,7 +715,7 @@ describe("Disinstallazioni Partner", () => {
       now: new Date(NOW.getTime() + 60_000),
       force: true,
     });
-    expect(cached.partner).toMatchObject({ review: 2 });
+    expect(cached.partner).toEqual(report.partner);
     expect(notCalled).not.toHaveBeenCalled();
   });
 
@@ -704,7 +729,7 @@ describe("Disinstallazioni Partner", () => {
         "fetch",
         vi.fn(async () => response()),
       );
-      return fetchPartnerUninstallEvents(PARTNER, NOW);
+      return fetchPartnerUninstallEvents(env.DB, PARTNER, NOW);
     };
     await expect(
       fetchWith(() => page([uninstallEdge("u1", "data", "gid://shopify/Shop/1")], false)),
@@ -772,12 +797,12 @@ describe("Disinstallazioni Partner", () => {
       vi.fn(async () => page([], false)),
     );
     await expect(readUninstallReport(env.DB, PARTNER)).resolves.toMatchObject({
-      partner: { merchant: { total: 0 }, review: 0 },
+      partner: { merchant: { total: 0 } },
     });
-    await expect(fetchPartnerUninstallEvents(PARTNER)).resolves.toEqual([]);
+    await expect(fetchPartnerUninstallEvents(env.DB, PARTNER)).resolves.toEqual([]);
   });
 
-  test("la vista elenca dal vivo merchant e review con lo storico anonimo", async () => {
+  test("la vista elenca soltanto i merchant dal vivo e nello storico anonimo", async () => {
     await env.DB.prepare(
       `INSERT INTO uninstall_history (
          uninstalled_on, installed_days, store_kind, billing_category,
@@ -814,12 +839,11 @@ describe("Disinstallazioni Partner", () => {
     expect(text).toContain("🏪 Merchant · 1");
     expect(text).toContain("atelier.myshopify.com · Non sto usando l'app al momento: xxx");
     expect(text).toContain("…");
-    expect(text).toContain("🧪 Review e interni · 1");
-    expect(text).toContain("dominio non disponibile");
+    expect(text).not.toContain("REDACTED");
     expect(text).toContain('"Merchant"},"is_header":true},{"text":"2"');
     expect(text).toContain("1 · 1 mensile");
     expect(text).toContain("7 giorni");
-    expect(text).toContain('"Review e interni"},"is_header":true},{"text":"1"');
+    expect(text).not.toContain("Review e interni");
     expect(
       await env.DB.prepare(
         "SELECT COUNT(*) AS n FROM owner_control_state WHERE state_value LIKE '%Atelier%'",
@@ -855,6 +879,7 @@ describe("Store di review", () => {
       ["apdevplusstaging1", "apdevplusstaging1.myshopify.com", 0, "review"],
       ["Alpha", "asa5ve-kz.myshopify.com", 0, "review"],
       ["CF Ready Dev", "cf-ready-dev.myshopify.com", 0, "review"],
+      ["store1app", "store1app.myshopify.com", 0, "review"],
       [null, "app-review-x.myshopify.com", 0, "review"],
       ["Negozio qualsiasi", "negozio.myshopify.com", 1, "review"],
       ["Mirtilla Bio", "mirtilla-bio.myshopify.com", 0, "merchant"],

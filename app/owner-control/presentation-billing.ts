@@ -164,8 +164,7 @@ function statusGroups(
 function warn(name: string, count: number) {
   return count > 0 ? `⚠️ ${name}` : name;
 }
-// Merchant e review si combinano separatamente: per ciascuno vale il maggiore fra Partner e
-// contatore locale, che parte più tardi ma non dipende dalla Partner API.
+// Il contatore locale parte più tardi e separa le disinstallazioni dei negozi di test.
 function uninstallRows(report?: UninstallReport): Row[] {
   if (!report) return [["Disinstallazioni", "Non disponibile"]];
   const local = report.local;
@@ -177,7 +176,6 @@ function uninstallRows(report?: UninstallReport): Row[] {
             "Disinstallazioni merchant",
             `${localMerchant} dal ${formatDate(local.startedAt)} · Partner non disponibile`,
           ],
-          ["Disinstallazioni review", String(local.review)],
         ]
       : [["Disinstallazioni", `Non disponibile (${report.partner.unavailable})`]];
   }
@@ -191,7 +189,6 @@ function uninstallRows(report?: UninstallReport): Row[] {
         `${partner.merchant.days28} negli ultimi 28 gg`,
       ].join(" · "),
     ],
-    ["Disinstallazioni review", String(Math.max(partner.review, local?.review ?? 0))],
   ];
 }
 
@@ -202,7 +199,6 @@ export function uninstallsMessage(
   const merchants = Array.isArray(partner)
     ? partner.filter((event) => event.kind === "merchant")
     : [];
-  const reviews = Array.isArray(partner) ? partner.filter((event) => event.kind === "review") : [];
   const status = history.merchant.status;
   return panel(
     "Disinstallazioni",
@@ -213,12 +209,6 @@ export function uninstallsMessage(
               `🏪 Merchant · ${merchants.length}`,
               merchants.length
                 ? merchants.slice(0, UNINSTALL_ROWS).map(uninstallRow)
-                : [["Stato", "Nessuna disinstallazione"]],
-            ),
-            section(
-              `🧪 Review e interni · ${reviews.length}`,
-              reviews.length
-                ? reviews.slice(0, UNINSTALL_ROWS).map(uninstallRow)
                 : [["Stato", "Nessuna disinstallazione"]],
             ),
           ]
@@ -238,14 +228,13 @@ export function uninstallsMessage(
         ],
         ["Con Validation attiva", String(history.merchant.validationEnabled)],
         ["Con onboarding completato", String(history.merchant.onboardingCompleted)],
-        ["Review e interni", String(history.review)],
       ]),
     ],
     keyboard([
       [button("Aggiorna", { view: "uninstalls" })],
       [button("‹ Billing", { view: "billing" }), button("‹ Dashboard", { view: "dashboard" })],
     ]),
-    `Elenchi letti dal vivo da Shopify Partner, ultimi ${UNINSTALL_ROWS} per gruppo, non salvati · Review: nomi app-review, appstoretest, apdev, REDACTED, store interni e di sviluppo · Lo storico anonimo non contiene nomi né domini`,
+    `Ultime ${UNINSTALL_ROWS} disinstallazioni merchant da Shopify Partner · Lo storico anonimo non contiene nomi né domini`,
   );
 }
 
