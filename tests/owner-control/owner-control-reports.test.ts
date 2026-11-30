@@ -354,7 +354,7 @@ describe("Ricavi Partner", () => {
 
   test("somma vendite, lifetime, rimborsi e crediti su più pagine con cache e cooldown", async () => {
     await insertStore(1, "test-ricavi.myshopify.com", { plan: ["active", "one_time", "balanced"] });
-    await env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id = 1").run();
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
     const testSale = {
       ...revenueTransaction("AppOneTimeSale", "20.00", "19.00"),
       shop: { myshopifyDomain: "test-ricavi.myshopify.com" },
@@ -574,7 +574,7 @@ describe("Growth Partner", () => {
 
   test("pagina eventi, separa 7/28 giorni e riusa cache e cooldown", async () => {
     await insertStore(1, "test-growth.myshopify.com", { plan: ["active", "monthly", "balanced"] });
-    await env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id = 1").run();
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
     const testInstall = {
       ...growthEvent("RELATIONSHIP_INSTALLED", "2026-09-07T12:00:00.000Z"),
       shop: { myshopifyDomain: "test-growth.myshopify.com" },
@@ -663,7 +663,7 @@ describe("Disinstallazioni Partner", () => {
     await insertStore(1, "test-uninstall.myshopify.com", {
       plan: ["active", "one_time", "balanced"],
     });
-    await env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id = 1").run();
+    await env.DB.prepare("UPDATE shops SET partner_development = 1 WHERE id = 1").run();
     const responses = [
       page(
         [

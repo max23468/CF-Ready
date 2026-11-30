@@ -6,13 +6,15 @@ import { BFS_PLAN_STATE_PREFIX } from "./bfs-state";
 // Shopify oscura alcuni nomi in "REDACTED". Gli store interni dell'owner contano come review.
 const REVIEW_PREFIXES = ["app-review-", "appstoretest", "apdev"] as const;
 const REVIEW_NAMES = ["redacted"] as const;
-const INTERNAL_DOMAINS = [
+const REVIEW_AND_TEST_DOMAINS = [
   "cf-ready-dev.myshopify.com",
   "cf-ready-polaris-2.myshopify.com",
   "numisleo.myshopify.com",
   "asa5ve-kz.myshopify.com",
   "bvkxxq-cv.myshopify.com",
   "dnu1dk-yp.myshopify.com",
+  // Plus Store New: prove di billing e reinstallazione verificate e confermate dall'owner.
+  "vufbsw-jq.myshopify.com",
 ] as const;
 
 export type StoreKind = "merchant" | "review";
@@ -28,7 +30,7 @@ export function storeKind(store: {
   const review =
     store.development === true ||
     (REVIEW_NAMES as readonly string[]).includes(name) ||
-    (INTERNAL_DOMAINS as readonly string[]).includes(domain) ||
+    (REVIEW_AND_TEST_DOMAINS as readonly string[]).includes(domain) ||
     REVIEW_PREFIXES.some((prefix) => name.startsWith(prefix) || domain.startsWith(prefix));
   return review ? "review" : "merchant";
 }
@@ -41,7 +43,7 @@ export function reviewStoreSql(name: string, domain: string, development: string
   return `(${[
     `coalesce(${development}, 0) = 1`,
     `${lowerName} IN (${list(REVIEW_NAMES)})`,
-    `${lowerDomain} IN (${list(INTERNAL_DOMAINS)})`,
+    `${lowerDomain} IN (${list(REVIEW_AND_TEST_DOMAINS)})`,
     ...REVIEW_PREFIXES.flatMap((prefix) => [
       `substr(${lowerName}, 1, ${prefix.length}) = '${prefix}'`,
       `substr(${lowerDomain}, 1, ${prefix.length}) = '${prefix}'`,
@@ -57,10 +59,7 @@ export const MERCHANT_STORE_SQL = `NOT ${reviewStoreSql(
       AND json_extract(o.state_value, '$.classification') = 'development'
       AND json_extract(o.state_value, '$.installedAt') = s.installed_at
   ))`,
-)} AND NOT EXISTS (
-  SELECT 1 FROM billing_accounts test_account WHERE test_account.shop_id = s.id
-    AND test_account.is_test = 1
-)`;
+)}`;
 
 export async function readExcludedStoreDomains(db: D1Database) {
   const { results } = await db

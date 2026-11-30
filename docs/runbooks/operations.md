@@ -538,7 +538,9 @@ D1 fornisce stato corrente, commerciale e operativo; gli aggregati Growth a 7 e
 attivi; un token non disponibile non blocca gli altri risultati.
 
 I conteggi merchant di Telegram escludono gli store riconosciuti come interni,
-di review, di sviluppo o con billing di test. Il comando `/shop` continua a
+di review, di sviluppo o esplicitamente classificati come store di test in
+`app/owner-control/review-stores.ts`. Un addebito di test è escluso dai paganti
+e dalla riconciliazione finanziaria. Il comando `/shop` continua a
 mostrare il dettaglio del singolo store. Le viste delle disinstallazioni
 mostrano i merchant. Gli eventi Partner restano attribuiti secondo i dati
 Shopify e D1 disponibili. Lo storico anonimo precedente conserva la
