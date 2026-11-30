@@ -9,7 +9,6 @@ const REVIEW_NAMES = ["redacted"] as const;
 const REVIEW_AND_TEST_DOMAINS = [
   "cf-ready-dev.myshopify.com",
   "cf-ready-polaris-2.myshopify.com",
-  "numisleo.myshopify.com",
   "asa5ve-kz.myshopify.com",
   "bvkxxq-cv.myshopify.com",
   "dnu1dk-yp.myshopify.com",

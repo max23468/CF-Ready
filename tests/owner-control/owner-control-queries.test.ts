@@ -433,6 +433,7 @@ describe("query D1 e run-rate", () => {
     await insertStore(5, "merchant-acquisto-test.myshopify.com", {
       plan: ["active", "one_time", "balanced"],
     });
+    await insertStore(6, "numisleo.myshopify.com", { complimentary: true });
     await env.DB.batch([
       env.DB.prepare("UPDATE billing_accounts SET is_test = 1 WHERE shop_id IN (1, 5)"),
       env.DB.prepare("UPDATE trials SET status = 'converted' WHERE shop_id = 1"),
@@ -440,19 +441,20 @@ describe("query D1 e run-rate", () => {
     ]);
 
     expect(await readDashboard(env.DB)).toMatchObject({
-      active_shops: 2,
+      active_shops: 3,
       monthly: 0,
       one_time: 0,
       trials_active: 1,
+      complimentary: 1,
     });
     expect(await readBilling(env.DB)).toMatchObject({
-      status: { total: 2, monthly: 0, trial: 1, trial_never: 1, other: 0 },
+      status: { total: 3, monthly: 0, trial: 1, complimentary: 1, trial_never: 1, other: 0 },
       reconciliation: { paid: 0, awaiting: 0 },
       mrr: 0,
       arr: 0,
     });
     expect((await readShops(env.DB, "paid", 0)).count).toBe(0);
-    expect((await readShops(env.DB, "all", 0)).count).toBe(2);
+    expect((await readShops(env.DB, "all", 0)).count).toBe(3);
     expect((await readTrials(env.DB, 0)).count).toBe(1);
   });
 
