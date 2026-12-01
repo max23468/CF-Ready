@@ -6,6 +6,48 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Correzioni dell’audit 2.13.3
+
+Il 1 dicembre 2026 Codex ha esaminato il candidato Development
+`9706a36e41f006ad87f967597b9cf6bc3d1c8561`, tree
+`b448b003311a335b65c193a1b8fba9ef0904ad20`, con Node 26.13.1,
+npm 12.2.3 e Shopify CLI e ruleset 5.1.0. Il commit successivo aggiunge
+questa prova e il record agente.
+
+La review incrementale ha confrontato tutti i file cambiati, le versioni dei
+36 check e le occorrenze deterministiche con la prova su
+`7ea099e791e40b719a0ff0d6da3a93f59c6aa1a1`. I manifest Shopify e la Function
+coincidono. Il lockfile cambia soltanto la versione dell’app.
+
+- Autenticazione, autorizzazione, isolamento e scritture. L’azione Regole
+  autentica la richiesta, ricava lo store dalla sessione e legge i permessi
+  effettivi. La finalizzazione ordini segue il salvataggio riuscito. Il job
+  usa lo stesso store e il webhook richiede ancora i permessi ordini. La
+  lettura Control Center resta nel comando riservato all’owner.
+- Accesso ai dati, scope, token e registri. Le selezioni GraphQL di Home e
+  billing conservano campi e paginazione. La classificazione degli errori
+  restituisce un codice e non pubblica il contenuto dell’eccezione. Restano
+  distinti il conteggio per chiave e l’uniformazione dei valori.
+- Rendering e distribuzione. I testi bilingui sono nodi di testo. Pages
+  completa il JSON-LD da file statici versionati e usa la stessa politica
+  degli header. Il preparatore verifica i percorsi prima della copia.
+  Le modifiche ai workflow e ai comandi di verifica non aggiungono
+  credenziali, input dell’utente finale o richieste ai provider.
+
+Agli altri check si applicano gli esiti della prova su
+`7ea099e791e40b719a0ff0d6da3a93f59c6aa1a1`. Completati `check
+--print-instructions`, `record` e `review` con `--config dev`. La scansione
+copre 401 file senza esclusioni extra, file saltati o lacune. La review
+combinata è valida, con scope coincidente, 30 check eseguiti, 6 non
+applicabili e le stesse 10 soppressioni già registrate. Nessun nuovo blocco.
+
+| Prova Development | SHA-256 |
+| --- | --- |
+| Record agente | `ca1b226262c6730c3a5009165ad44a34a1dffe6b3df7673fb162a7c15e8afc9e` |
+| Scansione deterministica | `f997fe2d3062ed6c164f9603c4c9222a90d343b5c04046572cac59afdf53a65c` |
+
+Prove grezze locali in `cf-ready-publications/security-2133-9706a36/`.
+
 ## Conteggi merchant del Control Center 2.13.2
 
 Il 30 novembre 2026 Codex ha verificato, su richiesta «Pubblica e promuovi»,
