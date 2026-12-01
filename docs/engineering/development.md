@@ -358,6 +358,11 @@ I test usano Vitest 5. Durante `npm ci`, `postinstall` applica al runner Stryker
 del runner include la correzione; codice o versione inattesi interrompono
 l'installazione. Non saltare gli script di installazione nei gate mutation.
 
+`test-exclude@8.0.0`, usato da c8, usa `glob@14.0.7` tramite override
+perché la serie 13 dichiarata da quel pacchetto è affetta da
+[GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c).
+Togliere l’override quando `test-exclude` indica una versione corretta.
+
 ## Sito pubblico
 
 Le pagine statiche bilingui stanno in `site/` e non hanno dipendenze: in

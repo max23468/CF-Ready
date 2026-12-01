@@ -7,6 +7,9 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
 ## 2.13.3 — in preparazione
 
+- Aggiornati `cross-spawn` e `glob` negli strumenti di sviluppo per
+  correggere gli avvisi di sicurezza segnalati in CI.
+
 - Il salvataggio delle regole completa le operazioni sugli ordini anche quando
   mancano i permessi delle etichette. Home e Control Center gestiscono gli
   errori di accesso con la stessa logica.
