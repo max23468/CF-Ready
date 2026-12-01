@@ -9,15 +9,18 @@ ogni review.
 ## Correzioni dell’audit 2.13.3
 
 Il 1 dicembre 2026 Codex ha esaminato il candidato Development
-`9706a36e41f006ad87f967597b9cf6bc3d1c8561`, tree
-`b448b003311a335b65c193a1b8fba9ef0904ad20`, con Node 26.13.1,
+`6785959809d232db0cf9a699698fe3ea1a334c10`, tree
+`38330c69191efc7a06cc63ee839a5f7feb294cdc`, con Node 26.13.1,
 npm 12.2.3 e Shopify CLI e ruleset 5.1.0. Il commit successivo aggiunge
 questa prova e il record agente.
 
 La review incrementale ha confrontato tutti i file cambiati, le versioni dei
 36 check e le occorrenze deterministiche con la prova su
 `7ea099e791e40b719a0ff0d6da3a93f59c6aa1a1`. I manifest Shopify e la Function
-coincidono. Il lockfile cambia soltanto la versione dell’app.
+coincidono. Dopo il primo tentativo di pubblicazione la review ha riesaminato
+il lockfile per gli avvisi di `cross-spawn` e `glob`. I pacchetti aggiornati
+sono esclusivi degli strumenti di sviluppo. L’audit npm passa con le sole
+eccezioni D-175 già approvate.
 
 - Autenticazione, autorizzazione, isolamento e scritture. L’azione Regole
   autentica la richiesta, ricava lo store dalla sessione e legge i permessi
@@ -43,10 +46,10 @@ applicabili e le stesse 10 soppressioni già registrate. Nessun nuovo blocco.
 
 | Prova Development | SHA-256 |
 | --- | --- |
-| Record agente | `ca1b226262c6730c3a5009165ad44a34a1dffe6b3df7673fb162a7c15e8afc9e` |
-| Scansione deterministica | `f997fe2d3062ed6c164f9603c4c9222a90d343b5c04046572cac59afdf53a65c` |
+| Record agente | `efc1c0592cfe77df5fc908de058be8512b55aefe2d635dd3ce54ea7b24d2ae07` |
+| Scansione deterministica | `2e0590cda306022755b73353f9014e2eaf6d2f6509b77635d317a76ca35b7067` |
 
-Prove grezze locali in `cf-ready-publications/security-2133-9706a36/`.
+Prove grezze locali in `cf-ready-publications/security-2133-6785959/`.
 
 ## Conteggi merchant del Control Center 2.13.2
 
