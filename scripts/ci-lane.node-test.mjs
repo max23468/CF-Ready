@@ -249,6 +249,10 @@ test("la superficie di rilascio separa deploy, sito e tooling del manifest", () 
     deploy: false,
     release: true,
   });
+  assert.deepEqual(releaseSurface(["scripts/prepare-pages-site.mjs"]), {
+    deploy: false,
+    release: true,
+  });
   assert.deepEqual(releaseSurface(["tests/home.test.ts", ".github/workflows/ci.yml"]), {
     deploy: false,
     release: false,

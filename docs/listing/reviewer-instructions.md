@@ -129,8 +129,8 @@ Each step is independent; run them in order the first time.
   available in the test environment, the server-side block is still verifiable
   through the standard checkout path.
 - The app requires a single access scope, `write_validations`. It does not read
-  customers, products or inventory. The optional scopes `read_orders` and
-  `write_orders` are requested only when the merchant turns on “In orders, save
+  customers, products or inventory. The app requests the optional scopes
+  `read_orders` and `write_orders` together when the merchant turns on “In orders, save
   the tax code in uppercase and the PEC in lowercase” on the Checkout rules
   page, available once Shopify has approved protected customer data access: CF
   Ready then rewrites the two localized fields of new orders and of orders from

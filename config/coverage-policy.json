@@ -70,7 +70,6 @@
     }
   },
   "nonExecutableSources": {
-    "app/admin-graphql.ts": "Sola dichiarazione TypeScript del client Admin GraphQL",
     "app/app-bridge.d.ts": "Dichiarazioni TypeScript per App Bridge",
     "app/billing/types.ts": "Sole dichiarazioni TypeScript del dominio billing",
     "extensions/cf-ready-validation/src/index.ts": "Barrel di sola riesportazione della Function"

@@ -458,8 +458,7 @@ export const en: typeof it = {
     none: "No active plan.",
     notStartedStatus: "The free trial has not started yet.",
     notStartedHeading: "Before turning the check on",
-    notStartedBody:
-      "Start the free 14-day trial to turn on the rules. It requires no card and starts only when you launch it.",
+    notStartedBody: "Start the free 14-day trial to turn on the rules. No card is required.",
     startTrial: "Start the free trial",
     orChoose: "Or choose a plan directly.",
     monthlyStart: "Start monthly",
@@ -748,7 +747,6 @@ export const en: typeof it = {
       addressRequired: "Required",
       addressOptional: "Optional",
       addressHidden: "Hidden",
-      addressHiddenSummary: "The second address line is hidden in checkout.",
       addressHiddenHelp: "There are no labels to check while the field remains hidden.",
       addressStatus: {
         unknown: "Needs checking",

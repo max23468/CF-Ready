@@ -5,9 +5,8 @@ import { logEvent } from "../events.server";
 import type { RecurringInterval } from "../plans.server";
 import type { ShopifyBilling, ShopifySubscriptionStatus } from "./types";
 
-// Stryker disable next-line StringLiteral: il contratto GraphQL è verificato dai test delle chiamate, non dalla sostituzione dell'intero documento.
-const BILLING_QUERY = `#graphql
-  query CfReadyBilling($purchaseAfter: String) {
+// Stryker disable next-line StringLiteral: il contratto GraphQL è verificato dai test delle chiamate.
+export const billingInstallationSelection = (after = "") => `
     currentAppInstallation {
       activeSubscriptions {
         id
@@ -53,7 +52,7 @@ const BILLING_QUERY = `#graphql
         }
         pageInfo { hasNextPage endCursor }
       }
-      oneTimePurchases(first: 50, after: $purchaseAfter, sortKey: CREATED_AT, reverse: true) {
+      oneTimePurchases(first: 50, ${after}sortKey: CREATED_AT, reverse: true) {
         nodes {
           id
           name
@@ -70,7 +69,10 @@ const BILLING_QUERY = `#graphql
           endCursor
         }
       }
-    }
+    }`;
+
+const BILLING_QUERY = `#graphql
+  query CfReadyBilling($purchaseAfter: String) {${billingInstallationSelection("after: $purchaseAfter, ")}
   }
 `;
 

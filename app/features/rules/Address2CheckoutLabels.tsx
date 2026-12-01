@@ -110,13 +110,11 @@ function Address2Summary({
               : copy.statusManualRequired}
         </s-badge>
       </div>
-      <s-paragraph color="subdued">
-        {hidden
-          ? copy.addressHiddenSummary
-          : formMode
-            ? copy.addressSummary[classification]
-            : copy.addressModeSummary}
-      </s-paragraph>
+      {hidden ? null : (
+        <s-paragraph color="subdued">
+          {formMode ? copy.addressSummary[classification] : copy.addressModeSummary}
+        </s-paragraph>
+      )}
     </>
   );
 }

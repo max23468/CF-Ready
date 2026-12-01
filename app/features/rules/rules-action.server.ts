@@ -198,16 +198,14 @@ async function saveRules(context: RulesActionContext) {
     ? false
     : (await readCheckoutLabelState(db, shop)).mode !== "off";
   const result = await saveSubmittedRules(admin, db, shop, rules, form, labelScopesGranted, timing);
+  if (!result.ok) return failure(result.errorCode);
   const address2FormMode = oneOf(ADDRESS2_FORM_MODES, form.get("address2FormMode"));
-  if (result.ok && address2FormMode) await saveAddress2FormMode(db, shop, address2FormMode);
+  await finishRulesSave(context, rules, normalizedBefore);
+  if (address2FormMode) await saveAddress2FormMode(db, shop, address2FormMode);
 
   if (!labelScopesGranted && labelsWereEnabled) {
-    return result.ok
-      ? { ok: true as const, labelsErrorCode: "checkout_labels_scope_required" as const }
-      : result;
+    return { ok: true as const, labelsErrorCode: "checkout_labels_scope_required" as const };
   }
-  if (!result.ok) return failure(result.errorCode);
-  await finishRulesSave(context, rules, normalizedBefore);
   const labelsErrorCode = "labelsErrorCode" in result ? result.labelsErrorCode : null;
   if (labelsErrorCode) return { ok: true as const, labelsErrorCode };
   if (!result.saved) return { ok: true as const };
