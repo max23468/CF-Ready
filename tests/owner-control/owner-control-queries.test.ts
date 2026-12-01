@@ -188,6 +188,14 @@ describe("utilizzo degli store", () => {
       },
       "unavailable",
     ],
+    [
+      "un errore di accesso dal resolver della sessione",
+      async () => {
+        throw new Error("ACCESS_DENIED");
+      },
+      "no_scope",
+    ],
+    ["un rifiuto privo di motivo", vi.fn().mockRejectedValue(undefined), "unavailable"],
   ])("con %s lo store resta nel report come %s", async (_case, adminForShop, status) => {
     const row = await countShopOrders(
       { id: 7, shop_domain: "guasto.myshopify.com" },

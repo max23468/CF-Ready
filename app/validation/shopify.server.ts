@@ -1,6 +1,10 @@
 import type { Admin } from "../admin-graphql";
 import type { AppErrorCode } from "../app-error";
-import { readBilling, type BillingInstallation } from "../billing/shopify.server";
+import {
+  billingInstallationSelection,
+  readBilling,
+  type BillingInstallation,
+} from "../billing/shopify.server";
 import type { ShopifyBilling } from "../billing/types";
 import {
   FUNCTION_HANDLE,
@@ -65,70 +69,7 @@ const CONTEXT_QUERY = `#graphql
 `;
 
 const HOME_SNAPSHOT_QUERY = `#graphql
-  query CfReadyHomeSnapshot($after: String) {${SHOP_AND_VALIDATIONS}
-    currentAppInstallation {
-      activeSubscriptions {
-        id
-        name
-        status
-        createdAt
-        trialDays
-        test
-        currentPeriodEnd
-        lineItems {
-          plan {
-            pricingDetails {
-              ... on AppRecurringPricing {
-                interval
-                price {
-                  amount
-                  currencyCode
-                }
-              }
-            }
-          }
-        }
-      }
-      allSubscriptions(first: 1, sortKey: CREATED_AT, reverse: true) {
-        nodes {
-          id
-          name
-          status
-          createdAt
-          trialDays
-          test
-          currentPeriodEnd
-          lineItems {
-            plan {
-              pricingDetails {
-                ... on AppRecurringPricing {
-                  interval
-                  price { amount currencyCode }
-                }
-              }
-            }
-          }
-        }
-        pageInfo { hasNextPage endCursor }
-      }
-      oneTimePurchases(first: 50, sortKey: CREATED_AT, reverse: true) {
-        nodes {
-          id
-          name
-          status
-          createdAt
-          test
-          price {
-            amount
-            currencyCode
-          }
-        }
-        pageInfo {
-          hasNextPage
-          endCursor
-        }
-      }
-    }
+  query CfReadyHomeSnapshot($after: String) {${SHOP_AND_VALIDATIONS}${billingInstallationSelection()}
   }
 `;
 

@@ -977,7 +977,10 @@ describe("Regole", () => {
     };
     await view.rerender(<CheckoutRules key="address2-hidden" />);
     const hiddenAddress = view.container.querySelector("details.checkout-labels-disclosure")!;
-    expect(hiddenAddress.textContent).toContain(texts("it").rules.labels.addressHiddenSummary);
+    expect(hiddenAddress.querySelector("summary s-badge")?.textContent).toBe(
+      texts("it").rules.labels.addressHidden,
+    );
+    expect(hiddenAddress.textContent).toContain(texts("it").rules.labels.addressHiddenHelp);
     expect(hiddenAddress.querySelector(".checkout-label-contexts")).toBeNull();
   });
 

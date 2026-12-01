@@ -362,9 +362,12 @@ l'installazione. Non saltare gli script di installazione nei gate mutation.
 
 Le pagine statiche bilingui stanno in `site/` e non hanno dipendenze: in
 sviluppo si servono così come sono. Solo per il deploy
-`scripts/prepare-pages-site.mjs` ne prepara una copia con `menu.js`,
+`scripts/prepare-pages-site.mjs` completa autore ed editore nei dati strutturati
+delle guide e prepara una copia con `menu.js`,
 `style.css` e `tokens.css` rinominati con l'hash del contenuto e CSS e JavaScript
-minificati con esbuild. Ogni pagina carica `tokens.css` e `style.css` con due
+minificati con esbuild. Il coordinatore e il workflow Pages confrontano sia
+`site/` sia lo script di preparazione con la versione già distribuita.
+Ogni pagina carica `tokens.css` e `style.css` con due
 `<link>` paralleli, senza `@import`. Home, assistenza e Guide sono
 indicizzabili; Privacy, Termini e le pagine 404 restano fuori dall'indice. Pages
 serve il `404.html` più vicino al percorso: `site/404.html` in italiano e

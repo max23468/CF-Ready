@@ -5,6 +5,17 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.3 — in preparazione
+
+- Il salvataggio delle regole completa le operazioni sugli ordini anche quando
+  mancano i permessi delle etichette. Home e Control Center gestiscono gli
+  errori di accesso con la stessa logica.
+- La Home e la lettura del billing condividono la selezione GraphQL. I controlli
+  aggregati generano i tipi una volta per esecuzione.
+- La preparazione Pages rifiuta percorsi sovrapposti e completa autore ed
+  editore nei dati strutturati delle guide. Testi e istruzioni chiariscono
+  permessi sugli ordini e modalità della PEC.
+
 ## 2.13.2 — in preparazione
 
 - Il bot Telegram esclude i negozi di test, interni, di sviluppo e di review

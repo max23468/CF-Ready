@@ -20,7 +20,8 @@ nella stessa modifica.
 - Solo Codice Fiscale e PEC, tramite `TAX_CREDENTIAL_IT` e `TAX_EMAIL_IT`.
   Partita IVA, SDI, fatturazione elettronica, POS, temi, Theme App Extension e
   Checkout UI Extension sono fuori perimetro.
-- Ogni campo è `unmanaged`, `optional` o `required`, in modo indipendente.
+- I campi si configurano in modo indipendente secondo le
+  [modalità previste dal prodotto](docs/product/product.md#incluso).
   Salvare le regole e attivare la Validation restano azioni separate.
 - Shopify è autorevole per Validation e billing; D1 conserva stato operativo.
   Una sola Validation per store, mai toccare risorse di altre app.
