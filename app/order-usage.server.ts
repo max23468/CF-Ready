@@ -1,4 +1,4 @@
-import type { Admin } from "./admin-graphql";
+import { hasShopifyAccessDenied, isShopifyAccessDenied, type Admin } from "./admin-graphql";
 
 // Conteggio degli ordini che contengono Codice Fiscale o PEC, condiviso da `/usage` del Control
 // Center (D-225) e dalla metrica della Home (D-231). Richiede `read_orders` e legge soltanto le
@@ -83,7 +83,7 @@ export async function countFiscalOrders(
       }
       // react-doctor-disable-next-line react-doctor/async-await-in-loop
       const body = (await response.json()) as OrdersPage;
-      if (body.errors?.some(({ extensions }) => extensions?.code === "ACCESS_DENIED")) {
+      if (hasShopifyAccessDenied(body.errors)) {
         return { ...counts, status: "no_scope" };
       }
       const orders = body.data?.orders;
@@ -105,7 +105,7 @@ export async function countFiscalOrders(
     // Il client Shopify lancia le risposte GraphQL con errori invece di restituirle.
     return {
       ...counts,
-      status: JSON.stringify(error).includes("ACCESS_DENIED") ? "no_scope" : "unavailable",
+      status: isShopifyAccessDenied(error) ? "no_scope" : "unavailable",
     };
   }
 }

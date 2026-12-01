@@ -1,4 +1,4 @@
-import type { Admin } from "../admin-graphql";
+import { hasShopifyAccessDenied, isShopifyAccessDenied, type Admin } from "../admin-graphql";
 import { readConfig, type Rules } from "../config";
 import { VALIDATION_CONFIG_FIELDS, validationsForApp } from "../validation/shopify.server";
 import { normalizedOrderFields, normalizesOrderFields, type OrderLocalizedField } from "./domain";
@@ -142,28 +142,24 @@ async function updateOrder(admin: Admin, order: OrderNode, rules: Rules) {
 }
 
 async function graphql<T>(admin: Admin, query: string, variables: Record<string, unknown>) {
-  let body: Envelope<T>;
+  let response: Response;
   try {
-    const response = await admin.graphql(query, { variables });
-    if (response.status === 401 || response.status === 403) {
-      throw new Error("order_scope_missing");
-    }
-    body = (await response.json()) as Envelope<T>;
+    response = await admin.graphql(query, { variables });
   } catch (error) {
-    throw new Error(accessDenied(error) ? "order_scope_missing" : "order_query_failed", {
+    throw new Error(isShopifyAccessDenied(error) ? "order_scope_missing" : "order_query_failed", {
       cause: error,
     });
   }
-  if (body.errors?.some(({ extensions }) => extensions?.code === "ACCESS_DENIED")) {
+  if (isShopifyAccessDenied(response)) throw new Error("order_scope_missing");
+  let body: Envelope<T>;
+  try {
+    body = (await response.json()) as Envelope<T>;
+  } catch (error) {
+    throw new Error("order_query_failed", { cause: error });
+  }
+  if (hasShopifyAccessDenied(body.errors)) {
     throw new Error("order_scope_missing");
   }
   if (!body.data || body.errors?.length) throw new Error("order_query_failed");
   return body.data;
-}
-
-// Il client Shopify lancia un errore con il corpo GraphQL quando lo scope manca.
-function accessDenied(error: unknown): boolean {
-  if (error instanceof Error && error.message === "order_scope_missing") return true;
-  const body = (error as { body?: { errors?: unknown } } | null)?.body;
-  return JSON.stringify(body?.errors ?? "").includes("ACCESS_DENIED");
 }

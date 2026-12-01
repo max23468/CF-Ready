@@ -536,7 +536,7 @@ if (command === "git") {
   else if (joined === "rev-parse --git-common-dir") print(".git\\n");
   else if (args[0] === "cat-file") print("");
   else if (joined === "rev-parse --is-shallow-repository") print((mode === "shallow" ? "true" : "false") + "\\n");
-  else if (/^rev-parse [0-9a-f]{40}:site$/.test(joined)) print("site-tree\\n");
+  else if (args[0] === "ls-tree") print("site-tree\\n");
   else if (joined === "ls-remote origin refs/heads/develop") print((mode === "develop-advanced" ? "${sourceSha}" : "${developSha}") + "\\trefs/heads/develop\\n");
   else if (joined === "ls-remote origin refs/heads/main") print("${mainSha}\\trefs/heads/main\\n");
   else if (joined === "ls-remote --heads origin codex/change") print("");
@@ -719,8 +719,7 @@ if (command === "git") {
   else if (args[0] === "cat-file") print("");
   else if (joined === "rev-parse --is-shallow-repository") print((mode === "shallow" ? "true" : "false") + "\\n");
   else if (joined === "log --reverse --format=%s%x1f%b%x1e origin/develop..HEAD") print("feat: modifica\\x1fCorpo\\x1e\\n");
-  else if (["${mainSha}", "${developSha}", "${reconciledSha}"].some((sha) => joined === "rev-parse " + sha + ":site")) print("site-tree-new\\n");
-  else if (/^rev-parse [0-9a-f]{40}:site$/.test(joined)) print("site-tree-old\\n");
+  else if (args[0] === "ls-tree") print(["${mainSha}", "${developSha}", "${reconciledSha}"].includes(args[1]) ? "site-tree-new\\n" : "site-tree-old\\n");
   else if (joined === "ls-remote origin refs/heads/develop") print((["develop-advanced", "workflow-advanced"].includes(mode) ? "${sourceSha}" : "${developSha}") + "\\trefs/heads/develop\\n");
   else if (joined === "ls-remote origin refs/heads/main") print((mode === "no-deploy-main" && !existsSync(marker("nd-promoted")) ? "${noDeployMainSha}" : "${mainSha}") + "\\trefs/heads/main\\n");
   else if (joined === "show -s --format=%P ${mainSha}") print(mode === "bad-promotion" ? "${oldMainSha}\\n" : mode === "no-deploy-main" ? "${noDeployMainSha} ${reconciledSha}\\n" : "${oldMainSha} ${developSha}\\n");
@@ -1285,9 +1284,8 @@ if (command === "git") {
   else if (args[0] === "cat-file") print("");
   else if (joined === "rev-parse origin/main") print("${oldMainSha}\\n");
   else if (joined === "rev-parse ${oldMainSha}^{tree}") print(["nothing", "pending"].includes(mode) ? "tree\\n" : "old-tree\\n");
-  else if (joined === "rev-parse ${deployedSha}:site") print(interrupted ? "old-site-tree\\n" : "site-tree\\n");
+  else if (args[0] === "ls-tree") print(args[1] === "${deployedSha}" && interrupted ? "old-site-tree\\n" : "site-tree\\n");
   else if (args[0] === "rev-parse" && joined.endsWith("^{tree}")) print("tree\\n");
-  else if (args[0] === "rev-parse" && joined.endsWith(":site")) print("site-tree\\n");
   else if (joined === "show -s --format=%P ${oldMainSha}") print("${baseSha}\\n");
   else if (joined === "show -s --format=%P ${mainSha}") print("${oldMainSha} ${developSha}\\n");
   else if (joined === "show ${oldMainSha}:package.json") print(interrupted ? '{"version":"1.2.4"}\\n' : '{"version":"1.2.3"}\\n');

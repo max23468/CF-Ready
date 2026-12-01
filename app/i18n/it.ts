@@ -462,7 +462,7 @@ export const it = {
     notStartedStatus: "La prova gratuita non è ancora iniziata.",
     notStartedHeading: "Prima di attivare il controllo",
     notStartedBody:
-      "Avvia la prova gratuita di 14 giorni per attivare le regole. Non richiede una carta e inizia solo quando la avvii.",
+      "Avvia la prova gratuita di 14 giorni per attivare le regole. Non serve una carta.",
     startTrial: "Avvia la prova gratuita",
     orChoose: "Oppure scegli direttamente un piano.",
     monthlyStart: "Attiva il mensile",
@@ -755,7 +755,6 @@ export const it = {
       addressRequired: "Obbligatorio",
       addressOptional: "Facoltativo",
       addressHidden: "Non mostrato",
-      addressHiddenSummary: "Il campo Interno non è mostrato nel checkout.",
       addressHiddenHelp: "Non ci sono etichette da controllare finché il campo resta nascosto.",
       addressStatus: {
         unknown: "Da controllare",

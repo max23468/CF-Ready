@@ -1091,6 +1091,30 @@ test("Regole conserva il salvataggio dopo la revoca degli scope", async () => {
   ).resolves.toEqual({ ok: false, errorCode: "config_conflict" });
 });
 
+test("la revoca dei permessi etichette non interrompe le operazioni sugli ordini", async () => {
+  await enableCheckoutLabels(env.DB, shop, "automatic");
+  grantScopes(ORDER_SCOPES);
+  const send = vi.fn(async () => undefined);
+  const queue = { send } as unknown as Queue;
+
+  await expect(
+    saveRules(
+      { ...REQUIRED_TAX_CODE, normalizeOrderFields: "1", normalizeOrderFieldsBase: "" },
+      queue,
+    ),
+  ).resolves.toMatchObject({ ok: true, labelsErrorCode: "checkout_labels_scope_required" });
+  expect(send).toHaveBeenCalledOnce();
+  expect(shopify.state.webhooks).toHaveLength(1);
+
+  await expect(
+    saveRules(
+      { ...REQUIRED_TAX_CODE, normalizeOrderFields: "0", normalizeOrderFieldsBase: "taxCode" },
+      queue,
+    ),
+  ).resolves.toMatchObject({ ok: true, labelsErrorCode: "checkout_labels_scope_required" });
+  expect(shopify.state.webhooks).toEqual([]);
+});
+
 test("il callback auth inoltra la richiesta a Shopify e propaga il rifiuto", async () => {
   const request = new Request(`https://example.test/auth/callback?shop=${shop}`);
 

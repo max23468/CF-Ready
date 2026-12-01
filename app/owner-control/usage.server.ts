@@ -1,3 +1,4 @@
+import { isShopifyAccessDenied } from "../admin-graphql";
 import { ORDER_BACKFILL_DAYS } from "../order-normalization/domain";
 import { countFiscalOrders, emptyFiscalOrderCounts, sinceDays } from "../order-usage.server";
 import { readCachedReport } from "./repository.server";
@@ -81,7 +82,7 @@ export async function countShopOrders(
     return {
       shopId: shop.id,
       ...emptyFiscalOrderCounts(),
-      status: JSON.stringify(error).includes("ACCESS_DENIED") ? "no_scope" : "unavailable",
+      status: isShopifyAccessDenied(error) ? "no_scope" : "unavailable",
     };
   }
   const counts = await countFiscalOrders(admin, {

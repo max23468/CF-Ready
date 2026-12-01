@@ -7,6 +7,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -390,7 +391,7 @@ test("il preparatore Pages rifiuta destinazioni ambigue e argomenti incompleti",
   const output = join(directory, "output");
   assert.throws(
     () => preparePagesSite(site, site),
-    /directory Pages preparata deve essere distinta dalla sorgente/,
+    /directory Pages preparata deve essere separata dalla sorgente/,
   );
   assert.throws(
     () =>
@@ -414,6 +415,23 @@ test("il preparatore Pages rifiuta destinazioni ambigue e argomenti incompleti",
       readdirSync(output).some((name) => /^menu\.[0-9a-f]{12}\.js$/.test(name)),
       true,
     );
+  } finally {
+    rmSync(directory, { force: true, recursive: true });
+  }
+});
+
+test("il preparatore Pages rifiuta sorgente e destinazione sovrapposte", () => {
+  const directory = mkdtempSync(join(tmpdir(), "cf-ready-pages-paths-"));
+  const source = join(directory, "site");
+  const alias = join(directory, "alias");
+  try {
+    mkdirSync(source);
+    writeFileSync(join(source, "index.html"), "sorgente");
+    symlinkSync(source, alias, "dir");
+    for (const output of [directory, join(source, "output"), join(alias, "output")]) {
+      assert.throws(() => preparePagesSite(source, output), /separata dalla sorgente/);
+      assert.equal(readFileSync(join(source, "index.html"), "utf8"), "sorgente");
+    }
   } finally {
     rmSync(directory, { force: true, recursive: true });
   }
@@ -711,7 +729,7 @@ test("llms.txt indicizza le pagine pubbliche senza prezzi né recapiti diversi",
   assert.match(full, /CF Ready doesn't store them/);
 });
 
-test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async () => {
+test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async (t) => {
   const home = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   const englishHome = readFileSync(new URL("../site/en/index.html", import.meta.url), "utf8");
   const node = (html, type) => jsonLdGraph(html).find((entry) => entry["@type"] === type);
@@ -780,8 +798,12 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     );
   }
 
+  const directory = mkdtempSync(join(tmpdir(), "cf-ready-pages-articles-"));
+  t.after(() => rmSync(directory, { force: true, recursive: true }));
+  const output = join(directory, "output");
+  preparePagesSite(fileURLToPath(new URL("../site", import.meta.url)), output);
   for (const path of guidePages) {
-    const html = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+    const html = readFileSync(join(output, path.slice("site/".length)), "utf8");
     const canonical = indexableSitePages.get(path);
     const graph = jsonLdGraph(html);
     assert.ok(node(html, "BreadcrumbList"), path);
@@ -1005,7 +1027,10 @@ test("il workflow Pages Production resta manuale, vincolato e verificabile", () 
   assert.equal(rollback.environment, "Pages Production");
 
   const branch = findStep(deploy, /^test "\$GITHUB_REF" = "refs\/heads\/main"$/);
-  const preflight = findStep(deploy, /git rev-parse "\$\{GITHUB_SHA\}:site"/);
+  const preflight = findStep(
+    deploy,
+    /git ls-tree "\$\{GITHUB_SHA\}" -- site scripts\/prepare-pages-site\.mjs/,
+  );
   // La suite è già verde sul merge Production: il sito ne riusa i gate, come Deploy Production.
   const gates = findStep(deploy, /^node scripts\/github-gates\.mjs$/);
   const prepare = findStep(deploy, /^node scripts\/prepare-pages-site\.mjs site /);
@@ -1023,7 +1048,7 @@ test("il workflow Pages Production resta manuale, vincolato e verificabile", () 
   // senza il suo tree il sito si ridistribuisce.
   assert.doesNotMatch(preflight.run, /^\s*git cat-file -e "\$\{rollback_commit\}\^\{commit\}"$/m);
   assertAllMatch(preflight.run, [
-    /git rev-parse "\$\{rollback_commit\}:site"/,
+    /git ls-tree "\$\{rollback_commit\}" -- site scripts\/prepare-pages-site\.mjs/,
     /if git cat-file -e "\$\{rollback_commit\}\^\{commit\}" 2>\/dev\/null; then/,
     /deployed_site_tree=""/,
     /canonical_deployment\.deployment_trigger\.metadata\.commit_hash/,

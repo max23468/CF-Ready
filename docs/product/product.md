@@ -50,8 +50,10 @@ Rispetto alle alternative più ampie o invasive:
 - non aggiunge moduli al carrello;
 - non richiede Shopify Plus;
 - non introduce differenze funzionali per piano Shopify;
-- non conta ordini;
-- non legge clienti, e gli ordini solo per uniformare Codice Fiscale e PEC se il merchant lo attiva (D-206);
+- con il permesso del merchant, conta gli ordini recenti che contengono Codice
+  Fiscale o PEC leggendo solo le chiavi dei due campi (D-225, D-231);
+- legge e aggiorna i valori di Codice Fiscale e PEC negli ordini quando il
+  merchant attiva l’uniformazione (FR-034);
 - applica regole italiane ed esenzioni geografiche specifiche;
 - richiede poca configurazione;
 - mantiene checkout e backend applicativo disaccoppiati.

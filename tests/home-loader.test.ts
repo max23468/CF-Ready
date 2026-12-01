@@ -423,3 +423,16 @@ test("senza permesso sugli ordini la Home lo segnala senza errori", async () => 
     status: "no_scope",
   });
 });
+
+test("la Home classifica un rifiuto senza motivo e gli errori lanciati dal client Shopify", async () => {
+  const admin = { graphql: vi.fn().mockRejectedValue(undefined) };
+  await expect(readHomeOrderUsage(admin, new Date())).resolves.toEqual({ status: "unavailable" });
+  const denied = {
+    graphql: vi.fn().mockRejectedValue(
+      Object.assign(new Error("GraphQL"), {
+        body: { errors: { graphQLErrors: [{ extensions: { code: "ACCESS_DENIED" } }] } },
+      }),
+    ),
+  };
+  await expect(readHomeOrderUsage(denied, new Date())).resolves.toEqual({ status: "no_scope" });
+});

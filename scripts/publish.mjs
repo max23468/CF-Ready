@@ -679,12 +679,12 @@ function promotionPlan(previousMain, candidate) {
     version,
     deploy,
     release,
-    site: gitPathTree(candidate, "site") !== gitPathTree(previousMain, "site"),
+    site: gitSiteInputs(candidate) !== gitSiteInputs(previousMain),
   };
 }
 
-function gitPathTree(ref, path) {
-  return output("git", ["rev-parse", `${ref}:${path}`]);
+function gitSiteInputs(ref) {
+  return output("git", ["ls-tree", ref, "--", "site", "scripts/prepare-pages-site.mjs"]);
 }
 
 async function waitForReconciliation(attempts = 120) {
@@ -913,7 +913,7 @@ function withPendingProductionWork(plan, mainSha) {
     exists: commitExists,
     releaseCommit: tagCommit(`v${plan.version}`),
     deploysBetween: (from, to) => surfaceBetween(from, to).deploy,
-    siteTree: (sha) => gitPathTree(sha, "site"),
+    siteTree: gitSiteInputs,
     released: releaseExists,
   });
 }

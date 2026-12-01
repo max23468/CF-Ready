@@ -293,10 +293,11 @@ finché Shopify non lo corregge.
 
 **NFR-024** — Utility distruttive non compilabili o non eseguibili in `prod`.
 
-**NFR-025** — Nessun accesso a dati protetti di clienti o ordini, salvo i
-localized fields degli ordini per FR-034, con scope opzionali, e la sola
-presenza dell’azienda acquirente nell’input della Function per FR-019, entrambi
-con i protected customer data di livello 1 senza campi protetti.
+**NFR-025** — L’accesso ai dati protetti di livello 1 riguarda i localized
+fields degli ordini con scope opzionali e la presenza dell’azienda acquirente
+nell’input della Function per FR-019. Il conteggio ordini usa solo le chiavi
+dei campi (D-225, D-231). Solo l’uniformazione (FR-034) legge e aggiorna i
+valori di Codice Fiscale e PEC. L’app non richiede campi protetti di livello 2.
 
 ### Privacy
 

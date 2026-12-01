@@ -1,6 +1,15 @@
 import { createHash } from "node:crypto";
-import { cpSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { basename, join, resolve } from "node:path";
+import {
+  cpSync,
+  existsSync,
+  readFileSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { transformSync } from "esbuild";
@@ -15,11 +24,43 @@ function minify(file) {
   writeFileSync(file, transformSync(readFileSync(file, "utf8"), { loader, minify: true }).code);
 }
 
+function canonicalPath(path) {
+  if (existsSync(path)) return realpathSync(path);
+  return join(canonicalPath(dirname(path)), basename(path));
+}
+
+function containsPath(parent, child) {
+  const difference = relative(parent, child);
+  return difference !== ".." && !difference.startsWith(`..${sep}`);
+}
+
+const articleOrganization = {
+  "@type": "Organization",
+  "@id": "https://cfready.it/#organization",
+  name: "Temisfera",
+  url: "https://cfready.it/",
+};
+
+function completeGuideArticle(html) {
+  return html.replace(
+    /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,
+    (original, opening, json, closing) => {
+      const data = JSON.parse(json);
+      const article = data["@graph"]?.find((entry) => entry["@type"] === "Article");
+      if (!article) return original;
+      article.author = articleOrganization;
+      article.publisher = articleOrganization;
+      return opening + JSON.stringify(data) + closing;
+    },
+  );
+}
+
 export function preparePagesSite(sourceDirectory, outputDirectory) {
-  const source = resolve(sourceDirectory);
+  const source = realpathSync(sourceDirectory);
   const output = resolve(outputDirectory);
-  if (source === output) {
-    throw new Error("La directory Pages preparata deve essere distinta dalla sorgente.");
+  const destination = canonicalPath(output);
+  if (containsPath(source, destination) || containsPath(destination, source)) {
+    throw new Error("La directory Pages preparata deve essere separata dalla sorgente.");
   }
 
   rmSync(output, { force: true, recursive: true });
@@ -38,6 +79,9 @@ export function preparePagesSite(sourceDirectory, outputDirectory) {
     if (!relativeFile.endsWith(".html")) continue;
     const htmlFile = join(output, relativeFile);
     let html = readFileSync(htmlFile, "utf8");
+    if (/^(?:guide|en\/guides)\//.test(relativeFile)) {
+      html = completeGuideArticle(html);
+    }
     for (const [name, versionedName] of assets) {
       html = html.replaceAll(name, versionedName);
     }

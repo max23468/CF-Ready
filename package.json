@@ -1,6 +1,6 @@
 {
   "name": "cf-ready",
-  "version": "2.13.2",
+  "version": "2.13.3",
   "private": true,
   "packageManager": "npm@12.2.3",
   "packageExtensions": {
@@ -28,9 +28,12 @@
     "dev": "shopify app dev",
     "preview": "npm run build && vite preview --mode dev",
     "typegen": "cf workers types && react-router typegen --mode dev",
-    "typecheck": "npm run typegen && tsc --noEmit",
-    "lint": "npm run typegen && oxlint .",
-    "quality:knip": "npm run typegen && knip",
+    "typecheck": "npm run typegen && npm run typecheck:generated",
+    "typecheck:generated": "tsc --noEmit",
+    "lint": "npm run typegen && npm run lint:generated",
+    "lint:generated": "oxlint .",
+    "quality:knip": "npm run typegen && npm run quality:knip:generated",
+    "quality:knip:generated": "knip",
     "quality:workflows": "node scripts/check-workflows.mjs",
     "format": "oxfmt --write app benchmarks config extensions scripts site '!site/**/*.html' workers tests cloudflare.config.ts react-router.config.ts stryker.critical.config.mjs vite.config.ts vitest.config.ts vitest.browser.config.ts",
     "format:check": "oxfmt --check app benchmarks config extensions scripts site '!site/**/*.html' workers tests cloudflare.config.ts react-router.config.ts stryker.critical.config.mjs vite.config.ts vitest.config.ts vitest.browser.config.ts",
@@ -69,12 +72,12 @@
     "db:migrate:local": "node scripts/d1-local-migrate.mjs",
     "site:dev": "vite site --config config/vite.site.ts",
     "check:docs": "npm run docs:check && node scripts/diff-check.mjs",
-    "check:ci-standard": "npm run docs:check && npm run lint && npm run format:check && npm run typecheck && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
-    "check:ci-full": "npm run docs:check && npm run audit:security-scan && npm run lint && npm run format:check && npm run typecheck && npm run doctor && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
-    "check:ci-metadata": "npm run check:docs",
-    "check:local": "npm run docs:check && npm run lint && npm run format:check && npm run typecheck && npm run quality:knip && npm run quality:workflows && npm run doctor",
-    "check:ci-operations": "npm run docs:check && npm run audit:security-scan && npm run lint && npm run format:check",
-    "check": "npm run docs:check && npm run audit:security && npm run lint && npm run format:check && npm run typecheck && npm run quality:knip && npm run quality:workflows && npm run test:operations && npm test && npm run test:ui && npm run test:function && npm run doctor && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
+    "check:ci-standard": "npm run docs:check && npm run typegen && npm run lint:generated && npm run format:check && npm run typecheck:generated && npm run quality:knip:generated && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
+    "check:ci-full": "npm run docs:check && npm run audit:security-scan && npm run typegen && npm run lint:generated && npm run format:check && npm run typecheck:generated && npm run quality:knip:generated && npm run doctor && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
+    "check:ci-metadata": "npm run check:docs && npm run quality:knip",
+    "check:local": "npm run docs:check && npm run typegen && npm run lint:generated && npm run format:check && npm run typecheck:generated && npm run quality:knip:generated && npm run quality:workflows && npm run doctor",
+    "check:ci-operations": "npm run docs:check && npm run audit:security-scan && npm run typegen && npm run lint:generated && npm run quality:knip:generated && npm run format:check",
+    "check": "npm run check:local && npm run audit:security && npm run test:operations && npm test && npm run test:ui && npm run test:function && npm run build && npm run build:function && cf deploy --prebuilt --mode dev --dry-run",
     "shopify:info": "node scripts/shopify-info-safe.mjs",
     "shopify": "shopify",
     "vite": "vite",
@@ -144,6 +147,9 @@
     "playwright": "$@playwright/test",
     "qs": "6.17.1",
     "sharp": "0.35.5",
+    "test-exclude@8.0.0": {
+      "glob": "14.0.7"
+    },
     "undici": "8.13.1",
     "zod": "4.6.7"
   }

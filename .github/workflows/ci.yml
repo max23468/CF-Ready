@@ -109,8 +109,8 @@ jobs:
           tar -xzf "$directory/actionlint.tar.gz" -C "$directory" actionlint
           echo "$directory" >> "$GITHUB_PATH"
       - if: needs.lane.outputs.lane != 'promotion' && needs.lane.outputs.lane != 'docs' && needs.lane.outputs.reuse_ci != 'true'
-        name: Knip e actionlint bloccanti
-        run: npm run quality:knip && npm run quality:workflows
+        name: Controlla i workflow
+        run: npm run quality:workflows
       - if: needs.lane.outputs.lane != 'promotion' && needs.lane.outputs.lane != 'docs' && needs.lane.outputs.reuse_ci != 'true'
         name: Scansione deterministica Shopify
         run: npm run security:app

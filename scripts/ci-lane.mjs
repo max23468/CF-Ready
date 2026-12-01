@@ -148,7 +148,14 @@ export function releaseSurface(files, manifests) {
       packageManifestDistributed(manifests.before, manifests.after),
   );
   const deploy = distributed.length > 0 && requiresDevelopmentDeploy(distributed);
-  return { deploy, release: deploy || distributed.some((path) => path.startsWith("site/")) };
+  return {
+    deploy,
+    release:
+      deploy ||
+      distributed.some(
+        (path) => path.startsWith("site/") || path === "scripts/prepare-pages-site.mjs",
+      ),
+  };
 }
 
 export function selectMutationDomains(files) {
