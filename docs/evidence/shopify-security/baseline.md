@@ -6,6 +6,44 @@ Il documento dei finding agente registrato con `shopify app security record` è
 [agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
 ogni review.
 
+## Testi di app e sito 2.13.4
+
+Il 2 dicembre 2026 Claude Code, su richiesta «Pubblica e promuovi» dell’owner,
+ha esaminato il candidato `b7395117fb76ca62f5cb76dea7f613b96e451902`, tree
+`6180c16bb0d829818b4afad4382e3ab81a5641a5`, con Node 26.13.1, npm 12.2.3 e
+Shopify CLI e ruleset 5.1.0. Il commit successivo aggiunge questa prova e il
+record agente.
+
+Dal baseline `6785959809d232db0cf9a699698fe3ea1a334c10` cambiano il simulatore
+(`app/features/rules/`), i testi `app/i18n/`, le pagine e il nuovo
+`site/_redirects`, test, documentazione e la versione nel lockfile. Ripetuti
+`CROSS_SITE_SCRIPTING`, `UNSAFE_INNERHTML`, `TEXT_SETTING_HTML_SMUGGLING`,
+`STATIC_FRAME_ANCESTORS`, `MISSING_EMBEDDED_CSP`, `COMMITTED_SECRET`,
+`CREDENTIAL_LOG_LEAKAGE` e `DEPENDENCY_REACHABILITY`.
+
+- Il simulatore perde un esito e una funzione: nessun sink nuovo, l’errore del
+  campo resta un messaggio di testo.
+- I testi bilingui cambiati restano stringhe rese come nodi di testo.
+- Le pagine Pages cambiano solo testo, dati strutturati statici e link interni o
+  verso domini già usati. `site/_redirects` contiene due redirect 301 fra
+  percorsi del sito, senza segreti; `_headers` e la CSP non cambiano.
+- Il lockfile cambia solo il numero di versione del progetto.
+
+Agli altri check si applicano gli esiti della prova su
+`6785959809d232db0cf9a699698fe3ea1a334c10`. Completati `check
+--print-instructions`, `record` e `review` con `--config dev`. La scansione
+copre 399 file senza esclusioni extra, file saltati o lacune; versioni dei 36
+check invariate. La review combinata è valida, con scope coincidente, 30 check
+eseguiti, 6 non applicabili e le stesse 10 occorrenze deterministiche già
+motivate, sugli stessi file e righe. Nessun nuovo blocco.
+
+| Prova Development | SHA-256 |
+| --- | --- |
+| Record agente | `29d6315eb00a1d75a2a05c534187f2b6ab54c30b7b74e9ada6546fd2dfc06523` |
+| Scansione deterministica | `072978a06095f4220bbb017eac2acdeb2d591c54df788a0b47d654cd16e806ae` |
+
+Prove grezze locali in `cf-ready-publications/security-2134-b739511/`.
+
 ## Correzioni dell’audit 2.13.3
 
 Il 1 dicembre 2026 Codex ha esaminato il candidato Development
