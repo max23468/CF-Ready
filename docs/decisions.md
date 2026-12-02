@@ -174,6 +174,7 @@ Documento di tema: [security-privacy.md](engineering/security-privacy.md).
 | D-203, D-204 | Facciata del repository neutra; registri merchant nominativi solo in `private/`, fuori da Git. | Il repository è pubblico. |
 | D-205 | Allowlist Admin API Shopify con gli ASN Cloudflare verificati. | Requisito Shopify. |
 | D-209 | `shopify app security check` deterministico nel job `verify`, con i soli finding motivati ammessi. | Scansione ufficiale senza LLM in CI. |
+| D-241 | Niente review del coding agent sugli App security checks prima delle release: resta solo la scansione deterministica di D-209. Decisione dell'owner del 2 dicembre 2026. | Per l'owner la review non aggiungeva valore rispetto alla scansione in CI e allungava ogni pubblicazione. |
 
 ## Sviluppo, CI e pubblicazione
 

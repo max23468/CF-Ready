@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 // D-209: la scansione deterministica Shopify gira in CI e blocca solo le occorrenze non già
-// verificate come falsi positivi. La review del coding agent resta locale, prima di `Pubblica`.
+// verificate come falsi positivi. La review del coding agent non si esegue (D-241).
 export const RESULTS_PATH = ".shopify/app-security/shopify.app/deterministic-findings.json";
 export const KNOWN_PATH = "docs/evidence/shopify-security/known-deterministic-findings.json";
 const BLOCKING = new Set(["high"]);

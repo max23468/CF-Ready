@@ -1,10 +1,8 @@
 # Baseline dei controlli Shopify
 
-Ultima review completa degli App security checks, da riusare per la
-[review incrementale](../../runbooks/shopify-release-security-checks.md#review-incrementale).
-Il documento dei finding agente registrato con `shopify app security record` è
-[agent-findings.json](agent-findings.json): si aggiorna insieme a questo file a
-ogni review.
+Storico delle review del coding agent sugli App security checks, fino alla
+2.13.4. Dal 2 dicembre 2026 la review dell'agente non si esegue più (D-241):
+questo file e [agent-findings.json](agent-findings.json) non si aggiornano.
 
 ## Testi di app e sito 2.13.4
 

@@ -46,8 +46,7 @@ Codice Fiscale e PEC visibili.
 ## Audit prima della submission
 
 - App Store requirements correnti;
-- [controlli ufficiali Shopify](../runbooks/shopify-release-security-checks.md), ripetuti
-  a ogni release;
+- [controlli ufficiali Shopify](../runbooks/shopify-release-security-checks.md) in CI;
 - GraphQL Admin API e scope minimi;
 - webhook privacy;
 - billing;
