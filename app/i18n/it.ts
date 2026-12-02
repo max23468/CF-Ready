@@ -214,7 +214,7 @@ export const it = {
     step3MessagesBody:
       "Puoi modificare questi messaggi in italiano e inglese da «Messaggi al cliente».",
     step3NoMessages:
-      "Codice Fiscale e PEC sono entrambi non gestiti: CF Ready non mostra messaggi di errore per questi campi. Puoi tornare al passo 2 per scegliere cosa controllare.",
+      "Codice Fiscale e PEC sono entrambi non gestiti. Puoi tornare al passo 2 per scegliere cosa controllare.",
     step4Heading: "Riepilogo",
     labelsSummary: "Gestione etichette",
     address2Summary: "Controllo di «Interno»",
@@ -380,7 +380,7 @@ export const it = {
           },
           {
             q: "Che cosa viene controllato?",
-            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Per la PEC controlla soltanto che il valore abbia il formato di un indirizzo email. CF Ready non verifica l’identità del titolare, l’esistenza della casella o la sua iscrizione nei registri PEC.",
+            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Per la PEC controlla che il valore abbia il formato di un indirizzo email.",
           },
           {
             q: "Posso richiedere la PEC soltanto quando il cliente compila Azienda?",
@@ -535,7 +535,7 @@ export const it = {
     pecLabel: "PEC",
     taxCode: {
       unmanaged: "Non gestito",
-      unmanagedHelp: "CF Ready non controlla il campo. Il checkout resta come è oggi.",
+      unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativo con controllo",
       optional_validatedHelp:
         "Il cliente può lasciarlo vuoto. Se lo compila, deve essere formalmente valido.",
@@ -545,7 +545,7 @@ export const it = {
     },
     pec: {
       unmanaged: "Non gestita",
-      unmanagedHelp: "CF Ready non controlla il campo. Il checkout resta come è oggi.",
+      unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativa con controllo",
       optional_validatedHelp:
         "Il cliente può lasciarla vuota. Se la compila, deve avere un formato email valido.",

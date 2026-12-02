@@ -213,7 +213,7 @@ export const en: typeof it = {
     step3MessagesBody:
       "You can edit these messages in Italian and English from “Customer messages”.",
     step3NoMessages:
-      "Tax code and PEC are both unmanaged: CF Ready does not show error messages for these fields. You can go back to step 2 to choose what to check.",
+      "Tax code and PEC are both unmanaged. You can go back to step 2 to choose what to check.",
     step4Heading: "Summary",
     labelsSummary: "Label management",
     address2Summary: "Second address line check",
@@ -377,7 +377,7 @@ export const en: typeof it = {
           },
           {
             q: "What does CF Ready check?",
-            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. For PEC, it only checks that the value has an email-address format. CF Ready doesn’t verify the holder’s identity, whether the mailbox exists, or whether it is listed in a PEC registry.",
+            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. For PEC, it checks that the value has an email-address format.",
           },
           {
             q: "Can I require PEC only when the customer fills in Company?",
@@ -526,7 +526,7 @@ export const en: typeof it = {
     pecLabel: "Certified email address (PEC)",
     taxCode: {
       unmanaged: "Not managed",
-      unmanagedHelp: "CF Ready doesn’t check the field. Checkout stays as it is today.",
+      unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
       optional_validatedHelp:
         "Customers can leave it empty. If they fill it in, it must be formally valid.",
@@ -536,7 +536,7 @@ export const en: typeof it = {
     },
     pec: {
       unmanaged: "Not managed",
-      unmanagedHelp: "CF Ready doesn’t check the field. Checkout stays as it is today.",
+      unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
       optional_validatedHelp:
         "Customers can leave it empty. If they fill it in, it must be a valid email format.",

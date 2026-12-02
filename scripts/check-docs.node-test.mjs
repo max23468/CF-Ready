@@ -725,8 +725,8 @@ test("llms.txt indicizza le pagine pubbliche senza prezzi né recapiti diversi",
     );
     assert.doesNotMatch(file, /[$€]\s?\d|\d\s?(?:€|EUR|USD)/);
   }
-  assert.match(full, /not who it belongs to/);
-  assert.match(full, /CF Ready doesn't store them/);
+  assert.match(full, /A formal check of how the Codice Fiscale/);
+  assert.match(full, /PEC addresses stay in Shopify orders/);
 });
 
 test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async (t) => {

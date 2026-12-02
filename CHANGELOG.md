@@ -11,8 +11,9 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
   numerici e con omocodia da parte del campo Shopify. Il simulatore tratta
   questi codici come gli altri codici validi; le due Guide dedicate sono state
   rimosse e reindirizzano alla Guida sulla validazione formale.
-- Le Guide perdono le frasi su ciò che CF Ready non fa, come la mancata
-  conservazione dei dati, e le relative domande frequenti.
+- App, Guide, Home e `llms` descrivono in positivo cosa fa CF Ready: tolte le
+  frasi che lo contrapponevano a ciò che resta fuori, con le relative domande
+  frequenti.
 
 ## 2.13.3 — in preparazione
 

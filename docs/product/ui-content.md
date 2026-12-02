@@ -88,7 +88,7 @@ raccoglie recapiti del merchant e non chiede una recensione.
 - Home come centro operativo guidato;
 - niente design system esterno;
 - il simulatore checkout usa soltanto Polaris Web Components, resta locale al
-  browser e dichiara esplicitamente che non salva i valori di prova;
+  browser;
 - CSS custom minimo;
 - Polaris 2 dal canale stabile `polaris-2.js` (`app/shopify-ui.ts`), con tipi
   `@shopify/polaris-types`; script e preload usano lo stesso URL. Fondo e spazi
@@ -578,7 +578,9 @@ descrivono i trattamenti e il servizio quanto chiede la legge, senza dettagli te
 in più.
 
 Ogni limite si dichiara una volta, dove cambia una decisione del merchant o del cliente
-(D-172). Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
+(D-172). App e sito dicono in positivo cosa fa CF Ready: niente frasi che lo
+contrappongono a ciò che resta fuori, come «controlla la forma, non l’identità» o
+«non conserva i dati». Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
 Gli orari mostrati usano il fuso dello store con la sigla (D-173).
 
 ## Assistenza
