@@ -380,8 +380,7 @@ export const it = {
           },
           {
             q: "Che cosa viene controllato?",
-            aliases: "codice giusto rifiutato codice corretto respinto",
-            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Dal 6 novembre 2026 il campo di Shopify rifiuta da sé i codici numerici e quelli con omocodia, prima del controllo di CF Ready: finché Shopify non lo corregge, chi ha questi codici non può completare l’ordine. Per la PEC controlla soltanto che il valore abbia il formato di un indirizzo email. CF Ready non verifica l’identità del titolare, l’esistenza della casella o la sua iscrizione nei registri PEC.",
+            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Per la PEC controlla soltanto che il valore abbia il formato di un indirizzo email. CF Ready non verifica l’identità del titolare, l’esistenza della casella o la sua iscrizione nei registri PEC.",
           },
           {
             q: "Posso richiedere la PEC soltanto quando il cliente compila Azienda?",
@@ -610,7 +609,6 @@ export const it = {
       taxCodePresent: "Shopify mostra il campo Codice Fiscale",
       pecPresent: "Shopify mostra il campo PEC",
       b2bBuyer: "Account aziendale (B2B)",
-      shopifyRejectsTaxCode: "Il codice è formalmente valido, ma Shopify rifiuta questo formato.",
       missingRequiredField: (label: string) =>
         `Il campo «${label}» è obbligatorio, ma Shopify non lo mostra in questo scenario: l’ordine viene bloccato al completamento.`,
       showMissingFields:
@@ -638,7 +636,6 @@ export const it = {
         noChecks: "Nessun controllo",
         editing: "Compilazione in corso",
         blocked: "Checkout bloccato",
-        blockedByShopify: "Bloccato dal campo Shopify",
         ready: "Controlli di CF Ready superati",
       },
     },

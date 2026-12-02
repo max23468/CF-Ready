@@ -5,6 +5,13 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.4 — in preparazione
+
+- App, sito e documentazione non descrivono più il rifiuto dei Codici Fiscali
+  numerici e con omocodia da parte del campo Shopify. Il simulatore tratta
+  questi codici come gli altri codici validi; le due Guide dedicate sono state
+  rimosse e reindirizzano alla Guida sulla validazione formale.
+
 ## 2.13.3 — in preparazione
 
 - Aggiornati `cross-spawn` e `glob` negli strumenti di sviluppo per

@@ -26,9 +26,7 @@ CF Ready spots badly written codes, even when they look right.
 
 - Standard code: the sixteen-character Codice Fiscale of individuals.
 - Omocodia: CF Ready accepts omocodia codes.
-- Numeric code: CF Ready accepts the eleven-digit code of companies, organizations and provisional codes.
-- Since 6 November 2026, Shopify's own Codice Fiscale field rejects numeric codes and omocodia before any app runs, so buyers with these codes can't complete the order until Shopify fixes the field.
-- PEC address: the address must be written correctly.
+- Numeric code: CF Ready accepts the eleven-digit code of companies, organizations and provisional codes.- PEC address: the address must be written correctly.
 
 ## Edge cases
 
@@ -58,8 +56,6 @@ Each guide answers one merchant question and has an Italian version, listed in l
 - Where to find Codice Fiscale in a Shopify order: https://cfready.it/en/guides/find-codice-fiscale-shopify-order
 - Require PEC for business customers: https://cfready.it/en/guides/require-pec-business-customers-shopify
 - Codice Fiscale on orders without shipping: https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify
-- Numeric or omocodia Codice Fiscale rejected by Shopify: https://cfready.it/en/guides/omocodia-numeric-codice-fiscale-shopify
-
 ## Trial and price
 
 The free trial lasts 14 days, once per store, with every feature and no automatic charge when it ends. Then merchants choose monthly or annual, or ask for a one-time payment offer without renewals, with the same features and no order limits. The current price is shown on the Shopify App Store and inside the app, and the charge lands on the Shopify invoice.

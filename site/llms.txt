@@ -15,9 +15,7 @@ The site is published in Italian at the root and in English under `/en/`. Instal
 - [How to collect Codice Fiscale on Shopify](https://cfready.it/en/guides/collect-codice-fiscale-shopify-options): native field, Address 2, theme and cart fields, Checkout UI extensions and asking after the order, compared
 - [Where to find Codice Fiscale in a Shopify order](https://cfready.it/en/guides/find-codice-fiscale-shopify-order): where the value appears after checkout, consistent formatting and what to do when it is missing
 - [Require PEC for business customers](https://cfready.it/en/guides/require-pec-business-customers-shopify): the four PEC modes, the requirement tied to the Company field and the formal address check
-- [Codice Fiscale on orders without shipping](https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify): where Shopify may not show the field and what merchants can do
-- [Numeric or omocodia Codice Fiscale rejected by Shopify](https://cfready.it/en/guides/omocodia-numeric-codice-fiscale-shopify): what Shopify's own field rejects since 6 November 2026 and what merchants can do
-- [Support](https://cfready.it/en/support): how to reach support and what to include
+- [Codice Fiscale on orders without shipping](https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify): where Shopify may not show the field and what merchants can do- [Support](https://cfready.it/en/support): how to reach support and what to include
 
 ## Italiano
 
@@ -30,9 +28,7 @@ The site is published in Italian at the root and in English under `/en/`. Instal
 - [Come raccogliere il Codice Fiscale su Shopify: i metodi a confronto](https://cfready.it/guide/raccogliere-codice-fiscale-shopify-metodi)
 - [Dove trovare il Codice Fiscale nell’ordine Shopify](https://cfready.it/guide/codice-fiscale-ordine-shopify)
 - [PEC obbligatoria per i clienti azienda](https://cfready.it/guide/pec-obbligatoria-azienda-shopify)
-- [Codice Fiscale negli ordini senza spedizione](https://cfready.it/guide/codice-fiscale-senza-spedizione-shopify)
-- [Codice Fiscale numerico o con omocodia rifiutato da Shopify](https://cfready.it/guide/omocodia-codice-fiscale-numerico-shopify)
-- [Assistenza](https://cfready.it/support)
+- [Codice Fiscale negli ordini senza spedizione](https://cfready.it/guide/codice-fiscale-senza-spedizione-shopify)- [Assistenza](https://cfready.it/support)
 
 ## Contact
 

@@ -377,8 +377,7 @@ export const en: typeof it = {
           },
           {
             q: "What does CF Ready check?",
-            aliases: "correct code rejected valid code refused",
-            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. Since 6 November 2026, Shopify’s own field rejects numeric codes and codes with omocodia before CF Ready checks them: until Shopify fixes this, buyers with these codes can’t complete the order. For PEC, it only checks that the value has an email-address format. CF Ready doesn’t verify the holder’s identity, whether the mailbox exists, or whether it is listed in a PEC registry.",
+            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. For PEC, it only checks that the value has an email-address format. CF Ready doesn’t verify the holder’s identity, whether the mailbox exists, or whether it is listed in a PEC registry.",
           },
           {
             q: "Can I require PEC only when the customer fills in Company?",
@@ -601,7 +600,6 @@ export const en: typeof it = {
       taxCodePresent: "Shopify shows the Italian tax code field",
       pecPresent: "Shopify shows the PEC field",
       b2bBuyer: "Company account (B2B)",
-      shopifyRejectsTaxCode: "Shopify rejects this format at checkout.",
       missingRequiredField: (label: string) =>
         `The “${label}” field is required, but Shopify does not show it in this scenario: the order is blocked at completion.`,
       showMissingFields:
@@ -629,7 +627,6 @@ export const en: typeof it = {
         noChecks: "No checks",
         editing: "Filling in details",
         blocked: "Checkout blocked",
-        blockedByShopify: "Blocked by Shopify’s field",
         ready: "CF Ready checks passed",
       },
     },
