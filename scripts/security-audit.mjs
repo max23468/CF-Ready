@@ -10,6 +10,10 @@ const AUDIT_EXCEPTIONS = [
   // versioni di test-exclude, Stryker, graphql-config ed eslint richiedono ancora le major vecchie.
   { advisory: "GHSA-g3hv-75wg-m249", until: "2026-12-31" },
   { advisory: "GHSA-3g3m-2fjr-6pw4", until: "2026-12-31" },
+  // Secondo avviso su `minimatch` (`escape()`), stessi pacchetti di sviluppo: la correzione esiste
+  // solo dalla 11.0.8, che Stryker e graphql-config non accettano ancora. Approvata dall'owner
+  // il 2 dicembre.
+  { advisory: "GHSA-c859-jr93-m5j4", until: "2026-12-31" },
   // `picomatch` arriva solo da Vite, Vitest, knip e codegen della Function e non entra nel Worker
   // né nel checkout; il 17 novembre l'ultima versione (4.0.7) è ancora vulnerabile. Approvata
   // dall'owner il 17 novembre.

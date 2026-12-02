@@ -7,6 +7,9 @@ pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
 ## 2.13.4 — in preparazione
 
+- `ws` passa alla 8.23.1 negli strumenti di sviluppo per correggere un avviso di
+  sicurezza. Il secondo avviso su `minimatch` entra tra le eccezioni temporanee
+  dell’audit fino al 31 dicembre, come il primo.
 - App, sito e documentazione non descrivono più il rifiuto dei Codici Fiscali
   numerici e con omocodia da parte del campo Shopify. Il simulatore tratta
   questi codici come gli altri codici validi; le due Guide dedicate sono state
