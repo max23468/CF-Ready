@@ -57,7 +57,7 @@ Each guide answers one merchant question and has an Italian version, listed in l
 - Require PEC for business customers: https://cfready.it/en/guides/require-pec-business-customers-shopify
 - Codice Fiscale on orders without shipping: https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify
 
-## Trial and price
+## Trial and pricing
 
 The free trial lasts 14 days, once per store, with every feature and no automatic charge when it ends. Then merchants choose monthly or annual, or ask for a one-time payment offer without renewals, with the same features and no order limits. The current price is shown on the Shopify App Store and inside the app, and the charge lands on the Shopify invoice.
 
