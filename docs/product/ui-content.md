@@ -578,9 +578,10 @@ descrivono i trattamenti e il servizio quanto chiede la legge, senza dettagli te
 in più.
 
 Ogni limite si dichiara una volta, dove cambia una decisione del merchant o del cliente
-(D-172). App e sito dicono in positivo cosa fa CF Ready: niente frasi che lo
-contrappongono a ciò che resta fuori, come «controlla la forma, non l’identità» o
-«non conserva i dati». Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
+(D-172). App e sito descrivono in positivo cosa fanno CF Ready, Shopify e gli altri
+strumenti: niente frasi su ciò che non fanno o che li contrappongono a ciò che
+resta fuori, come «controlla la forma, non l’identità», «non conserva i dati» o
+«nessuna modifica al tema». Restano gli stati e gli errori operativi. Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
 Gli orari mostrati usano il fuso dello store con la sigla (D-173).
 
 ## Assistenza

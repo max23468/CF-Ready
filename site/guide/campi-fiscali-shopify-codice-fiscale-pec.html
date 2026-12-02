@@ -14,14 +14,14 @@
 <p>È Shopify a decidere quando mostrarli. CF Ready controlla questi due campi nativi.</p>
 <h2>Il campo Codice Fiscale</h2>
 <p>Una persona fisica ha un Codice Fiscale di 16 caratteri, come il codice di esempio <code>RSSMRA85T10A562S</code>, ricavati da cognome, nome, data e comune di nascita. Nei casi di omocodia alcune cifre sono sostituite da lettere. Società, enti e codici provvisori hanno invece un codice numerico di 11 cifre. CF Ready esegue il controllo formale di entrambe le forme.</p><h2>Il campo PEC</h2>
-<p>La PEC è un indirizzo di posta elettronica certificata. Ha la forma di un normale indirizzo email, ma dal checkout non è possibile sapere se la casella esiste o se è davvero una PEC.</p>
+<p>La PEC è un indirizzo di posta elettronica certificata. Ha la forma di un normale indirizzo email.</p>
 <h2>Quattro modi di gestire Codice Fiscale e PEC</h2>
 <p>Le regole valgono per gli ordini con consegna e fatturazione in Italia. Codice Fiscale e PEC hanno stati indipendenti:</p>
 <ul><li><strong>Non gestito:</strong> il campo resta come lo mostra Shopify.</li><li><strong>Facoltativo e validato:</strong> il campo vuoto passa, un valore scritto male viene segnalato.</li><li><strong>Obbligatorio e validato:</strong> il campo vuoto e il valore non valido bloccano l’ordine.</li><li><strong>Obbligatoria con Azienda</strong> (solo PEC): la PEC diventa obbligatoria quando il cliente compila Azienda.</li></ul>
 <p>Due esempi di configurazione, da adattare a ciò che decidi con il tuo commercialista. Uno store che emette fattura per ogni ordine italiano può rendere obbligatorio il Codice Fiscale e lasciare la PEC non gestita. Uno store con clienti privati e aziende può tenere il Codice Fiscale facoltativo e <a href="pec-obbligatoria-azienda-shopify">rendere la PEC obbligatoria solo con Azienda compilata</a>. CF Ready applica la regola scelta.</p>
-<div class="callout"><strong>Niente dati duplicati.</strong><p>Un solo campo con un’etichetta riconoscibile riduce gli errori e lascia i dati nel posto previsto da Shopify.</p></div>
+<div class="callout"><strong>Un campo, un dato.</strong><p>Un solo campo con un’etichetta riconoscibile riduce gli errori e lascia i dati nel posto previsto da Shopify.</p></div>
 <h2>Che cosa può controllare un’app</h2>
-<p>Per Codice Fiscale e PEC un’app può fare un controllo formale e segnalare al cliente un valore scritto male, con messaggi in italiano e in inglese. Non può invece attestare l’identità del titolare o l’effettiva iscrizione di una casella come PEC.</p>
+<p>Per Codice Fiscale e PEC un’app può fare un controllo formale e segnalare al cliente un valore scritto male, con messaggi in italiano e in inglese.</p>
 <h2>Cosa resta fuori</h2>
 <p>Partita IVA, Codice Destinatario SDI e fatturazione elettronica sono fuori da CF Ready. Per questi passaggi servono il tuo gestionale o il tuo consulente.</p>
 <h2>Dove finiscono i dati</h2>

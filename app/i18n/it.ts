@@ -187,8 +187,7 @@ export const it = {
     planTitle: "Avvia la prova",
     planTitleLapsed: "Scegli un piano",
     planTitleActive: "Accesso attivo",
-    planBody:
-      "La prova gratuita dura 14 giorni, non richiede una carta e inizia solo quando la avvii.",
+    planBody: "La prova gratuita dura 14 giorni e inizia quando la avvii.",
     planBodyLapsed:
       "La prova è terminata. Scegli un piano per far valere di nuovo le regole nel checkout; configurazione e messaggi restano salvati.",
     startTrial: "Avvia la prova gratuita",
@@ -241,7 +240,7 @@ export const it = {
     chatTitle: "Chat di assistenza CF Ready",
     chatFallback: "Se la chat non si carica, scrivi a",
     privacyNote:
-      "L’email precompilata contiene dominio dello store, versione, lingua e stato tecnico dell’app. In chat questi dati non vengono inviati automaticamente: puoi copiarli con «Copia diagnostica».",
+      "L’email precompilata contiene dominio dello store, versione, lingua e stato tecnico dell’app. In chat puoi incollarli dopo averli copiati con «Copia diagnostica».",
     subject: "Assistenza CF Ready",
     chooseCategory: "Scegli l’argomento",
     requestSupport: "Scrivi un’email",
@@ -332,7 +331,7 @@ export const it = {
       unknown: "Non disponibile",
       manualHeading: "Da verificare nel checkout",
       manualBody:
-        "Conferma Paese di fatturazione e consegna, presenza dei campi fiscali nativi e momento in cui completi il checkout. Il campo «Interno» non è il campo Codice Fiscale. Queste condizioni richiedono una verifica manuale.",
+        "Conferma Paese di fatturazione e consegna, presenza dei campi fiscali nativi e momento in cui completi il checkout. Il campo Codice Fiscale è distinto da «Interno». Queste condizioni richiedono una verifica manuale.",
       simulate: "Riproduci il caso nel simulatore",
       entitled: "Prova o piano attivi.",
       notEntitled: "Nessuna prova o piano attivi.",
@@ -398,11 +397,11 @@ export const it = {
           {
             q: "Come devo gestire il campo «Interno»?",
             aliases: "indirizzo 2 riga 2 address 2",
-            a: "«Interno» è la seconda riga dell’indirizzo e non deve essere usato per raccogliere il Codice Fiscale. In «Regole checkout» apri «Campo Interno» e indica se in Shopify il campo è obbligatorio, facoltativo o non mostrato. Quando è visibile, CF Ready può controllarne il testo e ripristinare le traduzioni supportate, ma Shopify non comunica automaticamente all’app quale configurazione è attiva.",
+            a: "«Interno» è la seconda riga dell’indirizzo: per il Codice Fiscale serve il campo dedicato. In «Regole checkout» apri «Campo Interno» e indica se in Shopify il campo è obbligatorio, facoltativo o non mostrato. Quando è visibile, CF Ready può controllarne il testo e ripristinare le traduzioni supportate.",
           },
           {
             q: "Come vengono gestite le etichette del checkout?",
-            a: "Dopo che concedi i permessi, CF Ready confronta le etichette di Codice Fiscale e PEC in italiano e inglese. Aggiorna automaticamente soltanto i testi che Shopify consente all’app di modificare; per gli altri mostra una procedura manuale. Prima di scrivere rilegge i valori correnti, così una modifica effettuata con Translate & Adapt o con un’altra app non viene sovrascritta senza avvisarti.",
+            a: "Dopo che concedi i permessi, CF Ready confronta le etichette di Codice Fiscale e PEC in italiano e inglese. Aggiorna automaticamente soltanto i testi che Shopify consente all’app di modificare; per gli altri mostra una procedura manuale. Prima di scrivere rilegge i valori correnti e ti avvisa se una modifica fatta con Translate & Adapt o con un’altra app verrebbe sovrascritta.",
           },
           {
             q: "Come completo la verifica manuale delle etichette?",
@@ -428,11 +427,11 @@ export const it = {
           {
             id: "billing",
             q: "Come funzionano la prova e i pagamenti?",
-            a: "La prova gratuita dura 14 giorni, parte soltanto quando la avvii ed è disponibile una sola volta per negozio. Non richiede un metodo di pagamento. Se durante la prova scegli il piano mensile o annuale, i giorni residui vengono aggiunti come giorni di prova della sottoscrizione Shopify. Il pagamento unico è disponibile su richiesta: scrivici e ti mandiamo un’offerta. Se lo accetti, l’addebito è immediato e rinunci ai giorni di prova rimasti.",
+            a: "La prova gratuita dura 14 giorni, parte soltanto quando la avvii ed è disponibile una sola volta per negozio. Se durante la prova scegli il piano mensile o annuale, i giorni residui vengono aggiunti come giorni di prova della sottoscrizione Shopify. Il pagamento unico è disponibile su richiesta: scrivici e ti mandiamo un’offerta. Se lo accetti, l’addebito è immediato e rinunci ai giorni di prova rimasti.",
           },
           {
-            q: "Quali ordini e canali non sono coperti?",
-            a: "CF Ready opera nel checkout online di Shopify, compresi i checkout accelerati supportati da Shopify. Non interviene nel POS, negli ordini creati e completati direttamente dal pannello di amministrazione né nelle generazioni successive degli ordini ricorrenti in abbonamento.",
+            q: "Quali ordini e canali sono coperti?",
+            a: "CF Ready opera nel checkout online di Shopify, compresi i checkout accelerati supportati da Shopify. POS, ordini creati e completati dal pannello di amministrazione e rinnovi successivi degli abbonamenti seguono percorsi propri.",
           },
           {
             q: "Quali dati usa CF Ready?",
@@ -456,12 +455,11 @@ export const it = {
     trialOver: "Prova terminata: scegli come continuare per riattivare le regole.",
     trialEnded: "Prova terminata.",
     trialEndNote:
-      "Alla fine della prova serve un piano per continuare ad applicare le regole. Regole e messaggi restano salvati e non parte nessun addebito automatico.",
+      "Alla fine della prova serve un piano per continuare ad applicare le regole. Regole e messaggi restano salvati.",
     none: "Nessun piano attivo.",
     notStartedStatus: "La prova gratuita non è ancora iniziata.",
     notStartedHeading: "Prima di attivare il controllo",
-    notStartedBody:
-      "Avvia la prova gratuita di 14 giorni per attivare le regole. Non serve una carta.",
+    notStartedBody: "Avvia la prova gratuita di 14 giorni per attivare le regole.",
     startTrial: "Avvia la prova gratuita",
     orChoose: "Oppure scegli direttamente un piano.",
     monthlyStart: "Attiva il mensile",
@@ -541,7 +539,7 @@ export const it = {
         "Il cliente può lasciarlo vuoto. Se lo compila, deve essere formalmente valido.",
       required_validated: "Obbligatorio con controllo",
       required_validatedHelp:
-        "Il cliente non completa l’ordine senza un Codice Fiscale formalmente valido.",
+        "Il cliente completa l’ordine solo con un Codice Fiscale formalmente valido.",
     },
     pec: {
       unmanaged: "Non gestita",
@@ -551,7 +549,7 @@ export const it = {
         "Il cliente può lasciarla vuota. Se la compila, deve avere un formato email valido.",
       required_validated: "Obbligatoria con controllo",
       required_validatedHelp:
-        "Il cliente non completa l’ordine senza un indirizzo con formato email valido.",
+        "Il cliente completa l’ordine solo con un indirizzo in formato email valido.",
       required_when_company: "Obbligatoria quando il campo Azienda è compilato",
       required_when_companyHelp:
         "Richiede la PEC quando il campo Azienda dell’indirizzo di fatturazione è compilato. Negli altri casi la PEC è facoltativa e CF Ready la controlla se viene inserita.",
@@ -746,8 +744,7 @@ export const it = {
       addressHeading: "Campo Interno",
       addressModeLabel: "Configurazione del campo Interno",
       addressModePlaceholder: "Seleziona la configurazione attiva",
-      addressModeHelp:
-        "Indica l’opzione attiva in Impostazioni → Check-out. Shopify non la espone automaticamente a CF Ready.",
+      addressModeHelp: "Indica l’opzione attiva in Impostazioni → Check-out.",
       addressModeSummary: "Indica se il campo Interno è obbligatorio, facoltativo o non mostrato.",
       addressRequired: "Obbligatorio",
       addressOptional: "Facoltativo",
