@@ -186,7 +186,7 @@ export const en: typeof it = {
     planTitle: "Start the free trial",
     planTitleLapsed: "Choose a plan",
     planTitleActive: "Access active",
-    planBody: "The free trial lasts 14 days and starts when you launch it.",
+    planBody: "The free trial lasts 14 days, requires no card, and starts only when you launch it.",
     planBodyLapsed:
       "The trial has ended. Choose a plan to apply your rules at checkout again; your configuration and messages stay saved.",
     startTrial: "Start the free trial",
@@ -240,7 +240,7 @@ export const en: typeof it = {
     chatTitle: "CF Ready support chat",
     chatFallback: "If the chat does not load, write to",
     privacyNote:
-      "The prefilled email includes your store domain, app version, language and technical status. In chat you can paste them after copying them with “Copy diagnostics”.",
+      "The prefilled email includes your store domain, app version, language and technical status. These details are not sent automatically in chat: you can copy them with “Copy diagnostics”.",
     subject: "CF Ready support",
     chooseCategory: "Choose a topic",
     requestSupport: "Write an email",
@@ -329,7 +329,7 @@ export const en: typeof it = {
       unknown: "Unavailable",
       manualHeading: "Check manually at checkout",
       manualBody:
-        "Confirm billing and delivery countries, native tax fields and the checkout completion step. The tax code field is separate from “Apartment, suite, etc.”. These conditions require a manual check.",
+        "Confirm billing and delivery countries, native tax fields and the checkout completion step. “Apartment, suite, etc.” is not the tax code field. These conditions require a manual check.",
       simulate: "Reproduce the case in the simulator",
       entitled: "Trial or plan active.",
       notEntitled: "No active trial or plan.",
@@ -395,11 +395,11 @@ export const en: typeof it = {
           {
             q: "How should I manage the second address line?",
             aliases: "address 2 address line 2 interno",
-            a: "“Apartment, suite, etc.” is the second address line: the Italian tax code has its own field. On “Checkout rules”, open “Second address line” and indicate whether the field is required, optional, or hidden in Shopify. When it is visible, CF Ready can check its text and restore supported translations.",
+            a: "The second address line (“Apartment, suite, etc.”) must not be used to collect the Italian tax code. On “Checkout rules”, open “Second address line” and indicate whether the field is required, optional, or hidden in Shopify. When it is visible, CF Ready can check its text and restore supported translations. You set the active configuration, because Shopify doesn’t share it with the app.",
           },
           {
             q: "How are checkout labels managed?",
-            a: "After you grant permission, CF Ready compares the tax code and PEC labels in Italian and English. It automatically updates only the texts Shopify allows the app to edit; for the others, it shows manual steps. Before writing, it re-reads the current values and warns you if a change made with Translate & Adapt or another app would be overwritten.",
+            a: "After you grant permission, CF Ready compares the tax code and PEC labels in Italian and English. It automatically updates only the texts Shopify allows the app to edit; for the others, it shows manual steps. Before writing, it re-reads the current values, so a change made with Translate & Adapt or another app isn’t overwritten without warning.",
           },
           {
             q: "How do I complete a manual label check?",
@@ -425,11 +425,11 @@ export const en: typeof it = {
           {
             id: "billing",
             q: "How do the trial and payments work?",
-            a: "The free trial lasts 14 days, starts only when you launch it, and is available once per store. If you choose the monthly or annual plan during the trial, the remaining days are added as Shopify subscription trial days. The one-time payment is available on request: contact us and we’ll send you an offer. If you accept it, the charge is immediate and you give up the remaining trial days.",
+            a: "The free trial lasts 14 days, starts only when you launch it, and is available once per store. It doesn’t require a payment method. If you choose the monthly or annual plan during the trial, the remaining days are added as Shopify subscription trial days. The one-time payment is available on request: contact us and we’ll send you an offer. If you accept it, the charge is immediate and you give up the remaining trial days.",
           },
           {
             q: "Which orders and channels are covered?",
-            a: "CF Ready runs in Shopify’s online checkout, including accelerated checkouts supported by Shopify. POS, orders created and completed in the admin and later subscription renewals follow their own paths.",
+            a: "The check applies to Shopify’s online checkout, including accelerated checkouts supported by Shopify. POS, orders created and completed in the admin and later subscription renewals follow their own paths.",
           },
           {
             q: "What data does CF Ready use?",
@@ -453,11 +453,11 @@ export const en: typeof it = {
     trialOver: "Trial over: choose a plan to apply your rules again.",
     trialEnded: "Trial ended.",
     trialEndNote:
-      "When the trial ends, you need a plan to keep applying the rules. Rules and messages stay saved.",
+      "When the trial ends, you need a plan to keep applying the rules. Rules and messages stay saved, and nothing is charged automatically.",
     none: "No active plan.",
     notStartedStatus: "The free trial has not started yet.",
     notStartedHeading: "Before turning the check on",
-    notStartedBody: "Start the free 14-day trial to turn on the rules.",
+    notStartedBody: "Start the free 14-day trial to turn on the rules. No card is required.",
     startTrial: "Start the free trial",
     orChoose: "Or choose a plan directly.",
     monthlyStart: "Start monthly",
@@ -531,7 +531,8 @@ export const en: typeof it = {
       optional_validatedHelp:
         "Customers can leave it empty. If they fill it in, it must be formally valid.",
       required_validated: "Required and checked",
-      required_validatedHelp: "Customers complete the order only with a formally valid tax code.",
+      required_validatedHelp:
+        "Customers can’t complete the order without a formally valid tax code.",
     },
     pec: {
       unmanaged: "Not managed",
@@ -541,7 +542,7 @@ export const en: typeof it = {
         "Customers can leave it empty. If they fill it in, it must be a valid email format.",
       required_validated: "Required and checked",
       required_validatedHelp:
-        "Customers complete the order only with an address in a valid email format.",
+        "Customers can’t complete the order without an address in a valid email format.",
       required_when_company: "Required when Company is filled in",
       required_when_companyHelp:
         "Requires PEC when the Company field in the billing address is filled in. Otherwise PEC is optional and CF Ready checks it when entered.",
@@ -736,7 +737,8 @@ export const en: typeof it = {
       addressHeading: "Second address line",
       addressModeLabel: "Second address line configuration",
       addressModePlaceholder: "Select the active configuration",
-      addressModeHelp: "Select the option active under Settings → Checkout.",
+      addressModeHelp:
+        "Select the option active under Settings → Checkout. Shopify doesn’t expose it automatically to CF Ready.",
       addressModeSummary:
         "Select whether the second address line is required, optional, or hidden.",
       addressRequired: "Required",
