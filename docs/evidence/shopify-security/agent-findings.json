@@ -5,7 +5,7 @@
     "name": "shopify-app-security",
     "version": "5.1.0"
   },
-  "generated_at": "2026-12-02T20:55:48.638Z",
+  "generated_at": "2026-12-02T21:12:22.156Z",
   "scope": {
     "include_dirs": [],
     "excludes": [],
@@ -964,7 +964,7 @@
             "file": "app/routes/app.tsx",
             "line": 115
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b739511 (2.13.4): invariata per controllo, file e riga.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b5e122d (2.13.4): invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -1038,7 +1038,7 @@
             "file": "tests/browser/components.test.tsx",
             "line": 22
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b739511 (2.13.4): invariata per controllo, file e riga.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b5e122d (2.13.4): invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {
@@ -1099,7 +1099,7 @@
             "file": "tests/browser/visual-surfaces.test.tsx",
             "line": 31
           },
-          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b739511 (2.13.4): invariata per controllo, file e riga.",
+          "message": "Occorrenza deterministica già registrata e rivalutata sul candidato 2.12.1. Ricontrollata sul candidato f692e15: invariata per controllo, file e riga. Ricontrollata sul candidato b5e122d (2.13.4): invariata per controllo, file e riga.",
           "evidence": [
             {
               "location": {

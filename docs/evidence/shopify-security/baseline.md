@@ -9,10 +9,12 @@ ogni review.
 ## Testi di app e sito 2.13.4
 
 Il 2 dicembre 2026 Claude Code, su richiesta «Pubblica e promuovi» dell’owner,
-ha esaminato il candidato `b7395117fb76ca62f5cb76dea7f613b96e451902`, tree
-`6180c16bb0d829818b4afad4382e3ab81a5641a5`, con Node 26.13.1, npm 12.2.3 e
+ha esaminato il candidato `b5e122d5c2f9341b59f4d4ace1b0ab4a26b908d7`, tree
+`2fd184e228e03ff292b6e41d7401e461a3456cd8`, con Node 26.13.1, npm 12.2.3 e
 Shopify CLI e ruleset 5.1.0. Il commit successivo aggiunge questa prova e il
-record agente.
+record agente. Il primo candidato, `b7395117fb76ca62f5cb76dea7f613b96e451902`,
+si è fermato in CI su due nuovi avvisi npm: la correzione ha richiesto una
+nuova verifica incrementale, riportata qui.
 
 Dal baseline `6785959809d232db0cf9a699698fe3ea1a334c10` cambiano il simulatore
 (`app/features/rules/`), i testi `app/i18n/`, le pagine e il nuovo
@@ -27,7 +29,11 @@ Dal baseline `6785959809d232db0cf9a699698fe3ea1a334c10` cambiano il simulatore
 - Le pagine Pages cambiano solo testo, dati strutturati statici e link interni o
   verso domini già usati. `site/_redirects` contiene due redirect 301 fra
   percorsi del sito, senza segreti; `_headers` e la CSP non cambiano.
-- Il lockfile cambia solo il numero di versione del progetto.
+- Il lockfile cambia la versione del progetto e porta `ws` alla 8.23.1 con un
+  override. `ws` e `minimatch` arrivano solo da plugin Vite, Miniflare, Vitest,
+  Stryker e codegen della Function: nessun import da `app/`, `workers/` o dal
+  sorgente della Function. Il nuovo avviso `minimatch` GHSA-c859-jr93-m5j4 è
+  un’eccezione D-175 approvata dall’owner fino al 31 dicembre 2026.
 
 Agli altri check si applicano gli esiti della prova su
 `6785959809d232db0cf9a699698fe3ea1a334c10`. Completati `check
@@ -39,10 +45,10 @@ motivate, sugli stessi file e righe. Nessun nuovo blocco.
 
 | Prova Development | SHA-256 |
 | --- | --- |
-| Record agente | `29d6315eb00a1d75a2a05c534187f2b6ab54c30b7b74e9ada6546fd2dfc06523` |
-| Scansione deterministica | `072978a06095f4220bbb017eac2acdeb2d591c54df788a0b47d654cd16e806ae` |
+| Record agente | `53fc63b47f5ebb59f65d44081cb879653a20b08c2794af4725860d0e9f501f2e` |
+| Scansione deterministica | `46ca467679ae7859670c2bbf5ad5518715c2b1aede6e5f468f82883d10218f54` |
 
-Prove grezze locali in `cf-ready-publications/security-2134-b739511/`.
+Prove grezze locali in `cf-ready-publications/security-2134-b5e122d/`.
 
 ## Correzioni dell’audit 2.13.3
 
