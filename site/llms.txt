@@ -11,7 +11,7 @@ The site is published in Italian at the root and in English under `/en/`. Instal
 - [Shopify Italian tax fields: Codice Fiscale and PEC](https://cfready.it/en/guides/shopify-italian-tax-fields-codice-fiscale-pec): where Shopify collects both fields and how to manage them separately
 - [Why not use Address 2 for Codice Fiscale](https://cfready.it/en/guides/address-2-codice-fiscale-shopify): why repurposed address fields create duplicate and ambiguous data
 - [Formal Codice Fiscale validation](https://cfready.it/en/guides/validate-codice-fiscale-shopify): what formal validation means and where it stops
-- [How to collect Codice Fiscale on Shopify](https://cfready.it/en/guides/collect-codice-fiscale-shopify-options): native field, Address 2, theme and cart fields, Checkout UI extensions and asking after the order, compared
+- [How to collect Codice Fiscale on Shopify](https://cfready.it/en/guides/collect-codice-fiscale-shopify-options): native field, Address 2, theme and cart fields, Checkout UI Extensions and asking after the order, compared
 - [Where to find Codice Fiscale in a Shopify order](https://cfready.it/en/guides/find-codice-fiscale-shopify-order): where the value appears after checkout, consistent formatting and what to do when it is missing
 - [Require PEC for business customers](https://cfready.it/en/guides/require-pec-business-customers-shopify): the four PEC modes, the requirement tied to the Company field and the formal address check
 - [Codice Fiscale on orders without shipping](https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify): where Shopify may not show the field and what merchants can do

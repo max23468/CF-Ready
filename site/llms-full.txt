@@ -26,7 +26,7 @@ CF Ready spots badly written codes, even when they look right.
 
 - Standard code: the sixteen-character Codice Fiscale of individuals.
 - Omocodia: CF Ready accepts omocodia codes.
-- Numeric code: CF Ready accepts the eleven-digit code of companies, organizations and provisional codes.
+- Numeric code: CF Ready accepts the eleven-digit code of companies and organizations, as well as provisional codes.
 - PEC address: the address must be written correctly.
 
 ## Edge cases
