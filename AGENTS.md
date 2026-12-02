@@ -148,8 +148,6 @@ un errore si rilancia lo stesso comando. Chiudi riportando ambiente, commit,
 deployment ID, migrazioni e versione di rollback, e rimuovi soltanto branch e
 worktree temporanei del ciclo già assorbiti.
 
-`Pubblica` e “Promuovi” autorizzano anche i controlli di sicurezza Shopify locali
-obbligatori sul candidato e la review dell'agente corrente, senza una seconda
-conferma. Nuovi provider o invio del codice a servizi esterni richiedono invece
+Nuovi provider o invio del codice a servizi esterni richiedono
 un'autorizzazione specifica. Fuori da “Promuovi” o da una pubblicazione in
 Production, deploy Production e release richiedono un'autorizzazione esplicita.

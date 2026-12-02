@@ -725,8 +725,8 @@ test("llms.txt indicizza le pagine pubbliche senza prezzi né recapiti diversi",
     );
     assert.doesNotMatch(file, /[$€]\s?\d|\d\s?(?:€|EUR|USD)/);
   }
-  assert.match(full, /not who it belongs to/);
-  assert.match(full, /CF Ready doesn't store them/);
+  assert.match(full, /A formal check of how the Codice Fiscale/);
+  assert.match(full, /PEC addresses stay in Shopify orders/);
 });
 
 test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async (t) => {
@@ -1759,8 +1759,8 @@ test("il sito italiano e inglese mantiene il contratto pubblico essenziale", () 
 
   assert.match(pairs[2][0], /non vengono inviati a CF Ready, registrati o conservati/);
   assert.match(pairs[2][1], /does not receive, log or store the values entered/);
-  assert.match(pairs[2][0], /Conteggi degli ordini\.<\/strong>[^<]+senza leggerne i valori/);
-  assert.match(pairs[2][1], /Order counts\.<\/strong>[^<]+without reading the values/);
+  assert.match(pairs[2][0], /Conteggi degli ordini[^<]*<\/strong>[^<]+senza leggerne i valori/);
+  assert.match(pairs[2][1], /Order counts[^<]*<\/strong>[^<]+without reading the values/);
   assert.match(pairs[3][0], /cancella automaticamente l’abbonamento ricorrente/);
   assert.match(pairs[3][1], /automatically cancels the recurring subscription/);
   assert.deepEqual(

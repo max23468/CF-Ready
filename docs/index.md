@@ -121,9 +121,9 @@ un documento, per file o per cartella. Gli screenshot vengono dallo store reale.
 - [Risposta a un sospetto incidente di sicurezza](runbooks/security-incident-response.md)
   — contenimento, rotazione delle credenziali e verifica.
 - [Controlli ufficiali Shopify a ogni release](runbooks/shopify-release-security-checks.md)
-  — scansione locale, review incrementale del coding agent e prova del candidato.
-- [Baseline controlli Shopify](evidence/shopify-security/baseline.md) — ultima
-  review completa, esiti per check e falsi positivi motivati.
+  — scansione deterministica in CI e falsi positivi motivati.
+- [Baseline controlli Shopify](evidence/shopify-security/baseline.md) — storico
+  delle review dell'agente fino alla 2.13.4.
 - [Changelog](../CHANGELOG.md) — versioni rilasciate e sintesi per milestone.
 - [Sviluppo locale](engineering/development.md#sviluppo-locale) — setup e comandi correnti.
 - [Sicurezza](../SECURITY.md) — canale privato.

@@ -88,7 +88,7 @@ raccoglie recapiti del merchant e non chiede una recensione.
 - Home come centro operativo guidato;
 - niente design system esterno;
 - il simulatore checkout usa soltanto Polaris Web Components, resta locale al
-  browser e dichiara esplicitamente che non salva i valori di prova;
+  browser;
 - CSS custom minimo;
 - Polaris 2 dal canale stabile `polaris-2.js` (`app/shopify-ui.ts`), con tipi
   `@shopify/polaris-types`; script e preload usano lo stesso URL. Fondo e spazi
@@ -282,9 +282,7 @@ offrono `Account aziendale (B2B)`. Dopo le regole:
   interattivo che usa gli stessi controlli formali e messaggi configurati;
 - menu `Prova uno scenario` con esempi validi, Codice Fiscale non valido, PEC non
   valida, CF numerico a 11 cifre, omocodia, Azienda compilata senza PEC e campi
-  vuoti. Per il CF numerico e l’omocodia il risultato indica il blocco nativo
-  di Shopify e il campo spiega che il codice è formalmente valido (FR-103).
-  Le opzioni non pertinenti
+  vuoti. Le opzioni non pertinenti
   alle regole correnti non sono mostrate; una breve istruzione chiarisce che la
   scelta compila i campi e aggiorna il risultato del simulatore;
 - spiegazione diagnostica locale per lunghezza, caratteri, struttura o data,
@@ -580,7 +578,10 @@ descrivono i trattamenti e il servizio quanto chiede la legge, senza dettagli te
 in più.
 
 Ogni limite si dichiara una volta, dove cambia una decisione del merchant o del cliente
-(D-172). Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
+(D-172). App e sito dicono cosa fanno CF Ready, Shopify e gli altri strumenti senza
+contrapporlo a ciò che non fanno, come «controlla la forma, non l’identità» o «opera
+nel checkout e non interviene nel POS», e senza frasi difensive come «non conserva i
+dati». Le frasi negative semplici restano quando servono. Nell'interfaccia si dice «controllo nel checkout», mai «Validation» (D-127).
 Gli orari mostrati usano il fuso dello store con la sigla (D-173).
 
 ## Assistenza

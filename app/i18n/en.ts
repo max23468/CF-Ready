@@ -213,7 +213,7 @@ export const en: typeof it = {
     step3MessagesBody:
       "You can edit these messages in Italian and English from “Customer messages”.",
     step3NoMessages:
-      "Tax code and PEC are both unmanaged: CF Ready does not show error messages for these fields. You can go back to step 2 to choose what to check.",
+      "Tax code and PEC are both unmanaged. You can go back to step 2 to choose what to check.",
     step4Heading: "Summary",
     labelsSummary: "Label management",
     address2Summary: "Second address line check",
@@ -377,8 +377,7 @@ export const en: typeof it = {
           },
           {
             q: "What does CF Ready check?",
-            aliases: "correct code rejected valid code refused",
-            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. Since 6 November 2026, Shopify’s own field rejects numeric codes and codes with omocodia before CF Ready checks them: until Shopify fixes this, buyers with these codes can’t complete the order. For PEC, it only checks that the value has an email-address format. CF Ready doesn’t verify the holder’s identity, whether the mailbox exists, or whether it is listed in a PEC registry.",
+            a: "For an ordinary 16-character Italian tax code, CF Ready checks its structure, date, town-code format, omocodia, and check character. For the numeric tax code of companies, organizations, and provisional codes, it checks the 11 digits and check digit. For PEC, it checks that the value has an email-address format.",
           },
           {
             q: "Can I require PEC only when the customer fills in Company?",
@@ -396,7 +395,7 @@ export const en: typeof it = {
           {
             q: "How should I manage the second address line?",
             aliases: "address 2 address line 2 interno",
-            a: "The second address line (“Apartment, suite, etc.”) must not be used to collect the Italian tax code. On “Checkout rules”, open “Second address line” and indicate whether the field is required, optional, or hidden in Shopify. When it is visible, CF Ready can check its text and restore supported translations, but Shopify doesn’t automatically tell the app which configuration is active.",
+            a: "The second address line (“Apartment, suite, etc.”) must not be used to collect the Italian tax code. On “Checkout rules”, open “Second address line” and indicate whether the field is required, optional, or hidden in Shopify. When it is visible, CF Ready can check its text and restore supported translations. You set the active configuration, because Shopify doesn’t share it with the app.",
           },
           {
             q: "How are checkout labels managed?",
@@ -429,8 +428,8 @@ export const en: typeof it = {
             a: "The free trial lasts 14 days, starts only when you launch it, and is available once per store. It doesn’t require a payment method. If you choose the monthly or annual plan during the trial, the remaining days are added as Shopify subscription trial days. The one-time payment is available on request: contact us and we’ll send you an offer. If you accept it, the charge is immediate and you give up the remaining trial days.",
           },
           {
-            q: "Which orders and channels aren’t covered?",
-            a: "CF Ready runs in Shopify’s online checkout, including accelerated checkouts supported by Shopify. It doesn’t act in POS, on orders created and completed directly in the admin, or on later generations of recurring subscription orders.",
+            q: "Which orders and channels are covered?",
+            a: "The check applies to Shopify’s online checkout, including accelerated checkouts supported by Shopify. POS, orders created and completed in the admin and later subscription renewals follow their own paths.",
           },
           {
             q: "What data does CF Ready use?",
@@ -527,7 +526,7 @@ export const en: typeof it = {
     pecLabel: "Certified email address (PEC)",
     taxCode: {
       unmanaged: "Not managed",
-      unmanagedHelp: "CF Ready doesn’t check the field. Checkout stays as it is today.",
+      unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
       optional_validatedHelp:
         "Customers can leave it empty. If they fill it in, it must be formally valid.",
@@ -537,7 +536,7 @@ export const en: typeof it = {
     },
     pec: {
       unmanaged: "Not managed",
-      unmanagedHelp: "CF Ready doesn’t check the field. Checkout stays as it is today.",
+      unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
       optional_validatedHelp:
         "Customers can leave it empty. If they fill it in, it must be a valid email format.",
@@ -601,7 +600,6 @@ export const en: typeof it = {
       taxCodePresent: "Shopify shows the Italian tax code field",
       pecPresent: "Shopify shows the PEC field",
       b2bBuyer: "Company account (B2B)",
-      shopifyRejectsTaxCode: "Shopify rejects this format at checkout.",
       missingRequiredField: (label: string) =>
         `The “${label}” field is required, but Shopify does not show it in this scenario: the order is blocked at completion.`,
       showMissingFields:
@@ -629,7 +627,6 @@ export const en: typeof it = {
         noChecks: "No checks",
         editing: "Filling in details",
         blocked: "Checkout blocked",
-        blockedByShopify: "Blocked by Shopify’s field",
         ready: "CF Ready checks passed",
       },
     },

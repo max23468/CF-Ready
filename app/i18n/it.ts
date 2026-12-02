@@ -214,7 +214,7 @@ export const it = {
     step3MessagesBody:
       "Puoi modificare questi messaggi in italiano e inglese da «Messaggi al cliente».",
     step3NoMessages:
-      "Codice Fiscale e PEC sono entrambi non gestiti: CF Ready non mostra messaggi di errore per questi campi. Puoi tornare al passo 2 per scegliere cosa controllare.",
+      "Codice Fiscale e PEC sono entrambi non gestiti. Puoi tornare al passo 2 per scegliere cosa controllare.",
     step4Heading: "Riepilogo",
     labelsSummary: "Gestione etichette",
     address2Summary: "Controllo di «Interno»",
@@ -380,8 +380,7 @@ export const it = {
           },
           {
             q: "Che cosa viene controllato?",
-            aliases: "codice giusto rifiutato codice corretto respinto",
-            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Dal 6 novembre 2026 il campo di Shopify rifiuta da sé i codici numerici e quelli con omocodia, prima del controllo di CF Ready: finché Shopify non lo corregge, chi ha questi codici non può completare l’ordine. Per la PEC controlla soltanto che il valore abbia il formato di un indirizzo email. CF Ready non verifica l’identità del titolare, l’esistenza della casella o la sua iscrizione nei registri PEC.",
+            a: "Per il Codice Fiscale ordinario a 16 caratteri CF Ready controlla struttura, data, formato del codice catastale, omocodia e carattere di controllo. Per il Codice Fiscale numerico di società, enti e codici provvisori controlla le 11 cifre e la cifra di controllo. Per la PEC controlla che il valore abbia il formato di un indirizzo email.",
           },
           {
             q: "Posso richiedere la PEC soltanto quando il cliente compila Azienda?",
@@ -399,7 +398,7 @@ export const it = {
           {
             q: "Come devo gestire il campo «Interno»?",
             aliases: "indirizzo 2 riga 2 address 2",
-            a: "«Interno» è la seconda riga dell’indirizzo e non deve essere usato per raccogliere il Codice Fiscale. In «Regole checkout» apri «Campo Interno» e indica se in Shopify il campo è obbligatorio, facoltativo o non mostrato. Quando è visibile, CF Ready può controllarne il testo e ripristinare le traduzioni supportate, ma Shopify non comunica automaticamente all’app quale configurazione è attiva.",
+            a: "«Interno» è la seconda riga dell’indirizzo e non deve essere usato per raccogliere il Codice Fiscale. In «Regole checkout» apri «Campo Interno» e indica se in Shopify il campo è obbligatorio, facoltativo o non mostrato. Quando è visibile, CF Ready può controllarne il testo e ripristinare le traduzioni supportate. La configurazione attiva la indichi tu, perché Shopify non la comunica all’app.",
           },
           {
             q: "Come vengono gestite le etichette del checkout?",
@@ -432,8 +431,8 @@ export const it = {
             a: "La prova gratuita dura 14 giorni, parte soltanto quando la avvii ed è disponibile una sola volta per negozio. Non richiede un metodo di pagamento. Se durante la prova scegli il piano mensile o annuale, i giorni residui vengono aggiunti come giorni di prova della sottoscrizione Shopify. Il pagamento unico è disponibile su richiesta: scrivici e ti mandiamo un’offerta. Se lo accetti, l’addebito è immediato e rinunci ai giorni di prova rimasti.",
           },
           {
-            q: "Quali ordini e canali non sono coperti?",
-            a: "CF Ready opera nel checkout online di Shopify, compresi i checkout accelerati supportati da Shopify. Non interviene nel POS, negli ordini creati e completati direttamente dal pannello di amministrazione né nelle generazioni successive degli ordini ricorrenti in abbonamento.",
+            q: "Quali ordini e canali sono coperti?",
+            a: "Il controllo vale per il checkout online di Shopify, compresi i checkout accelerati supportati da Shopify. POS, ordini creati e completati dal pannello di amministrazione e rinnovi successivi degli abbonamenti seguono percorsi propri.",
           },
           {
             q: "Quali dati usa CF Ready?",
@@ -536,7 +535,7 @@ export const it = {
     pecLabel: "PEC",
     taxCode: {
       unmanaged: "Non gestito",
-      unmanagedHelp: "CF Ready non controlla il campo. Il checkout resta come è oggi.",
+      unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativo con controllo",
       optional_validatedHelp:
         "Il cliente può lasciarlo vuoto. Se lo compila, deve essere formalmente valido.",
@@ -546,7 +545,7 @@ export const it = {
     },
     pec: {
       unmanaged: "Non gestita",
-      unmanagedHelp: "CF Ready non controlla il campo. Il checkout resta come è oggi.",
+      unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativa con controllo",
       optional_validatedHelp:
         "Il cliente può lasciarla vuota. Se la compila, deve avere un formato email valido.",
@@ -610,7 +609,6 @@ export const it = {
       taxCodePresent: "Shopify mostra il campo Codice Fiscale",
       pecPresent: "Shopify mostra il campo PEC",
       b2bBuyer: "Account aziendale (B2B)",
-      shopifyRejectsTaxCode: "Il codice è formalmente valido, ma Shopify rifiuta questo formato.",
       missingRequiredField: (label: string) =>
         `Il campo «${label}» è obbligatorio, ma Shopify non lo mostra in questo scenario: l’ordine viene bloccato al completamento.`,
       showMissingFields:
@@ -638,7 +636,6 @@ export const it = {
         noChecks: "Nessun controllo",
         editing: "Compilazione in corso",
         blocked: "Checkout bloccato",
-        blockedByShopify: "Bloccato dal campo Shopify",
         ready: "Controlli di CF Ready superati",
       },
     },

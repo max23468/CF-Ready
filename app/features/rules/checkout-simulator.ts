@@ -22,13 +22,7 @@ export function rulesForBuyer(rules: Rules, businessBuyer: boolean): Rules {
 }
 
 export type SimulatorFieldError = "required" | "invalid" | null;
-export type SimulatorOutcome =
-  | "notApplied"
-  | "noChecks"
-  | "editing"
-  | "blocked"
-  | "blockedByShopify"
-  | "ready";
+export type SimulatorOutcome = "notApplied" | "noChecks" | "editing" | "blocked" | "ready";
 export type SimulatorScenario =
   | "valid"
   | "invalidTaxCode"
@@ -62,18 +56,6 @@ export const simulatorScenarioValues: Record<
   companyWithoutPec: { company: "Acme S.r.l.", taxCode: "RSSMRA85T10A562S", pec: "" },
   empty: { company: "", taxCode: "", pec: "" },
 };
-
-// D-215: dal 6 novembre 2026 il campo nativo di Shopify accetta solo la struttura ordinaria a
-// 16 caratteri, prima della Function. Il simulatore lo segnala per i codici che CF Ready accetta
-// (11 cifre, omocodia) ma che il checkout reale oggi blocca; la Function non cambia.
-const shopifyNativeTaxCodePattern = /^[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]$/;
-
-export function shopifyRejectsValidTaxCode(value: string) {
-  return (
-    isValidTaxCode(value) &&
-    !shopifyNativeTaxCodePattern.test(value.replace(/\s/g, "").toUpperCase())
-  );
-}
 
 export function simulatorFieldError(
   mode: Rules["taxCode"] | Rules["pec"],
@@ -110,9 +92,6 @@ export function simulatorOutcome({
     return "notApplied";
   }
   if (rules.taxCode === "unmanaged" && rules.pec === "unmanaged") return "noChecks";
-  if (rules.taxCode !== "unmanaged" && taxCodePresent && shopifyRejectsValidTaxCode(taxCode)) {
-    return "blockedByShopify";
-  }
 
   const checkRequiredEmpty = requiredFieldsAreDue(step, deliveryGroups);
   const absentRequiredField = absentRequiredFieldsDue(rules, step, deliveryGroups, billingCountry);

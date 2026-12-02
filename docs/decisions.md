@@ -56,8 +56,6 @@ Documenti di tema: [requirements.md](product/requirements.md) e
 | D-192 | Opzione facoltativa “Blocca anche quando Shopify non mostra il campo” per i campi obbligatori con fatturazione italiana. | Copre i pagamenti rapidi che saltano il modulo, a scelta del merchant. |
 | D-193 | A Completion ogni errore di campo si ripete anche su `$.cart`. | Dopo un pagamento esterno il messaggio resta visibile in alto. |
 | D-226 | Opzione facoltativa unica “Campi facoltativi nei checkout B2B”: con un account aziendale Shopify i campi obbligatori diventano facoltativi e restano validati se compilati. Preferita a una scelta B2B per ciascun campo. Richiesta di Basementshop del 14 novembre 2026. | La Function riconosce il B2B con `purchasingCompany`, disponibile anche su Basic, con i protected customer data di livello 1 già approvati; una sola spunta resta semplice. |
-| D-215 | La Function continua ad accettare numerici a 11 cifre e omocodie anche se il campo nativo Shopify li rifiuta; simulatore, FAQ e sito lo dichiarano. | Non legarsi a una regola Shopify non documentata che potrebbe cambiare. |
-
 ## Billing
 
 Documento di tema: [billing.md](product/billing.md).
@@ -176,6 +174,7 @@ Documento di tema: [security-privacy.md](engineering/security-privacy.md).
 | D-203, D-204 | Facciata del repository neutra; registri merchant nominativi solo in `private/`, fuori da Git. | Il repository è pubblico. |
 | D-205 | Allowlist Admin API Shopify con gli ASN Cloudflare verificati. | Requisito Shopify. |
 | D-209 | `shopify app security check` deterministico nel job `verify`, con i soli finding motivati ammessi. | Scansione ufficiale senza LLM in CI. |
+| D-241 | Niente review del coding agent sugli App security checks prima delle release: resta solo la scansione deterministica di D-209. Decisione dell'owner del 2 dicembre 2026. | Per l'owner la review non aggiungeva valore rispetto alla scansione in CI e allungava ogni pubblicazione. |
 
 ## Sviluppo, CI e pubblicazione
 

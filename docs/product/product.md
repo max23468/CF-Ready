@@ -71,8 +71,6 @@ Rispetto alle alternative più ampie o invasive:
   Shopify, a scelta del merchant (FR-019).
 - Validazione formale del Codice Fiscale ordinario di 16 caratteri, con
   omocodia, e del numerico di 11 cifre di società, enti e codici provvisori.
-  Dal 6 novembre 2026 il campo nativo di Shopify rifiuta numerici e omocodie
-  prima della Function (FR-103, D-215).
 - Validazione della PEC come indirizzo email, senza certificarne la natura.
 - Messaggi personalizzabili in italiano e inglese, con inglese come fallback
   per il checkout in altre lingue.

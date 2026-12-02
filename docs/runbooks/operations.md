@@ -712,10 +712,8 @@ merge non avvierebbero CI né `reconcile-develop`. Copia il coordinatore da
 ancora sul commit verificato; un branch già unito ed eliminato si recupera dal
 commit.
 
-Prima di ogni release completare i
-[controlli ufficiali Shopify e la prova del candidato](shopify-release-security-checks.md).
-La review del coding agent è un passaggio operativo: i gate CI e il coordinatore
-non ne attestano automaticamente l'esecuzione.
+I [controlli ufficiali Shopify](shopify-release-security-checks.md) girano in CI
+nel job `verify` e non richiedono passaggi locali prima della pubblicazione.
 
 Durante lo sviluppo eseguire test mirati; per la verifica finale locale usare
 `npm run verify:change`. Il comando include modifiche locali e nuovi sorgenti
