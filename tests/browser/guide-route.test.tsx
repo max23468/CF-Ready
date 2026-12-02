@@ -20,10 +20,7 @@ describe("Guida", () => {
     const search = view.container.querySelector("s-search-field")!;
     await click(view.container.querySelector("#faq s-button[slot=secondary-actions]")!);
     expect(view.container.querySelector("#faq details[open]")).not.toBeNull();
-    for (const [query, question] of [
-      ["Indirizzo 2", "Come devo gestire il campo «Interno»?"],
-      ["codice giusto rifiutato", "Che cosa viene controllato?"],
-    ]) {
+    for (const [query, question] of [["Indirizzo 2", "Come devo gestire il campo «Interno»?"]]) {
       search.value = query;
       await dispatch(search, new Event("input", { bubbles: true }));
       expect(

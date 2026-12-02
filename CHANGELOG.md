@@ -5,6 +5,21 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.4 — in preparazione
+
+- `ws` passa alla 8.23.1 negli strumenti di sviluppo per correggere un avviso di
+  sicurezza. Il secondo avviso su `minimatch` entra tra le eccezioni temporanee
+  dell’audit fino al 31 dicembre, come il primo.
+- App, sito e documentazione non descrivono più il rifiuto dei Codici Fiscali
+  numerici e con omocodia da parte del campo Shopify. Il simulatore tratta
+  questi codici come gli altri codici validi; le due Guide dedicate sono state
+  rimosse e reindirizzano alla Guida sulla validazione formale.
+- App, Guide, Home e `llms` descrivono in positivo cosa fa CF Ready: tolte le
+  frasi che lo contrapponevano a ciò che resta fuori, con le relative domande
+  frequenti.
+- Le Guide sono riscritte in modo più diretto: spiegano il problema, mostrano
+  come CF Ready lo risolve e chiudono con l’invito a installare l’app.
+
 ## 2.13.3 — in preparazione
 
 - Aggiornati `cross-spawn` e `glob` negli strumenti di sviluppo per

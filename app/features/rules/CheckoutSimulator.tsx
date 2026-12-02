@@ -23,7 +23,6 @@ import {
   simulatorFieldError,
   simulatorOutcome,
   simulatorScenarioValues,
-  shopifyRejectsValidTaxCode,
 } from "./checkout-simulator";
 import type {
   SimulatorFieldError,
@@ -40,7 +39,6 @@ const outcomeTone: Record<SimulatorOutcome, "neutral" | "info" | "success" | "cr
   noChecks: "neutral",
   editing: "info",
   blocked: "critical",
-  blockedByShopify: "critical",
   ready: "success",
 };
 
@@ -49,7 +47,6 @@ const outcomeIcon = {
   noChecks: "minus-circle",
   editing: "clock",
   blocked: "alert-circle",
-  blockedByShopify: "alert-circle",
   ready: "check-circle",
 } as const;
 
@@ -540,18 +537,14 @@ function SimulatorTaxCodeField({
       label={checkoutLabelCopy("taxCode", locale, mode)!}
       value={value}
       required={applies && mode === "required_validated"}
-      error={
-        applies && shopifyRejectsValidTaxCode(value)
-          ? texts(locale).rules.simulator.shopifyRejectsTaxCode
-          : simulatorErrorMessage(
-              messages,
-              "taxCode",
-              problem,
-              revealsError(problem, touched, requiredErrorsDue),
-              value,
-              locale,
-            )
-      }
+      error={simulatorErrorMessage(
+        messages,
+        "taxCode",
+        problem,
+        revealsError(problem, touched, requiredErrorsDue),
+        value,
+        locale,
+      )}
       onInput={(event) => onInput(event.currentTarget.value)}
       onBlur={onBlur}
     />

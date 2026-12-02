@@ -9,14 +9,14 @@ This file summarizes the public pages of https://cfready.it/en/ in plain text. T
 CF Ready prevents Italian orders without a formally valid Codice Fiscale. Merchants set separate rules for the tax code and PEC and test them in a simulator before activation. No code or Shopify Plus is needed.
 
 - It uses Shopify's own native Italian checkout tax fields.
-- The theme stays as it is: no code to paste and no fields to add.
+- The theme stays as it is.
 - It works on Basic, Grow, Advanced and Plus plans.
 
 ## Getting started
 
 1. Install it from the Shopify App Store, even if the store is based outside Italy.
 2. Decide what to ask for. Codice Fiscale has three independent modes; for PEC, the requirement can also follow the Company field. Configure rules and messages, then try them in the simulator.
-3. Activate at checkout. Saving rules does not activate the check: the merchant activates it when ready. The check applies to orders with delivery and billing in Italy.
+3. Activate at checkout. The merchant activates the check when ready, as a separate step from saving rules. The check applies to orders with delivery and billing in Italy.
 
 Customers see the default messages or the merchant's customized ones, in Italian and English, telling them what to correct before completing the order.
 
@@ -26,8 +26,7 @@ CF Ready spots badly written codes, even when they look right.
 
 - Standard code: the sixteen-character Codice Fiscale of individuals.
 - Omocodia: CF Ready accepts omocodia codes.
-- Numeric code: CF Ready accepts the eleven-digit code of companies, organizations and provisional codes.
-- Since 6 November 2026, Shopify's own Codice Fiscale field rejects numeric codes and omocodia before any app runs, so buyers with these codes can't complete the order until Shopify fixes the field.
+- Numeric code: CF Ready accepts the eleven-digit code of companies and organizations, as well as provisional codes.
 - PEC address: the address must be written correctly.
 
 ## Edge cases
@@ -35,16 +34,15 @@ CF Ready spots badly written codes, even when they look right.
 - Orders with delivery or billing outside Italy: no check.
 - A problem in the app never blocks the checkout.
 
-## Limits
+## Scope
 
-- It checks how the code is written, not who it belongs to. It does not query the Italian Revenue Agency, and a correctly written address is not necessarily a working PEC mailbox.
-- It does not decide whether a store must collect the tax code and does not replace professional advice.
-- No electronic invoicing: no invoices, no exchange system, no VAT numbers or SDI codes.
-- Automatic subscription renewals and POS are outside the checkout check.
+- A formal check of how the Codice Fiscale and the PEC address are written.
+- Codice Fiscale and PEC only, at the online checkout.
+- The merchant and their adviser decide whether a store must collect the tax code.
 
 ## Data
 
-Customer tax codes and PEC addresses stay in Shopify: CF Ready doesn't store them.
+Customer tax codes and PEC addresses stay in Shopify orders.
 
 ## Guides
 
@@ -58,9 +56,8 @@ Each guide answers one merchant question and has an Italian version, listed in l
 - Where to find Codice Fiscale in a Shopify order: https://cfready.it/en/guides/find-codice-fiscale-shopify-order
 - Require PEC for business customers: https://cfready.it/en/guides/require-pec-business-customers-shopify
 - Codice Fiscale on orders without shipping: https://cfready.it/en/guides/codice-fiscale-orders-without-shipping-shopify
-- Numeric or omocodia Codice Fiscale rejected by Shopify: https://cfready.it/en/guides/omocodia-numeric-codice-fiscale-shopify
 
-## Trial and price
+## Trial and pricing
 
 The free trial lasts 14 days, once per store, with every feature and no automatic charge when it ends. Then merchants choose monthly or annual, or ask for a one-time payment offer without renewals, with the same features and no order limits. The current price is shown on the Shopify App Store and inside the app, and the charge lands on the Shopify invoice.
 
