@@ -1,9 +1,9 @@
 # Manutenzione sicurezza
 
 Questo runbook raccoglie i controlli periodici di repository, dipendenze e
-provider senza introdurre una seconda corsia di deploy. Per i controlli
-ufficiali Shopify a ogni release seguire
-[la procedura dedicata](shopify-release-security-checks.md).
+provider senza introdurre una seconda corsia di deploy. I controlli ufficiali
+Shopify a ogni release sono descritti in
+[shopify-release-security-checks.md](shopify-release-security-checks.md).
 
 ## Controlli automatici
 
