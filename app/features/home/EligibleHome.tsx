@@ -137,7 +137,7 @@ export function EligibleHome({
         trialDateInBanner={trialDateInBanner}
       />
       <OnboardingWindow />
-      <DeactivateModal pendingIntent={pendingIntent} submit={submit} t={t} />
+      <DeactivateModal data={data} pendingIntent={pendingIntent} submit={submit} t={t} />
     </PageWithAside>
   );
 }

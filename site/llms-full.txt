@@ -1,12 +1,12 @@
 # CF Ready
 
-> Shopify app for the Italian checkout: required and formally validated Codice Fiscale and PEC in Shopify's native Italian tax fields.
+> Shopify app for the Italian checkout: required and validated Codice Fiscale and PEC in Shopify's native Italian tax fields.
 
 This file summarizes the public pages of https://cfready.it/en/ in plain text. The Italian pages at https://cfready.it/ prevail for legal documents. Install the app from the Shopify App Store: https://apps.shopify.com/cf-ready
 
 ## What it does
 
-CF Ready prevents Italian orders without a formally valid Codice Fiscale. Merchants set separate rules for the tax code and PEC and test them in a simulator before activation. No code or Shopify Plus is needed.
+CF Ready prevents Italian orders without a valid Codice Fiscale. Merchants set separate rules for the tax code and PEC and test them in a simulator before activation. No code or Shopify Plus is needed.
 
 - It uses Shopify's own native Italian checkout tax fields.
 - The theme stays as it is.

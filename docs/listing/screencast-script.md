@@ -36,7 +36,7 @@ trasmettere, non un copione da leggere parola per parola.
 | 5 | PEC | La seconda regola, indipendente | La PEC si può richiedere insieme o lasciare fuori |
 | 6 | Avvio della prova | Il pulsante «Inizia la prova» dalla scheda di preparazione | La prova non parte da sola: la decide il merchant, e fino a qui non si è consumato niente. Senza prova o pagamento il controllo non si può attivare |
 | 7 | Attivazione | Attivazione dalla Home, con l'esito | Da qui in poi la regola vale nel checkout reale. Un solo controllo per store |
-| 8 | Checkout bloccato | Checkout con indirizzo italiano, campo vuoto, poi `RSSMRA85T10A562X` | Prima manca, poi è formalmente sbagliato: in entrambi i casi l'ordine non passa |
+| 8 | Checkout bloccato | Checkout con indirizzo italiano, campo vuoto, poi `RSSMRA85T10A562X` | Prima manca, poi è sbagliato: in entrambi i casi l'ordine non passa |
 | 9 | Checkout consentito | `RSSMRA85T10A562S`, ordine completato | Il controllo è formale: correttezza del codice, non appartenenza a una persona |
 | 10 | Cliente estero | Checkout con fatturazione o sole consegne non italiane | CF Ready non produce errori; Shopify decide autonomamente se mostrare i campi italiani |
 | 11 | Billing | Scelta di una modalità a pagamento e ispezione della schermata di approvazione Shopify. Nella ripresa interna annulla una charge reale; il reviewer segue invece il passo 10 delle istruzioni e approva la propria transazione | Dopo l'approvazione reviewer, il ritorno alla Home mostra il piano attivo e rende disponibile l'azione checkout. Shopify può marcare quella transazione come test; gli store Production ordinari ricevono addebiti reali |
