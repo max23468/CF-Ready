@@ -5,6 +5,11 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.5 — in preparazione
+
+- La home italiana e inglese carica la schermata dello stato del controllo alla
+  risoluzione adatta al dispositivo. L’ingrandimento apre l’immagine completa.
+
 ## 2.13.4 — in preparazione
 
 - `ws` passa alla 8.23.1 negli strumenti di sviluppo per correggere un avviso di
