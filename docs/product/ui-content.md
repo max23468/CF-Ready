@@ -31,16 +31,16 @@ stesso testo.
 Italiano:
 
 - CF obbligatorio: “Inserisci il Codice Fiscale per completare l’ordine.”
-- CF non valido: “Il Codice Fiscale inserito non è formalmente valido. Controllalo e riprova.”
+- CF non valido: “Controlla la correttezza del Codice Fiscale.”
 - PEC obbligatoria: “Inserisci l’indirizzo PEC per completare l’ordine.”
-- PEC non valida: “L’indirizzo PEC inserito non ha un formato email valido.”
+- PEC non valida: “Controlla la correttezza dell’indirizzo PEC.”
 
 English:
 
 - CF required: “Enter your Italian tax code to complete the order.”
-- CF invalid: “The Italian tax code entered is not formally valid. Check it and try again.”
+- CF invalid: “Check that your Italian tax code is correct.”
 - PEC required: “Enter your certified email address (PEC) to complete the order.”
-- PEC invalid: “The certified email address (PEC) does not have a valid email format.”
+- PEC invalid: “Check that your certified email address (PEC) is correct.”
 
 **FR-065** — D1 conserva per store soltanto l’ultima configurazione confermata
 da Shopify, per il primo paint della Home (D-167, D-174). Lo snapshot include
@@ -237,7 +237,13 @@ Con Validation attiva:
 
 - azione primaria `Modifica regole`;
 - azione secondaria `Disattiva nel checkout`, terziaria con tono critico;
-- conferma per la disattivazione.
+- conferma per la disattivazione, che dice campo per campo che cosa il cliente
+  potrà fare senza le regole salvate.
+
+Sotto il badge di stato una frase dice che cosa succede all’ordine con le
+regole salvate, campo per campo: per esempio «Senza un Codice Fiscale valido il
+cliente non completa l’ordine. La PEC è facoltativa e, se inserita, deve essere
+valida.»
 
 In ogni stato il primario è il primo bottone della card: da disattivata con un
 diritto attivo è `Attiva nel checkout`, seguito da `Modifica regole`. Il badge
@@ -510,7 +516,7 @@ Non affermare:
 - che la legge italiana imponga a ogni e-commerce di raccogliere il Codice Fiscale per ogni ordine;
 - che l’app determini l’obbligo fiscale del merchant;
 - che il Codice Fiscale sia “certificato” o verificato presso l’Agenzia delle Entrate;
-- che una PEC formalmente valida sia certamente una casella PEC esistente;
+- che una PEC valida sia certamente una casella PEC esistente;
 - che l’app emetta, trasmetta o conservi fatture;
 - che l’app sostituisca consulenza fiscale o legale;
 - che l’app crei o aggiunga localized fields assenti dal checkout;
@@ -528,7 +534,7 @@ Formulazione consigliata:
 
 Formulazione prudente:
 
-> Per i merchant che devono emettere fattura elettronica per gli ordini B2C, CF Ready impedisce che un cliente completi un ordine italiano senza aver compilato un Codice Fiscale formalmente valido.
+> Per i merchant che devono emettere fattura elettronica per gli ordini B2C, CF Ready impedisce che un cliente completi un ordine italiano senza aver compilato un Codice Fiscale valido.
 
 ## Contenuti pubblici
 

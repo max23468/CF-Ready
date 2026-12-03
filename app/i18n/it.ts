@@ -125,8 +125,33 @@ export const it = {
     deactivated: "Controllo disattivato.",
     openOrders: "Apri gli ordini",
     showPlans: "Prova e piani",
-    deactivateConfirm:
-      "Da questo momento il checkout smette di controllare i campi. Regole e messaggi restano salvati e puoi riattivarli quando vuoi.",
+    deactivateConsequence: {
+      required: {
+        taxCode:
+          "Disattivando il controllo, i clienti potranno di nuovo completare l’ordine senza Codice Fiscale o con un Codice Fiscale non valido.",
+        pec: "Disattivando il controllo, i clienti potranno di nuovo completare l’ordine senza PEC o con una PEC non valida.",
+        both: "Disattivando il controllo, i clienti potranno di nuovo completare l’ordine senza Codice Fiscale e PEC, o con valori non validi.",
+      },
+      companyPec: {
+        first: "Disattivando il controllo, chi compila Azienda potrà di nuovo ordinare senza PEC.",
+        next: "Anche chi compila Azienda potrà ordinare senza PEC.",
+      },
+      optional: {
+        first: {
+          taxCode:
+            "Disattivando il controllo, il Codice Fiscale inserito dal cliente non sarà più controllato e negli ordini potranno arrivare codici non validi.",
+          pec: "Disattivando il controllo, la PEC inserita dal cliente non sarà più controllata e negli ordini potranno arrivare indirizzi non validi.",
+          both: "Disattivando il controllo, Codice Fiscale e PEC inseriti dal cliente non saranno più controllati e negli ordini potranno arrivare valori non validi.",
+        },
+        next: {
+          taxCode:
+            "Il Codice Fiscale inserito non sarà più controllato e negli ordini potranno arrivare codici non validi.",
+          pec: "La PEC inserita non sarà più controllata e negli ordini potranno arrivare indirizzi non validi.",
+          both: "Codice Fiscale e PEC inseriti non saranno più controllati e negli ordini potranno arrivare valori non validi.",
+        },
+      },
+      kept: "Regole e messaggi restano salvati e puoi riattivare il controllo quando vuoi.",
+    },
     nextConfigure: "Scegli quali campi controllare nel checkout.",
     nextActivate: "Le regole sono pronte. Attivale per farle valere nel checkout.",
     nextTestOrder:
@@ -537,21 +562,17 @@ export const it = {
       unmanaged: "Non gestito",
       unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativo con controllo",
-      optional_validatedHelp:
-        "Il cliente può lasciarlo vuoto. Se lo compila, deve essere formalmente valido.",
+      optional_validatedHelp: "Il cliente può lasciarlo vuoto. Se lo compila, deve essere valido.",
       required_validated: "Obbligatorio con controllo",
-      required_validatedHelp:
-        "Il cliente non completa l’ordine senza un Codice Fiscale formalmente valido.",
+      required_validatedHelp: "Il cliente non completa l’ordine senza un Codice Fiscale valido.",
     },
     pec: {
       unmanaged: "Non gestita",
       unmanagedHelp: "Il checkout resta come è oggi.",
       optional_validated: "Facoltativa con controllo",
-      optional_validatedHelp:
-        "Il cliente può lasciarla vuota. Se la compila, deve avere un formato email valido.",
+      optional_validatedHelp: "Il cliente può lasciarla vuota. Se la compila, deve essere valida.",
       required_validated: "Obbligatoria con controllo",
-      required_validatedHelp:
-        "Il cliente non completa l’ordine senza un indirizzo con formato email valido.",
+      required_validatedHelp: "Il cliente non completa l’ordine senza una PEC valida.",
       required_when_company: "Obbligatoria quando il campo Azienda è compilato",
       required_when_companyHelp:
         "Richiede la PEC quando il campo Azienda dell’indirizzo di fatturazione è compilato. Negli altri casi la PEC è facoltativa e CF Ready la controlla se viene inserita.",
@@ -783,17 +804,27 @@ export const it = {
   },
   checkout: {
     nothing: "Nessun campo è configurato: il checkout resta invariato.",
-    taxCodeRequired: "Il Codice Fiscale è obbligatorio e deve essere formalmente valido.",
-    taxCodeOptional:
-      "Il Codice Fiscale può restare vuoto; se inserito, deve essere formalmente valido.",
-    pecRequired: "La PEC è obbligatoria e deve avere un formato email valido.",
+    taxCodeRequired: "Il Codice Fiscale è obbligatorio e deve essere valido.",
+    taxCodeOptional: "Il Codice Fiscale può restare vuoto; se inserito, deve essere valido.",
+    pecRequired: "La PEC è obbligatoria e deve essere valida.",
     pecRequiredWhenCompany:
       "La PEC è obbligatoria quando è compilato il campo Azienda. Negli altri casi resta facoltativa e CF Ready la controlla se viene inserita.",
-    pecOptional: "La PEC può restare vuota; se inserita, deve avere un formato email valido.",
+    pecOptional: "La PEC può restare vuota; se inserita, deve essere valida.",
     b2bOptional: "Nei checkout B2B i campi obbligatori sono facoltativi.",
-    summaryBlocking: "Il cliente deve compilare i campi obbligatori.",
-    summaryConditional: "PEC richiesta se il cliente compila Azienda in fatturazione.",
-    summaryChecking: "CF Ready controlla i campi facoltativi se il cliente li compila.",
+    summaryRequired: {
+      taxCode: "Senza un Codice Fiscale valido il cliente non completa l’ordine.",
+      pec: "Senza una PEC valida il cliente non completa l’ordine.",
+      both: "Senza un Codice Fiscale e una PEC validi il cliente non completa l’ordine.",
+    },
+    summaryCompanyPec: {
+      alone: "Se il cliente compila Azienda, deve inserire una PEC valida.",
+      also: "Se compila Azienda, deve inserire anche una PEC valida.",
+    },
+    summaryOptional: {
+      taxCode: "Il Codice Fiscale è facoltativo e, se inserito, deve essere valido.",
+      pec: "La PEC è facoltativa e, se inserita, deve essere valida.",
+      both: "Codice Fiscale e PEC sono facoltativi e, se inseriti, devono essere validi.",
+    },
     disabled: "Il controllo non è attivo: queste regole non valgono per i tuoi clienti.",
     lapsed: "Scegli un piano per riattivare i controlli di CF Ready al checkout.",
   },

@@ -5,6 +5,16 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.6 — in preparazione
+
+- In Home il riepilogo del controllo dice che cosa succede all’ordine con le
+  regole salvate, campo per campo, al posto di una frase unica per tutti i casi
+  con campi obbligatori.
+- La conferma di disattivazione dice che cosa il cliente potrà fare senza le
+  regole salvate, per esempio completare l’ordine senza Codice Fiscale.
+- App, sito e documentazione dicono «valido» al posto di «formalmente valido» e
+  «una PEC valida» al posto del formato email.
+
 ## 2.13.5 — in preparazione
 
 - La home italiana e inglese carica la schermata dello stato del controllo alla

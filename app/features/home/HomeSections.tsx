@@ -6,6 +6,7 @@ import { formatDateTime } from "../../i18n/format";
 import { BrandLockup } from "../../ui/ui-brand";
 import { StatusList } from "../../ui/ui-status-list";
 import {
+  deactivationConsequence,
   homeCheckoutSummary,
   pecModeBadgeText,
   rulesException,
@@ -299,17 +300,19 @@ export function HomeAside({
 }
 
 export function DeactivateModal({
+  data,
   pendingIntent,
   submit,
   t,
 }: {
+  data: HomeData;
   pendingIntent: string | null;
   submit: Submit;
   t: Texts;
 }) {
   return (
     <s-modal id="deactivate" heading={t.home.deactivate} accessibilityLabel={t.home.deactivate}>
-      <s-paragraph>{t.home.deactivateConfirm}</s-paragraph>
+      <s-paragraph>{deactivationConsequence(data.rules, data.locale)}</s-paragraph>
       <s-button slot="secondary-actions" commandFor="deactivate" command="--hide">
         {t.common.cancel}
       </s-button>
