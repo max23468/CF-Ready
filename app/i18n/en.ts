@@ -126,8 +126,34 @@ export const en: typeof it = {
     deactivated: "Check turned off.",
     openOrders: "Open orders",
     showPlans: "Trial and plans",
-    deactivateConfirm:
-      "From now on checkout stops checking the fields. Rules and messages stay saved and you can turn them back on whenever you want.",
+    deactivateConsequence: {
+      required: {
+        taxCode:
+          "If you turn off the check, customers will again be able to complete the order without a tax code or with an invalid one.",
+        pec: "If you turn off the check, customers will again be able to complete the order without a PEC address or with an invalid one.",
+        both: "If you turn off the check, customers will again be able to complete the order without a tax code and PEC address, or with invalid values.",
+      },
+      companyPec: {
+        first:
+          "If you turn off the check, customers who fill in Company will again be able to order without a PEC address.",
+        next: "Customers who fill in Company will also be able to order without a PEC address.",
+      },
+      optional: {
+        first: {
+          taxCode:
+            "If you turn off the check, tax codes entered by customers will no longer be checked and orders may contain invalid codes.",
+          pec: "If you turn off the check, PEC addresses entered by customers will no longer be checked and orders may contain invalid addresses.",
+          both: "If you turn off the check, tax codes and PEC addresses entered by customers will no longer be checked and orders may contain invalid values.",
+        },
+        next: {
+          taxCode:
+            "Entered tax codes will no longer be checked and orders may contain invalid codes.",
+          pec: "Entered PEC addresses will no longer be checked and orders may contain invalid addresses.",
+          both: "Entered tax codes and PEC addresses will no longer be checked and orders may contain invalid values.",
+        },
+      },
+      kept: "Rules and messages stay saved and you can turn the check back on whenever you want.",
+    },
     nextConfigure: "Choose which fields to check in checkout.",
     nextActivate: "Your rules are ready. Turn them on to apply them in checkout.",
     nextTestOrder: "Review your next orders to confirm that the rules are applied as expected.",
@@ -528,21 +554,17 @@ export const en: typeof it = {
       unmanaged: "Not managed",
       unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
-      optional_validatedHelp:
-        "Customers can leave it empty. If they fill it in, it must be formally valid.",
+      optional_validatedHelp: "Customers can leave it empty. If they fill it in, it must be valid.",
       required_validated: "Required and checked",
-      required_validatedHelp:
-        "Customers can’t complete the order without a formally valid tax code.",
+      required_validatedHelp: "Customers can’t complete the order without a valid tax code.",
     },
     pec: {
       unmanaged: "Not managed",
       unmanagedHelp: "Checkout stays as it is today.",
       optional_validated: "Optional, checked when entered",
-      optional_validatedHelp:
-        "Customers can leave it empty. If they fill it in, it must be a valid email format.",
+      optional_validatedHelp: "Customers can leave it empty. If they fill it in, it must be valid.",
       required_validated: "Required and checked",
-      required_validatedHelp:
-        "Customers can’t complete the order without an address in a valid email format.",
+      required_validatedHelp: "Customers can’t complete the order without a valid PEC address.",
       required_when_company: "Required when Company is filled in",
       required_when_companyHelp:
         "Requires PEC when the Company field in the billing address is filled in. Otherwise PEC is optional and CF Ready checks it when entered.",
@@ -776,16 +798,27 @@ export const en: typeof it = {
   },
   checkout: {
     nothing: "No fields are configured: checkout stays unchanged.",
-    taxCodeRequired: "The tax code is required and must be formally valid.",
-    taxCodeOptional: "The tax code can be left empty; if entered, it must be formally valid.",
-    pecRequired: "PEC is required and must use a valid email format.",
+    taxCodeRequired: "The tax code is required and must be valid.",
+    taxCodeOptional: "The tax code can be left empty; if entered, it must be valid.",
+    pecRequired: "PEC is required and must be valid.",
     pecRequiredWhenCompany:
       "PEC is required when the Company field is filled in. Otherwise it’s optional and CF Ready checks it when entered.",
-    pecOptional: "PEC can be left empty; if entered, it must use a valid email format.",
+    pecOptional: "PEC can be left empty; if entered, it must be valid.",
     b2bOptional: "In B2B checkouts, required fields are optional.",
-    summaryBlocking: "Customers must fill in the required fields.",
-    summaryConditional: "PEC is required when customers fill in Company in the billing address.",
-    summaryChecking: "CF Ready checks optional fields when customers fill them in.",
+    summaryRequired: {
+      taxCode: "Customers can’t complete the order without a valid tax code.",
+      pec: "Customers can’t complete the order without a valid PEC address.",
+      both: "Customers can’t complete the order without a valid tax code and PEC address.",
+    },
+    summaryCompanyPec: {
+      alone: "If customers fill in Company, they must enter a valid PEC address.",
+      also: "If they fill in Company, they must also enter a valid PEC address.",
+    },
+    summaryOptional: {
+      taxCode: "The tax code is optional and, if entered, must be valid.",
+      pec: "PEC is optional and, if entered, must be valid.",
+      both: "The tax code and PEC are optional and, if entered, must be valid.",
+    },
     disabled: "The check is turned off, so these rules don’t apply to customers.",
     lapsed: "Choose a plan to reactivate CF Ready’s checkout checks.",
   },
