@@ -312,7 +312,11 @@ export function DeactivateModal({
 }) {
   return (
     <s-modal id="deactivate" heading={t.home.deactivate} accessibilityLabel={t.home.deactivate}>
-      <s-paragraph>{deactivationConsequence(data.rules, data.locale)}</s-paragraph>
+      <s-stack direction="block" gap="base">
+        {deactivationConsequence(data.rules, data.locale).map((paragraph) => (
+          <s-paragraph key={paragraph}>{paragraph}</s-paragraph>
+        ))}
+      </s-stack>
       <s-button slot="secondary-actions" commandFor="deactivate" command="--hide">
         {t.common.cancel}
       </s-button>

@@ -15,20 +15,22 @@ test("la conferma di disattivazione dice che cosa il cliente potrà fare senza l
     deactivationConsequence({ taxCode, pec }, "it");
   const kept = texts("it").home.deactivateConsequence.kept;
 
-  expect(consequence("required_validated", "optional_validated")).toBe(
-    `Disattivando il controllo, i clienti potranno di nuovo completare l’ordine senza Codice Fiscale o con un Codice Fiscale non valido. La PEC inserita non sarà più controllata e negli ordini potranno arrivare indirizzi non validi. ${kept}`,
-  );
-  expect(consequence("optional_validated", "required_when_company")).toBe(
-    `Disattivando il controllo, chi compila Azienda potrà di nuovo ordinare senza PEC. Il Codice Fiscale inserito non sarà più controllato e negli ordini potranno arrivare codici non validi. ${kept}`,
-  );
-  expect(consequence("unmanaged", "optional_validated")).toBe(
-    `Disattivando il controllo, la PEC inserita dal cliente non sarà più controllata e negli ordini potranno arrivare indirizzi non validi. ${kept}`,
-  );
+  expect(consequence("required_validated", "optional_validated")).toEqual([
+    "Disattivando il controllo, i clienti potranno di nuovo completare l’ordine senza Codice Fiscale o con un Codice Fiscale non valido. La PEC inserita non sarà più controllata e negli ordini potranno arrivare indirizzi non validi.",
+    kept,
+  ]);
+  expect(consequence("optional_validated", "required_when_company")).toEqual([
+    "Disattivando il controllo, chi compila Azienda potrà di nuovo ordinare senza PEC. Il Codice Fiscale inserito non sarà più controllato e negli ordini potranno arrivare codici non validi.",
+    kept,
+  ]);
+  expect(consequence("unmanaged", "optional_validated")).toEqual([
+    "Disattivando il controllo, la PEC inserita dal cliente non sarà più controllata e negli ordini potranno arrivare indirizzi non validi.",
+    kept,
+  ]);
+  const en = texts("en").home.deactivateConsequence;
   expect(
     deactivationConsequence({ taxCode: "required_validated", pec: "required_validated" }, "en"),
-  ).toBe(
-    `${texts("en").home.deactivateConsequence.required.both} ${texts("en").home.deactivateConsequence.kept}`,
-  );
+  ).toEqual([en.required.both, en.kept]);
 });
 
 test("l'anteprima dice la conseguenza per il cliente, non lo stato dei campi", () => {

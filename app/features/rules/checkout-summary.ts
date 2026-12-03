@@ -68,8 +68,8 @@ export function deactivationConsequence(rules: Rules, locale: Locale) {
     sentences.push(sentences.length ? t.companyPec.next : t.companyPec.first);
   }
   if (optional) sentences.push((sentences.length ? t.optional.next : t.optional.first)[optional]);
-  sentences.push(t.kept);
-  return sentences.join(" ");
+  // La conseguenza e la rassicurazione stanno in due paragrafi distinti della conferma.
+  return [sentences.join(" "), t.kept];
 }
 
 function fieldSet(rules: Rules, mode: "required_validated" | "optional_validated") {
