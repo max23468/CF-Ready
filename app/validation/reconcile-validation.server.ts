@@ -2,7 +2,9 @@ import type { Admin } from "../admin-graphql";
 import type { AppErrorCode } from "../app-error";
 import type { Entitlement } from "../config";
 import { configWithEntitlement, entitlementDiffers, validationInput } from "./domain";
+import { repairDuplicateValidations, type DuplicateRepair } from "./duplicates.server";
 import { withValidationLock } from "./lock.server";
+import { markValidationEnabledSince } from "./repository.server";
 import {
   UPDATE_VALIDATION,
   duplicateValidationError,
@@ -18,6 +20,7 @@ type ValidationInventoryPhase = {
   matches: Validation[];
   retryable: boolean;
   validation: Validation | undefined;
+  repair?: DuplicateRepair;
 };
 
 export async function reconcileValidationInventory(
@@ -27,8 +30,21 @@ export async function reconcileValidationInventory(
   nodes: Validation[],
 ): Promise<ValidationInventoryPhase> {
   let matches = validationsForApp(nodes);
+  let repair: DuplicateRepair | undefined;
+  let locked = false;
 
-  if (matches.length > 1 && matches.some(({ enabled }) => enabled)) {
+  if (matches.length > 1) {
+    try {
+      const repaired = await repairDuplicateValidations(admin, db, shopDomain, matches);
+      matches = repaired.matches;
+      repair = repaired.repair;
+      locked = !repaired.acquired;
+    } catch {
+      // Senza riparazione resta il fail-open sull'ultima lettura certa.
+    }
+  }
+
+  if (!locked && matches.length > 1 && matches.some(({ enabled }) => enabled)) {
     try {
       await disableDuplicateValidations(admin, db, shopDomain, matches);
       matches = (await readValidationReadback(admin)) ?? matches;
@@ -38,13 +54,14 @@ export async function reconcileValidationInventory(
   }
 
   const validation = matches.length === 1 ? matches[0] : undefined;
-  const errorCode = duplicateValidationError(matches);
+  const errorCode = duplicateValidationError(matches) ?? (locked ? "validation_locked" : null);
 
   return {
     errorCode,
     matches,
-    retryable: false,
+    retryable: locked,
     validation,
+    ...(repair?.deleted && validation ? { repair } : {}),
   };
 }
 
@@ -56,11 +73,21 @@ export async function reconcileValidationEntitlement(
   entitlement: Entitlement,
 ): Promise<ValidationInventoryPhase> {
   let { errorCode, matches, retryable, validation } = phase;
-  if (!validation || !entitlementDiffers(validation.metafield?.jsonValue, entitlement)) {
+  // D-242: dopo la riparazione di un duplicato il controllo torna attivo solo con un diritto.
+  const enable = Boolean(
+    phase.repair?.restoreEnabled &&
+    validation &&
+    !validation.enabled &&
+    entitlement.kind !== "none",
+  );
+  if (
+    !validation ||
+    (!enable && !entitlementDiffers(validation.metafield?.jsonValue, entitlement))
+  ) {
     return phase;
   }
 
-  const write = await writeEntitlement(admin, db, shopDomain, validation, entitlement);
+  const write = await writeEntitlement(admin, db, shopDomain, validation, entitlement, enable);
 
   if (!write.acquired) {
     return { ...phase, errorCode: "validation_locked", retryable: true };
@@ -95,6 +122,7 @@ function writeEntitlement(
   shopDomain: string,
   validation: Validation,
   entitlement: Entitlement,
+  enable: boolean,
 ) {
   return withValidationLock<EntitlementWriteResult>(db, shopDomain, async (heartbeat) => {
     const context = await queryContext(admin);
@@ -104,17 +132,18 @@ function writeEntitlement(
     if (!current) return "entitlement_write_failed";
     if (!(await heartbeat.isHeld())) return "validation_locked";
 
+    const enabled = current.enabled || enable;
+    const config = configWithEntitlement(current.metafield?.jsonValue, entitlement);
     const response = await admin.graphql(UPDATE_VALIDATION, {
       variables: {
         id: current.id,
-        validation: validationInput(
-          current.enabled,
-          configWithEntitlement(current.metafield?.jsonValue, entitlement),
-        ),
+        validation: validationInput(enabled, enable ? { ...config, enabled } : config),
       },
     });
     const result = (await response.json()) as MutationResult;
-    return mutationError(result, "validationUpdate") ? "entitlement_write_failed" : null;
+    if (mutationError(result, "validationUpdate")) return "entitlement_write_failed";
+    if (enable && !current.enabled) await markValidationEnabledSince(db, shopDomain);
+    return null;
   }).catch(() => ({ acquired: true as const, result: "entitlement_write_failed" as const }));
 }
 

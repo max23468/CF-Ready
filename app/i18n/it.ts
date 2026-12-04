@@ -73,7 +73,7 @@ export const it = {
     config_conflict:
       "La configurazione è cambiata in un’altra finestra. Confronta i valori e scegli se riapplicare le tue modifiche o usare la configurazione attuale.",
     duplicate_validations:
-      "Shopify restituisce più controlli CF Ready, quindi li abbiamo disattivati senza eliminarne nessuno. Scrivici e ti aiutiamo a scegliere quale tenere.",
+      "Shopify restituisce più controlli CF Ready e non ha confermato l’eliminazione delle copie, quindi per ora sono disattivati. CF Ready riprova da solo: riapri la pagina fra qualche minuto.",
     duplicate_validations_active:
       "Shopify restituisce più controlli CF Ready e non ha confermato la loro disattivazione. Riprova la riparazione.",
     billing_read_failed:

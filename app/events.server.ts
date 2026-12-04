@@ -20,7 +20,9 @@ export type EventMetadata = Partial<
     | "schema_version"
     | "pricing_generation"
     | "correlation_id"
-    | "updated_count",
+    | "updated_count"
+    | "found_count"
+    | "deleted_count",
     string | number | boolean
   >
 >;
@@ -67,6 +69,8 @@ export type RecordedEventName =
   | "trial_expired"
   | "trial_started"
   | "validation_disabled"
+  | "validation_duplicates_detected"
+  | "validation_duplicates_repaired"
   | "validation_enabled"
   | "validation_state_persist_failed"
   | "webhook_failed";

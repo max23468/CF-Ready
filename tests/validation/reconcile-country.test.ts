@@ -263,7 +263,11 @@ test("i duplicati misti disattivano solo la risorsa attiva", async () => {
     id: "gid://shopify/Validation/2",
     enabled: false,
   });
+  // Shopify rifiuta l'eliminazione della copia: resta il fail-open (D-242).
   const admin = adminStub([
+    initial,
+    initial,
+    { data: { validationDelete: { deletedId: null, userErrors: [{ message: "no" }] } } },
     initial,
     { data: { validationUpdate: { userErrors: [] } } },
     readback,

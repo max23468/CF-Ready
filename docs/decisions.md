@@ -49,6 +49,7 @@ Documenti di tema: [requirements.md](product/requirements.md) e
 | D-031, D-095 | Configurazione assente, corrotta o sconosciuta e ogni incidente sono fail-open. | Un errore dell'app non ferma le vendite. |
 | D-101 | Validation con `blockOnFailure: false`. | Bloccano gli errori di business, non un'eccezione runtime. |
 | D-102 | Una sola Validation per store, mai toccare quelle di altre app. | Il limite Shopify è condiviso con altre app. |
+| D-242 | Con più Validation CF Ready l'app tiene quella configurata, elimina le altre e riattiva il controllo se era attivo e c'è un diritto; l'owner riceve una notifica al rilevamento e alla riparazione. Preferita a spegnerle tutte in attesa del merchant. Decisione dell'owner del 4 dicembre 2026. | Il merchant può aggiungere da Impostazioni › Check-out una regola con la nostra Function; spegnerle lasciava il checkout senza controllo e richiedeva assistenza. |
 | D-146 | Un solo comportamento automatico: a Interaction errori inline sui campi materializzati, Completion sempre attivo. | Evita box globali al caricamento e blocchi finali poco chiari. |
 | D-147 | La PEC ha la modalità `required_when_company`, obbligatoria con il campo Azienda compilato. | Usa un dato già esposto, senza nuovi scope. |
 | D-155 | Il simulatore segue il gate preventivo della Function con una matrice condivisa e spiega in locale la causa formale dei valori rifiutati. | Anteprima fedele senza trasmettere i valori. |
