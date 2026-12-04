@@ -9,6 +9,7 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETRY_MS = 60 * 60 * 1000;
 const REFRESH_LIMIT = 3;
+const MAX_REFRESH_LIMIT = 15;
 type Classification = "eligible" | "development" | "excluded" | "unknown";
 type PlanObservation = { classification: Classification; installedAt: string };
 type Store = {
@@ -84,6 +85,10 @@ export async function refreshBFSPlans(
 ) {
   const now = options.now ?? new Date();
   const stores = await readStores(db);
+  const batchLimit = Math.min(
+    MAX_REFRESH_LIMIT,
+    Math.max(REFRESH_LIMIT, Math.ceil(stores.length / 24)),
+  );
   const candidates = stores
     .filter((store) => {
       const cached = observation(store);
@@ -96,7 +101,7 @@ export async function refreshBFSPlans(
           (cached.classification === "unknown" ? RETRY_MS : options.force ? 5 * 60 * 1000 : DAY_MS)
       );
     })
-    .slice(0, REFRESH_LIMIT);
+    .slice(0, batchLimit);
   const adminForShop = options.adminForShop ?? defaultAdminForShop;
   await Promise.all(
     candidates.map(async (store) => {

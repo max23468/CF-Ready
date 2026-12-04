@@ -1,6 +1,6 @@
 {
   "name": "cf-ready",
-  "version": "2.13.6",
+  "version": "2.13.7",
   "private": true,
   "packageManager": "npm@12.2.3",
   "packageExtensions": {
@@ -52,9 +52,10 @@
     "report:performance": "node scripts/performance-report.mjs",
     "owner-control:telegram": "node scripts/telegram-owner-control.mjs",
     "benchmark:worker-cpu": "vitest bench benchmarks/webhook.bench.ts --run",
+    "playwright:install": "playwright install chromium-headless-shell webkit",
     "test:e2e": "playwright test --config tests/playwright.config.ts",
-    "test:ui": "playwright install chromium-headless-shell webkit && vitest run --config vitest.browser.config.ts",
-    "test:ui:changed": "playwright install chromium-headless-shell && vitest run --config vitest.browser.config.ts --passWithNoTests --project 'merchant-chromium*' --changed",
+    "test:ui": "vitest run --config vitest.browser.config.ts",
+    "test:ui:changed": "vitest run --config vitest.browser.config.ts --passWithNoTests --project 'merchant-chromium*' --changed",
     "test": "vitest run",
     "test:changed": "vitest run --passWithNoTests --changed",
     "test:function": "npm test --workspace cf-ready-validation -- --run",

@@ -208,7 +208,7 @@ jobs:
 
       - name: Smoke Worker Production
         run: |
-          curl --fail --silent --show-error --max-time 15 --output /dev/null "$WORKER_URL"
+          curl --fail --location --silent --show-error --max-time 15 --output /dev/null "$WORKER_URL"
           echo "- Smoke: Worker Production raggiungibile" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Genera ricevuta immutabile

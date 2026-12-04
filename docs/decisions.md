@@ -55,7 +55,7 @@ Documenti di tema: [requirements.md](product/requirements.md) e
 | D-161, D-177 | Dopo il messaggio di CF o PEC non validi, una frase fissa IT/EN sulla causa formale. | Il cliente corregge senza tentativi alla cieca. |
 | D-192 | Opzione facoltativa “Blocca anche quando Shopify non mostra il campo” per i campi obbligatori con fatturazione italiana. | Copre i pagamenti rapidi che saltano il modulo, a scelta del merchant. |
 | D-193 | A Completion ogni errore di campo si ripete anche su `$.cart`. | Dopo un pagamento esterno il messaggio resta visibile in alto. |
-| D-226 | Opzione facoltativa unica “Campi facoltativi nei checkout B2B”: con un account aziendale Shopify i campi obbligatori diventano facoltativi e restano validati se compilati. Preferita a una scelta B2B per ciascun campo. Richiesta di Basementshop del 14 novembre 2026. | La Function riconosce il B2B con `purchasingCompany`, disponibile anche su Basic, con i protected customer data di livello 1 già approvati; una sola spunta resta semplice. |
+| D-226 | Opzione facoltativa unica “Campi facoltativi nei checkout B2B”: con un account aziendale Shopify i campi obbligatori diventano facoltativi e restano validati se compilati. Preferita a una scelta B2B per ciascun campo. Richiesta merchant del 14 novembre 2026. | La Function riconosce il B2B con `purchasingCompany`, disponibile anche su Basic, con i protected customer data di livello 1 già approvati; una sola spunta resta semplice. |
 ## Billing
 
 Documento di tema: [billing.md](product/billing.md).
@@ -149,7 +149,7 @@ Documenti di tema: [architecture.md](engineering/architecture.md) e
 | D-229 | Web Vitals e `Server-Timing` attribuiti al documento iniziale, raggruppati con `fetchLater` dove esiste. Scartata la rotta corrente alla consegna del callback. | App Bridge non espone istante o interazione della misura: una navigazione client non permette di ricostruirne la pagina causale. Il dettaglio INP è facoltativo e richiede una durata locale corrispondente e univoca. |
 | D-164, D-178 | Rinnovo anticipato dei token offline nel ciclo periodico, a lotti variabili. | Toglie il token exchange dal percorso LCP. |
 | D-168 | Webhook dei manifest con URI assoluti sull'origine dell'ambiente. | Un URI relativo finiva su `/app/webhooks`. |
-| D-169, D-171 | `shop/update` con Paese invariato riconosciuto senza D1; ACK senza coda per il solo store indicato in `SHOP_UPDATE_ACK_ONLY_SHOP`. | Timeout Shopify su consegne frequenti. |
+| D-169 | `shop/update` con Paese invariato riconosciuto con cache breve e controllo D1 senza accodare un job (l'eccezione storica per singolo store D-171 è stata rimossa). | Timeout Shopify su consegne frequenti. |
 | D-181, D-182 | Un solo Cron Trigger ogni cinque minuti; retention e fasi orarie in minuti distinti. | Slot di cron condivisi e CPU attribuibile per fase. |
 | D-183 | CLI `cf` e `cloudflare.config.ts` come unica configurazione Workers; Wrangler solo per i comandi elencati (ADR 0004). | Una configurazione, mode esplicite. |
 | D-184, D-185 | Code, D1 e R2 di entrambi gli ambienti nella jurisdiction `eu`. | Residenza dei dati coerente. |

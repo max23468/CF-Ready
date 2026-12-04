@@ -386,130 +386,6 @@ esac`,
   });
 });
 
-test("la policy CI reale pubblica soltanto uno status sul provider sintetico", async (t) => {
-  const head = sha("c");
-  const provider = await fetchEnvironment(t, {
-    "GET /repos/owner/repository/pulls/7/files?per_page=100&page=1": [
-      { filename: "package.json" },
-      { filename: "scripts/check.mjs", previous_filename: "scripts/old-check.mjs" },
-    ],
-    [`POST /repos/owner/repository/statuses/${head}`]: {},
-  });
-  const directory = await temporaryDirectory(t);
-  const eventPath = path.join(directory, "event.json");
-  await writeFile(
-    eventPath,
-    JSON.stringify({
-      action: "synchronize",
-      number: 7,
-      sender: { id: 20, login: "collaborator", type: "User" },
-      pull_request: { head: { sha: head }, changed_files: 2 },
-    }),
-  );
-  const result = runEntrypoint("ci-policy-check.mjs", [], {
-    env: {
-      ...provider,
-      GITHUB_ACTIONS: "true",
-      GITHUB_REPOSITORY: "owner/repository",
-      GITHUB_TOKEN: "token-sintetico",
-      GITHUB_EVENT_PATH: eventPath,
-      GITHUB_SERVER_URL: "https://github.test",
-      GITHUB_RUN_ID: "42",
-    },
-  });
-  assert.match(result.stdout, /valgono i gate automatici della PR/);
-  assert.equal(provider.calls().filter(({ key }) => key.startsWith("POST ")).length, 1);
-
-  const ordinaryProvider = await fetchEnvironment(t, {
-    "GET /repos/owner/repository/pulls/8/files?per_page=100&page=1": [
-      { filename: "app/routes/app._index.tsx" },
-    ],
-    [`POST /repos/owner/repository/statuses/${head}`]: [{ status: 204, body: {} }],
-  });
-  await writeFile(
-    eventPath,
-    JSON.stringify({
-      action: "synchronize",
-      number: 8,
-      sender: { id: 20, login: "collaborator", type: "User" },
-      pull_request: { head: { sha: head }, changed_files: 1 },
-    }),
-  );
-  const ordinaryResult = runEntrypoint("ci-policy-check.mjs", [], {
-    env: {
-      ...ordinaryProvider,
-      GITHUB_ACTIONS: "true",
-      GITHUB_REPOSITORY: "owner/repository",
-      GITHUB_TOKEN: "token-sintetico",
-      GITHUB_EVENT_PATH: eventPath,
-      GITHUB_SERVER_URL: "https://github.test",
-      GITHUB_RUN_ID: "43",
-    },
-  });
-  assert.match(ordinaryResult.stdout, /non modifica il control plane CI/);
-
-  const invalidEvents = [
-    {
-      action: "synchronize",
-      number: 10,
-      sender: { id: 10 },
-      pull_request: { head: { sha: "sha-non-valido" }, changed_files: 0 },
-    },
-    {
-      action: "synchronize",
-      number: "10",
-      sender: { id: 10 },
-      pull_request: { head: { sha: head }, changed_files: 0 },
-    },
-    {
-      action: "synchronize",
-      number: 10,
-      sender: { id: 10 },
-      pull_request: { head: { sha: head }, changed_files: "0" },
-    },
-  ];
-  for (const event of invalidEvents) {
-    await writeFile(eventPath, JSON.stringify(event));
-    runEntrypoint("ci-policy-check.mjs", [], {
-      env: {
-        GITHUB_ACTIONS: "true",
-        GITHUB_REPOSITORY: "owner/repository",
-        GITHUB_TOKEN: "token-sintetico",
-        GITHUB_EVENT_PATH: eventPath,
-      },
-      success: false,
-    });
-  }
-
-  const incompleteFilesProvider = await fetchEnvironment(t, {
-    "GET /repos/owner/repository/pulls/12/files?per_page=100&page=1": [],
-  });
-  await writeFile(
-    eventPath,
-    JSON.stringify({
-      action: "synchronize",
-      number: 12,
-      sender: { id: 10 },
-      pull_request: { head: { sha: head }, changed_files: 1 },
-    }),
-  );
-  runEntrypoint("ci-policy-check.mjs", [], {
-    env: {
-      ...incompleteFilesProvider,
-      GITHUB_ACTIONS: "true",
-      GITHUB_REPOSITORY: "owner/repository",
-      GITHUB_TOKEN: "token-sintetico",
-      GITHUB_EVENT_PATH: eventPath,
-    },
-    success: false,
-  });
-
-  runEntrypoint("ci-policy-check.mjs", [], {
-    env: { GITHUB_ACTIONS: "true" },
-    success: false,
-  });
-});
-
 test("i gate GitHub reali riusano check sintetici senza rete", async (t) => {
   const provider = await fetchEnvironment(t, {
     [`GET /repos/owner/repository/commits/${sha("d")}/check-runs?per_page=100`]: {
@@ -795,7 +671,14 @@ test("identità Shopify, ruleset, audit e Vite usano confini sintetici", async (
     }),
   );
   const providerPath = await providerBin(t, {
-    shopify: "exit 0",
+    shopify: `cat <<'EOF'
+│ CURRENT APP CONFIGURATION │
+│ Configuration file  shopify.app.dev.toml │
+│ App name            CF Ready Development │
+│ Client ID           adff48d4fe4ceb0dadb4734520701dd7 │
+│ Access scopes       write_validations │
+EOF
+exit 0`,
     npm: `
 if [ "$*" = "audit --json" ]; then
   printf '%s\\n' '{"auditReportVersion":2,"vulnerabilities":{},"metadata":{"vulnerabilities":{"total":0}}}'

@@ -434,7 +434,7 @@ test("rinnova in anticipo solo i token offline in scadenza degli store attivi", 
   });
 });
 
-test("un rinnovo fallito non blocca gli altri e cede il posto alle scadenze più recenti", async () => {
+test("un rinnovo fallito non blocca gli altri e le scadenze imminenti passano per prime", async () => {
   await env.DB.prepare("DELETE FROM shopify_sessions").run();
   const storage = new D1SessionStorage(
     env.DB,
@@ -445,7 +445,7 @@ test("un rinnovo fallito non blocca gli altri e cede il posto alle scadenze più
     { length: OFFLINE_TOKEN_REFRESH_BATCH + 1 },
     (_, index) => `rinnovo-${index}.example.myshopify.com`,
   );
-  // Il primo store ha la scadenza più vecchia: resta fuori dal lotto finché ce ne sono di più urgenti.
+  // Gli store più vicini alla scadenza passano per primi; il più lontano resta per il ciclo successivo.
   await Promise.all(
     shops.map((shop, index) =>
       storage.storeSession(
@@ -458,7 +458,7 @@ test("un rinnovo fallito non blocca gli altri e cede il posto alle scadenze più
     storage,
     refresh: async (shop) => {
       attempted.push(shop);
-      if (shop === shops[OFFLINE_TOKEN_REFRESH_BATCH]) throw new Error(`Shopify: ${shop}`);
+      if (shop === shops[0]) throw new Error(`Shopify: ${shop}`);
       return offlineSession(shop, "2026-09-24T11:00:00.000Z");
     },
   };
@@ -468,7 +468,7 @@ test("un rinnovo fallito non blocca gli altri e cede il posto alle scadenze più
     /^offline_token_refresh_failed$/,
   );
 
-  expect(attempted.toSorted()).toEqual(shops.slice(1).toSorted());
+  expect(attempted.toSorted()).toEqual(shops.slice(0, OFFLINE_TOKEN_REFRESH_BATCH).toSorted());
   expect(
     await env.DB.prepare(
       `SELECT COUNT(*) AS rinnovati FROM shopify_sessions

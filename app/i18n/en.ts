@@ -168,7 +168,7 @@ export const en: typeof it = {
       heading: "Orders in the last 30 days",
       taxCode: "With tax code",
       pec: "With PEC",
-      atLeast: (value: string) => `Over ${value}`,
+      atLeast: (value: string) => `At least ${value}`,
       noScope: "Allow order access to see how many orders include a tax code and a PEC.",
       grant: "Allow order access",
       unavailable: "Order data isn’t available right now.",
@@ -214,7 +214,7 @@ export const en: typeof it = {
     planTitleActive: "Access active",
     planBody: "The free trial lasts 14 days, requires no card, and starts only when you launch it.",
     planBodyLapsed:
-      "The trial has ended. Choose a plan to apply your rules at checkout again; your configuration and messages stay saved.",
+      "Checkout checks are paused. Choose a plan to apply your rules at checkout again; your configuration and messages stay saved.",
     startTrial: "Start the free trial",
     labelsTitle: "Review checkout labels",
     labelsBody:
@@ -249,7 +249,7 @@ export const en: typeof it = {
     step4SeePlans: "Compare plans",
     step4TrialActive: "The trial is active.",
     step4PlanActive: "Your plan is active.",
-    step4Suspended: "The check is paused. Your trial has ended.",
+    step4Suspended: "The check is paused. Choose a plan to apply your rules again.",
     reviewStep4Body: "The check is already active at checkout.",
     activate: "Turn on in checkout",
     finishWithout: "Return Home without turning on",
@@ -588,6 +588,8 @@ export const en: typeof it = {
       label: "Optional fields in B2B checkouts",
       details:
         "For customers who buy with a Shopify company account. CF Ready still checks any value they enter.",
+      on: "On",
+      off: "Off",
     },
     orderFormatting: {
       heading: "Standardized tax code and PEC in orders",

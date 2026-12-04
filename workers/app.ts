@@ -26,13 +26,7 @@ export default {
           return new Response(null, { status: 405, headers: { Allow: "POST" } });
         }
         try {
-          return await handleWebhookRequest(
-            pathname,
-            request,
-            env.DB,
-            env.WEBHOOK_QUEUE,
-            env.SHOP_UPDATE_ACK_ONLY_SHOP,
-          );
+          return await handleWebhookRequest(pathname, request, env.DB, env.WEBHOOK_QUEUE);
         } catch (error) {
           if (error instanceof Response) return error;
           throw error;

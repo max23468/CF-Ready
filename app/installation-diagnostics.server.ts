@@ -194,7 +194,7 @@ export function readUninstallFeedback(db: D1Database, shopId: number, installedA
 export function uninstallFeedbackSection(event: FeedbackEvent) {
   const feedback = normalizeUninstallFeedback(event);
   return {
-    title: "Motivo della disinstallazione · Shopify Partner",
+    title: "💬 Motivo della disinstallazione · Shopify Partner",
     lines: feedback
       ? [
           `Motivo: ${feedback.reason ?? "Nessun motivo fornito"}`,

@@ -1,5 +1,6 @@
 import { localizedError } from "../../app-error";
 import {
+  checkoutLabelSatisfiesProposed,
   checkoutLabelValuesMatch,
   observedLabelForSlot,
   proposedLabelForSlot,
@@ -362,12 +363,9 @@ function LabelComparison({
       {contexts.map((context) => {
         const pendingSlotIds = context.guidedSlotIds.filter((slotId) => !confirmations.has(slotId));
         const confirmedAt = latestConfirmation(context.guidedSlotIds, confirmations);
-        const matchesProposed = context.entries.every(({ slot }) => {
-          const proposed = proposedLabelForSlot(slot, rules);
-          return (
-            proposed === null || checkoutLabelValuesMatch(proposed, observedLabelForSlot(slot))
-          );
-        });
+        const matchesProposed = context.entries.every(({ slot }) =>
+          checkoutLabelSatisfiesProposed(slot, rules),
+        );
         return (
           <div className="checkout-label-context" key={context.key}>
             <s-text type="strong">{context.label}</s-text>

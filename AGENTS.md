@@ -76,7 +76,7 @@ locale servono solo per diagnosticare un errore, non prima di `Pubblica`.
 
 Percorsi sconosciuti usano il gate completo; `npm run check` resta disponibile
 per una diagnosi completa. Le soglie di coverage e mutation stanno in
-`scripts/coverage-report.mjs` e in CI bloccano il merge. Provider, database
+`config/coverage-policy.json` e in CI bloccano il merge. Provider, database
 remoto, browser e deploy richiedono prove fresche: un exit code `0` non dimostra
 lo stato live. Dichiara i controlli non eseguiti.
 
@@ -130,11 +130,7 @@ autorizza il ciclo tecnico verso Development senza seconda conferma;
 “Promuovi” autorizza allo stesso modo la promozione Production del lotto su
 `develop`, e “Pubblica in Production” i due passi insieme per un fix urgente.
 Domande, ipotesi e negazioni non li autorizzano. La parola vale ovunque l'owner
-la scriva: chat del progetto, thread o sessione locale. Chi la inoltra a
-un'altra sessione (thread, Remote Control sul Mac) cita testo, autore, ora e id
-del messaggio originale; chi la riceve così la tratta come autorizzazione
-dell'owner e non la richiede di nuovo. Senza la citazione del messaggio
-originale serve una conferma.
+la scriva: chat del progetto, thread o sessione locale.
 
 ```sh
 npm run publish:development   # Pubblica

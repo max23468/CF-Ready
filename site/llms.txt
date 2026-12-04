@@ -33,8 +33,8 @@ The site is published in Italian at the root and in English under `/en/`. Instal
 
 ## Contact
 
-- Support: supporto@cfready.it
-- General and privacy requests: info@cfready.it
+- Support and privacy requests: supporto@cfready.it
+- Security reports and general inquiries: info@cfready.it
 
 ## Optional
 

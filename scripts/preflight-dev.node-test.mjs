@@ -47,7 +47,7 @@ const worker = `{
   },
   "triggers": [
     {"type": "queue", "name": "cf-ready-webhooks-dev", "maxBatchSize": 1, "maxRetries": 5, "deadLetterQueue": "cf-ready-webhooks-dev-failures"},
-    {"type": "queue", "name": "cf-ready-webhooks-dev-failures", "maxBatchSize": 1, "maxRetries": 100, "deadLetterQueue": "cf-ready-webhooks-dev"}
+    {"type": "queue", "name": "cf-ready-webhooks-dev-failures", "maxBatchSize": 1, "maxRetries": 100}
   ]
 }`;
 

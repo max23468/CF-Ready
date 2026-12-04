@@ -132,9 +132,8 @@ Each step is independent; run them in order the first time.
   customers, products or inventory. The app requests the optional scopes
   `read_orders` and `write_orders` together when the merchant turns on “In orders, save
   the tax code in uppercase and the PEC in lowercase” on the Checkout rules
-  page, available once Shopify has approved protected customer data access: CF
-  Ready then rewrites the two localized fields of new orders and of orders from
-  the last 60 days, without storing them.
+  page: CF Ready then rewrites the two localized fields of new orders and of
+  orders from the last 60 days, in memory, without logging or storing them.
 - The home page shows how many orders from the last 30 days include a tax code
   and a PEC (Built for Shopify 4.2.3). Shopify does not expose how many checkout
   attempts a validation function blocked, so the app counts orders instead,
@@ -144,9 +143,12 @@ Each step is independent; run them in order the first time.
 
 ## 8. Privacy
 
-Tax codes and PEC addresses typed by customers are **never sent to our
-systems**: the check runs inside Shopify's infrastructure and its only output is
-an error message. Nothing is logged and nothing is stored.
+During checkout validation, tax codes and PEC addresses typed by customers are
+**never sent to our systems**: the check runs inside Shopify's infrastructure
+and its only output is an error message. If the merchant explicitly enables the
+optional order-formatting feature (granting `read_orders` and `write_orders`),
+the server reads and rewrites only those two fields in memory to standardize
+casing, and never logs or stores them.
 
 Full policy: `https://cfready.it/en/privacy`.
 

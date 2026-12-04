@@ -94,7 +94,7 @@ usa il gate completo. La corsia restringe solo il feedback delle PR: il push su
 tree identico la run PR se era già completa (corsia `full` runtime, coverage ed
 E2E, ogni dominio mutation: `isCompleteSuite` in `ci-lane.mjs`). Promozione e
 merge Production accettano soltanto `verify`, `e2e`, `coverage` e `mutation` di
-run di push su `develop`, più `ci-policy`: i check banali di una run della PR di
+run di push su `develop`: i check banali di una run della PR di
 promozione sullo stesso SHA non contano (D-233, `PROMOTION_GATES` in
 `github-gates.mjs`). Uno script richiamato da build o installazione in
 `package.json` conta come runtime, non come tooling operativo. Il workflow
@@ -125,7 +125,7 @@ Misure di riferimento del 21 novembre 2026: oxlint applica 510 regole in circa
 worker; l'attesa dei job sui runner GitHub era 3 s al p50 e 5 s al p95.
 
 L'hook `pre-push` in `.githooks` esegue formato, lint e typecheck sui file
-cambiati rispetto a `develop` entro 9 secondi; non si ripete su un tree che ha
+cambiati rispetto a `develop`; non si ripete su un tree che ha
 già una ricevuta del gate locale di `verify:change` o `Pubblica`
 ([pre-push.mjs](../../scripts/pre-push.mjs)). Lo attiva `npm install` impostando
 `core.hooksPath` nella configurazione Git del repository, condivisa da checkout
@@ -141,9 +141,8 @@ principale e worktree.
 
 Il repository pubblico usa branch protection su `develop` e `main`, applicata anche
 agli admin, con conversazioni risolte e required check `verify`, `coverage`,
-`mutation`, `react-doctor`, `dependency-review`, `e2e` e `ci-policy`; su `main` anche
-`promotion-guard` e base aggiornata. `ci-policy` è attestato sullo SHA da un workflow
-`pull_request_target` del branch attendibile, senza eseguire codice della PR.
+`mutation`, `react-doctor`, `dependency-review` ed `e2e`; su `main` anche
+`promotion-guard` e base aggiornata.
 
 Sono attivi Secret Scanning, Push Protection, CodeQL, Dependabot e private
 vulnerability reporting. Le Action di terze parti sono vincolate a commit, con

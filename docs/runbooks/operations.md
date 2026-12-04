@@ -270,8 +270,8 @@ e [Observability pricing](https://developers.cloudflare.com/observability/pricin
 
 Configurazione salvata il 12 ottobre 2026:
 
-- [CF Ready · Production](https://dash.cloudflare.com/98195e505f42abaaeb4827f71a924b1a/dashboards/fa27be7d-6c01-4f00-bf85-8232f0d1a19a), filtro `cf-ready-prod`;
-- [CF Ready · Development](https://dash.cloudflare.com/98195e505f42abaaeb4827f71a924b1a/dashboards/e44c8f45-c1a9-43d4-a5e9-16b7704769db), filtro `cf-ready-dev`.
+- **CF Ready · Production** (dashboard Cloudflare dell'account, filtro `cf-ready-prod`);
+- **CF Ready · Development** (dashboard Cloudflare dell'account, filtro `cf-ready-dev`).
 
 Entrambi contengono quattro grafici temporali: `Errori registrati · record di log`,
 `Invocazioni runtime · per esito`, `CPU · p50 e p95` e
@@ -730,22 +730,15 @@ un `verify:change` già verde sullo stesso contenuto. Coverage, WebKit, build,
 dry-run e mutation restano alla CI, che li esegue in parallelo sul candidato:
 in locale servono solo a diagnosticare un errore.
 
-In locale Vitest esegue i file in parallelo; con `CI` impostata, come in GitHub
-Actions, resta un file alla volta per non consumare il timeout nei cold start
-dei pool Workers. `coverage:app` resta seriale ovunque, perché la
-strumentazione rende instabile il parallelismo anche in locale. `test:ui` e
-`test:ui:changed` installano prima i browser Playwright della versione nel
-lockfile, così un aggiornamento della dipendenza non lascia il gate locale
-senza eseguibile.
+Sia in locale sia in CI Vitest esegue i file in parallelo su worker condivisi
+(`isolate: false`, ordine casuale, senza retry né timeout allargati, D-235).
+I browser Playwright si installano via `.github/actions/setup-playwright` in CI
+o una tantum in locale (`npx playwright install chromium-headless-shell`).
 
 `publish:development` crea o riprende la PR verso `develop`. Il deploy
 Development parte solo se cambia una superficie distribuita nel Worker o
 nell'app Shopify; documentazione, metadati, tooling, test, benchmark, sito e un
 `package.json` cambiato solo in versione o script di tooling non lo avviano.
-Le raccolte instrumentate `coverage:app`, `coverage:ui-chromium` e
-`coverage:ui-webkit` hanno timeout per test di 30 e 45 secondi: istanbul e i
-runner simultanei rallentano i test, e su una macchina carica i limiti ordinari
-di 10 e 15 secondi facevano fallire la raccolta senza un difetto reale.
 I job browser installano Playwright con `.github/actions/setup-playwright`, che
 tiene in cache browser e pacchetti apt delle dipendenze di sistema: il 23
 ottobre 2026 il mirror apt ha bloccato quattro job fino al timeout. Installazione

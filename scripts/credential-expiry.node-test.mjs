@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { findExpiringSoon, readExpiryRegistry, WARNING_DAYS } from "./credential-expiry.mjs";
 
@@ -59,4 +61,17 @@ test("avvisa solo entro la soglia, e con i giorni che mancano davvero", () => {
 
 test("la soglia copre almeno un giro della manutenzione mensile", () => {
   assert.ok(WARNING_DAYS >= 31);
+});
+
+test("lo script fallisce con errore esplicito quando una credenziale è già scaduta", () => {
+  const script = fileURLToPath(new URL("./credential-expiry.mjs", import.meta.url));
+  let failure;
+  try {
+    execFileSync(process.execPath, [script, "2030-01-01"], { encoding: "utf8" });
+  } catch (error) {
+    failure = error;
+  }
+  assert.ok(failure, "deve uscire con codice non zero per credenziali scadute");
+  assert.equal(failure.status, 1);
+  assert.match(failure.stdout, /::error::.+è scaduto da \d+ giorni/);
 });

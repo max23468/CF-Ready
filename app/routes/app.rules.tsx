@@ -33,6 +33,7 @@ import { OrderFormattingSection } from "../features/rules/OrderFormattingSection
 import { RuleModeChoiceList } from "../features/rules/rule-mode-ui";
 import { handleRulesAction } from "../features/rules/rules-action.server";
 import {
+  b2bFieldsOptional,
   blocksAbsentWithoutDelivery,
   normalizesOrders,
   type RulesFormDraft,
@@ -219,7 +220,7 @@ export default function CheckoutRules() {
       <SaveBar
         id={RULES_SAVE_BAR}
         locale={saved.locale}
-        busy={busy}
+        busy={busy || labelsLoading}
         conflict={conflict}
         onSave={save}
         onDiscard={discard}
@@ -435,6 +436,11 @@ function rulesConflictRows(
       current:
         t.rules.absentWithoutDelivery[blocksAbsentWithoutDelivery(current.rules) ? "on" : "off"],
       draft: t.rules.absentWithoutDelivery[blocksAbsentWithoutDelivery(draft.rules) ? "on" : "off"],
+    },
+    {
+      label: t.rules.b2bFieldsOptional.heading,
+      current: t.rules.b2bFieldsOptional[b2bFieldsOptional(current.rules) ? "on" : "off"],
+      draft: t.rules.b2bFieldsOptional[b2bFieldsOptional(draft.rules) ? "on" : "off"],
     },
   ];
 }

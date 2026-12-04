@@ -14,7 +14,11 @@ const testFiles = {
     "tests/validation.test.ts",
     "tests/validation/**/*.test.ts",
   ],
-  validation: ["tests/validation.test.ts", "tests/validation/**/*.test.ts"],
+  validation: [
+    "tests/checkout-simulator.test.ts",
+    "tests/validation.test.ts",
+    "tests/validation/**/*.test.ts",
+  ],
 };
 
 export const CRITICAL_MUTATION_DOMAINS = Object.keys(testFiles);
@@ -34,6 +38,8 @@ export function criticalMutationConfig(domainName, env = process.env) {
     mutate: target.mutationFiles ?? target.files,
     testFiles: testFiles[domainName],
     coverageAnalysis: "perTest",
+    // I tipi vengono già controllati da `tsc --noEmit`: evitare il checker TS in Stryker
+    // previene errori sui percorsi generati dentro la directory temporanea di mutazione.
     tsconfigFile: "tsconfig.stryker-not-required.json",
     concurrency: 4,
     incremental: env.CRITICAL_MUTATION_INCREMENTAL === "true",

@@ -359,7 +359,7 @@ Ogni rilascio che tocca il perimetro deve lasciare veri questi esiti.
 21. reinstallazione non genera nuova prova e riconosce one-time;
 22. store non italiano può usare prova, billing e Validation; i checkout non pertinenti restano esclusi;
 23. app e sito sono IT/EN;
-24. nessun dato fiscale raggiunge Cloudflare o log;
+24. nessun dato fiscale raggiunge log o database, e durante il checkout nessun dato fiscale raggiunge Cloudflare;
 25. webhook sono firmati e idempotenti;
 26. token scaduti vengono aggiornati;
 27. backup ripristinabile;

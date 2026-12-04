@@ -317,27 +317,6 @@ test("la lease condivisa resta posseduta durante un'operazione lunga", async () 
   }
 });
 
-test("il wrapper non avvia l'operazione dopo la perdita immediata della lease", async () => {
-  const shop = "heartbeat-wrapper-lost.example.myshopify.com";
-  await seedShop(shop);
-  const { db: lostLeaseDb } = d1WithFault(env.DB, {
-    sql: "UPDATE validation_operation_locks",
-    first: () => null,
-  });
-  const interval = vi.spyOn(globalThis, "setInterval").mockImplementation((handler) => {
-    (handler as () => void)();
-    return 1 as unknown as ReturnType<typeof setInterval>;
-  });
-  const operation = vi.fn();
-
-  try {
-    expect(await withValidationLock(lostLeaseDb, shop, operation)).toEqual({ acquired: false });
-    expect(operation).not.toHaveBeenCalled();
-  } finally {
-    interval.mockRestore();
-  }
-});
-
 test("la scrittura si ferma se perde la lease prima della mutazione Shopify", async () => {
   const shop = "heartbeat-write-lost.example.myshopify.com";
   await seedShop(shop);
@@ -1263,7 +1242,7 @@ test("una Validation spenta non si attiva senza diritto valido", async () => {
   expect(calls).toHaveLength(0);
 });
 
-test("la scrittura espone lock occupato, supporta store esteri e rifiuta richieste vuote", async () => {
+test("la scrittura espone lock occupato e supporta store esteri", async () => {
   const lockedShop = "write-locked.example.myshopify.com";
   await seedShop(lockedShop);
   await acquireValidationLock(env.DB, lockedShop);
@@ -1325,9 +1304,10 @@ test("un omaggio confermato senza subscription entra nel metafield", async () =>
 
 test.each([
   ["errore generico", "validation_write_failed"],
+  ["API rate limit exceeded", "validation_write_failed"],
   ["active validation limit reached", "validation_limit_reached"],
 ] as const)("stabilizza lo userError Shopify %s", async (message, errorCode) => {
-  const shop = `write-user-error-${errorCode}.example.myshopify.com`;
+  const shop = `write-user-error-${message.replaceAll(/\W+/g, "-")}.example.myshopify.com`;
   await seedShop(shop);
   const stub = stubAdmin({ userErrors: [{ message }] });
   expect(

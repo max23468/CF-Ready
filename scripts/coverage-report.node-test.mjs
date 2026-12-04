@@ -409,7 +409,7 @@ test("i domini critici mantengono gate coverage e mutation separati", async () =
   }
   assert.deepEqual(
     Object.keys(repositoryPolicy.targets.criticalDomains.domains.validation.mutationExclusions),
-    ["app/checkout-field-validation.ts", "app/validation/types.ts"],
+    ["app/validation/types.ts"],
   );
 
   const received = [];

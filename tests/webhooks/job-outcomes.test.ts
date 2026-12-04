@@ -16,13 +16,13 @@ import type { ShopifyAdminFake } from "../support/shopify-admin";
 // Sessioni e client admin sono il confine di autenticazione; il resto è codice reale su D1.
 const boundary = vi.hoisted(() => ({
   findOfflineSession: vi.fn(),
-  storeSession: vi.fn(),
+  storeRenewedSession: vi.fn(),
   admin: vi.fn(),
 }));
 
 vi.mock("../../app/shopify.server", () => ({
   findOfflineSession: boundary.findOfflineSession,
-  sessionStorage: { storeSession: boundary.storeSession },
+  sessionStorage: { storeRenewedSession: boundary.storeRenewedSession },
   unauthenticated: { admin: boundary.admin },
 }));
 
@@ -33,6 +33,7 @@ beforeEach(async () => {
   ({ shop, shopify } = await merchant("esito"));
   vi.clearAllMocks();
   boundary.findOfflineSession.mockResolvedValue({ id: "offline", isOnline: false, scope: "old" });
+  boundary.storeRenewedSession.mockResolvedValue(true);
   boundary.admin.mockResolvedValue({ admin: shopify.admin });
 });
 
@@ -86,10 +87,25 @@ test("aggiorna la sessione offline quando Shopify invia gli scope", async () => 
   await processWebhookJob(env.DB, job);
 
   expect(offline.scope).toBe("read_products,write_products");
-  expect(boundary.storeSession).toHaveBeenCalledWith(offline);
+  expect(boundary.storeRenewedSession).toHaveBeenCalledWith(offline);
   expect(await readCheckoutLabelState(env.DB, shop)).toMatchObject({
     mode: "guided",
     lastErrorCode: "checkout_labels_scope_required",
+  });
+});
+
+test("APP_SCOPES_UPDATE non riattiva né aggiorna uno store già disinstallato", async () => {
+  await enableCheckoutLabels(env.DB, shop, "partial");
+  boundary.storeRenewedSession.mockResolvedValueOnce(false);
+  const job = await claimedJob("APP_SCOPES_UPDATE", {
+    currentScopes: ["write_validations"],
+  });
+
+  await processWebhookJob(env.DB, job);
+
+  expect(await readCheckoutLabelState(env.DB, shop)).toMatchObject({
+    mode: "partial",
+    lastErrorCode: null,
   });
 });
 
@@ -118,7 +134,7 @@ test.each([
 
   await processWebhookJob(env.DB, job);
 
-  expect(boundary.storeSession).not.toHaveBeenCalled();
+  expect(boundary.storeRenewedSession).not.toHaveBeenCalled();
   expect(await webhookStatus(job.webhookId)).toBe("processed");
 });
 
@@ -232,17 +248,21 @@ test("registra i dettagli operativi di SHOP_UPDATE", async () => {
   ]);
 });
 
-test("registra i dettagli operativi di APP_SUBSCRIPTIONS_UPDATE", async () => {
+test("APP_SUBSCRIPTIONS_UPDATE ritenta in caso di errore temporaneo del billing e registra gli esiti confermati", async () => {
   shopify.failNext("CfReadyBilling", new Error("Shopify non disponibile"));
-  const job = await claimedJob("APP_SUBSCRIPTIONS_UPDATE");
+  const failing = await claimedJob("APP_SUBSCRIPTIONS_UPDATE");
 
-  await processWebhookJob(env.DB, job);
+  await expect(processWebhookJob(env.DB, failing)).rejects.toThrow("billing_read_failed");
+  expect(await eventsOfWebhook(failing.webhookId)).toEqual([]);
+  expect(await webhookStatus(failing.webhookId)).toBe("processing");
 
-  expect(await eventsOfWebhook(job.webhookId)).toEqual([
+  const okJob = await claimedJob("APP_SUBSCRIPTIONS_UPDATE");
+  await processWebhookJob(env.DB, okJob);
+  expect(await eventsOfWebhook(okJob.webhookId)).toEqual([
     {
       name: "billing_updated",
       class: "billing",
-      metadata: { reason: "none", error_code: "billing_read_failed" },
+      metadata: { reason: "none" },
     },
   ]);
 });

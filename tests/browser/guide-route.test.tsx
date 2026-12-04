@@ -297,7 +297,11 @@ describe("Guida", () => {
     const faqEntries = [
       ...view.container.querySelectorAll<HTMLDetailsElement>(".guide-faq__entry"),
     ];
-    expect(faqEntries).toHaveLength(16);
+    const expectedFaqCount = texts("it").guide.groups.reduce(
+      (sum, group) => sum + group.entries.length,
+      0,
+    );
+    expect(faqEntries).toHaveLength(expectedFaqCount);
     expect(
       [...view.container.querySelectorAll("s-button")].some((button) =>
         button.textContent?.includes(texts("it").support.heading),
@@ -309,7 +313,9 @@ describe("Guida", () => {
         button.textContent?.includes(texts("it").guide.diagnosis.heading),
       ),
     ).toBe(true);
-    expect(texts("en").guide.groups.map((group) => group.entries.length)).toEqual([6, 5, 5]);
+    expect(texts("en").guide.groups.map((group) => group.entries.length)).toEqual(
+      texts("it").guide.groups.map((group) => group.entries.length),
+    );
     expect(faqEntries.every((entry) => !entry.open)).toBe(true);
     const buttons = [...view.container.querySelectorAll("#faq s-button")];
     expect(buttons[0].textContent).toBe(texts("it").guide.expandAll);

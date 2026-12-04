@@ -17,9 +17,10 @@ import { markValidationEnabledSince, persistValidationState } from "./repository
 import {
   CREATE_VALIDATION,
   UPDATE_VALIDATION,
-  findValidation,
+  duplicateValidationError,
   mutationError,
   queryContext,
+  validationsForApp,
 } from "./shopify.server";
 import { FUNCTION_HANDLE, VALIDATION_TITLE, type MutationResult } from "./types";
 
@@ -124,7 +125,12 @@ async function applyValidationWrite(
     const data = await contextPromise;
     const countryCode = data.shop.shopAddress.countryCodeV2;
 
-    const existing = findValidation(data.validations.nodes);
+    const existingMatches = validationsForApp(data.validations.nodes);
+    const existingDuplicate = duplicateValidationError(existingMatches);
+    if (existingDuplicate) {
+      return { ok: false, errorCode: existingDuplicate };
+    }
+    const existing = existingMatches[0];
 
     if (expectedHash !== undefined && (await observedConfigHash(existing)) !== expectedHash) {
       return { ok: false, errorCode: "config_conflict" };
@@ -136,10 +142,13 @@ async function applyValidationWrite(
       timing.measure("d1_commercial", () => readCommercialInputs(db, shopDomain, today)),
       billingPromise,
     ]);
-    if (!billing && commercialInputs.complimentary?.status === "active" && enable === true) {
+    const existingConfig = readConfig(existing?.metafield?.jsonValue);
+    if (!billing && enable === true && !existing?.enabled) {
       return { ok: false, errorCode: "billing_read_failed" };
     }
-    let entitlement: Entitlement = { kind: "none", validThrough: null };
+    // Se il billing Shopify non risponde durante un salvataggio di regole/messaggi,
+    // conserva l'entitlement già scritto nel metafield invece di azzerarlo al checkout.
+    let entitlement: Entitlement = existingConfig.entitlement;
     if (billing) {
       const commercial = await timing.measure("d1_commercial_sync", () =>
         syncCommercialEntitlement(db, shopDomain, {
@@ -155,7 +164,6 @@ async function applyValidationWrite(
       return { ok: false, errorCode: "entitlement_required" };
     }
 
-    const existingConfig = readConfig(existing?.metafield?.jsonValue);
     const config: CheckoutConfig = {
       ...existingConfig,
       enabled,
@@ -193,9 +201,25 @@ async function applyValidationWrite(
       return { ok: false, errorCode };
     }
 
-    const readback = findValidation(
+    const readbackMatches = validationsForApp(
       (await timing.measure("validation_readback", () => queryContext(admin))).validations.nodes,
     );
+    const readbackDuplicate = duplicateValidationError(readbackMatches);
+    if (readbackDuplicate) {
+      await timing.measure("d1_validation_state", () =>
+        persistValidationState(db, shopDomain, {
+          displayName: data.shop.name,
+          countryCode,
+          ianaTimezone: data.shop.ianaTimezone,
+          partnerDevelopment: data.shop.plan.partnerDevelopment,
+          validation: undefined,
+          validationEnabled: readbackMatches.some(({ enabled: active }) => active),
+          errorCode: readbackDuplicate,
+        }),
+      );
+      return { ok: false, errorCode: readbackDuplicate };
+    }
+    const readback = readbackMatches[0];
     const writtenHash = await configHash(config);
     const consistent = Boolean(
       readback &&
@@ -247,5 +271,8 @@ async function applyValidationWrite(
 // un codice tipizzato, questo match potrà essere sostituito senza toccare il flusso di scrittura.
 function validationLimitReached(message: string) {
   const text = message.toLowerCase();
-  return text.includes("maximum") || text.includes("limit");
+  return (
+    (text.includes("maximum") || text.includes("limit")) &&
+    (text.includes("validation") || text.includes("function"))
+  );
 }

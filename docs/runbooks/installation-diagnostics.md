@@ -32,8 +32,10 @@ precedenti all'introduzione della raccolta. Nessun backfill inventa aperture.
 Il poll Partner richiede `reason` e `description` sul tipo
 `RelationshipUninstalled`. I campi vengono salvati prima della deduplicazione:
 un webhook locale che abbia già prodotto la notifica non fa perdere il commento.
-Le notifiche ancora pending vengono arricchite; quelle già inviate non sono
-reinviate né modificate. Il dettaglio `/shop` mostra il feedback disponibile.
+Le notifiche ancora pending vengono arricchite; per una notifica di
+disinstallazione già inviata, il feedback Partner arrivato in seguito genera un
+solo messaggio separato di aggiornamento (`💬 CF Ready · Motivo della
+disinstallazione`). Il dettaglio `/shop` mostra il feedback disponibile.
 
 Per gli store disinstallati `/shop` può rileggerlo anche oltre il replay ordinario
 delle ultime 24 ore. La ricerca è limitata all'installazione corrente e alla

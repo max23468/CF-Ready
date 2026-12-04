@@ -28,8 +28,11 @@ flowchart LR
 ```
 
 Il checkout non chiama mai Cloudflare: la Function gira su Shopify e legge un
-solo metafield. Il numero di ordini dei merchant non determina quindi il carico
-del Worker.
+solo metafield. Per gli store che non attivano le funzioni opzionali sugli ordini,
+il volume ordini non genera traffico verso il Worker; quando invece il merchant
+concede gli scope opzionali per la formattazione ordini (`orders/create`) o il
+conteggio in Home/`/usage`, il carico di Worker, D1 e Queue scala con quei soli
+store.
 
 ## Fonti autorevoli
 
@@ -59,7 +62,8 @@ conferma (D-167), e prima di ogni mutazione rilevante riconcilia con Shopify.
   la CLI.
 - Trigger: `CHECKOUT_INTERACTION` e `CHECKOUT_COMPLETION`, con un solo algoritmo
   automatico.
-- Output: `validationAdd.errors`, al massimo due errori.
+- Output: `validationAdd.errors`, fino a quattro errori (massimo due errori di
+  campo, ripetuti su `$.cart` a `CHECKOUT_COMPLETION` per D-193).
 - Errore runtime: `blockOnFailure: false` su ogni create e update. Gli errori di
   validazione restituiti di proposito bloccano, un'eccezione imprevista no.
 - Limiti dichiarati da Shopify: POS e generazioni successive degli ordini
@@ -387,8 +391,7 @@ Comportamenti per topic:
 - `app/uninstalled`: elimina token e sessioni, marca lo store `uninstalled` e avvia
   la finestra di 90 giorni. Claim e ciclo di installazione impediscono che un
   replay tocchi una reinstallazione.
-- `shop/update`: un Paese invariato si riconosce subito, senza coda (D-169). Lo
-  store di `SHOP_UPDATE_ACK_ONLY_SHOP` risponde senza D1 né coda (D-171). Il Paese
+- `shop/update`: un Paese invariato si riconosce subito con cache breve e D1, senza coda (D-169). Il Paese
   non cambia mai Validation, prova, billing o configurazione.
 - billing: aggiorna evento e cache, riconcilia, scrive il diritto; non attiva una
   Validation disattivata.

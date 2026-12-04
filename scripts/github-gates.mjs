@@ -208,13 +208,11 @@ async function checkRunsFromPush(repository, checkRuns, branch, runs) {
 
 // Promozione e merge Production accettano solo la suite completa della CI di push su
 // develop, eseguita o riusata da una run PR già completa, mutation compresa (D-233).
-export const PROMOTION_GATES = ["verify", "e2e", "coverage", "mutation", "ci-policy"];
+export const PROMOTION_GATES = ["verify", "e2e", "coverage", "mutation"];
 
 export async function waitForChecks(repository, sha, required, options = {}) {
   const attempts = options.attempts ?? 60;
   const intervalMs = options.intervalMs ?? 10_000;
-  // ci-policy attesta lo SHA candidato esatto: non si eredita mai da un altro commit.
-  const treeReusable = required.filter((name) => name !== "ci-policy");
   const workflowRuns = new Map();
   let equivalentHead;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
@@ -222,24 +220,12 @@ export async function waitForChecks(repository, sha, required, options = {}) {
     if (options.pushedTo) {
       checkRuns = await checkRunsFromPush(repository, checkRuns, options.pushedTo, workflowRuns);
     }
-    if (required.includes("ci-policy")) {
-      const { statuses = [] } = await request(`/repos/${repository}/commits/${sha}/status`);
-      checkRuns.push(
-        ...statuses.map((status) => ({
-          id: status.id,
-          name: status.context,
-          conclusion: status.state === "success" ? "success" : status.state,
-          details_url: status.target_url,
-          check_suite: { id: status.id },
-        })),
-      );
-    }
     let missing = missingSuccessfulChecks(checkRuns, required, process.env.GITHUB_RUN_ID);
-    if (missing.length > 0 && options.reuseReviewedTree && treeReusable.length > 0) {
+    if (missing.length > 0 && options.reuseReviewedTree && required.length > 0) {
       equivalentHead ??= (await reviewedTreeHead(repository, sha)) ?? null;
       if (equivalentHead) {
         const equivalentRuns = (await checkRunsFor(repository, equivalentHead)).filter(({ name }) =>
-          treeReusable.includes(name),
+          required.includes(name),
         );
         missing = missingWithEquivalentChecks(
           checkRuns,

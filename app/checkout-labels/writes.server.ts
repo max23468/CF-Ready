@@ -104,7 +104,11 @@ export async function synchronizeFiscalPhase(
       if (errorCode !== "checkout_labels_stale_digest" || attempt === 1) {
         return { ok: false, errorCode };
       }
-      snapshot = await readCheckoutLabels(admin);
+      try {
+        snapshot = await readCheckoutLabels(admin);
+      } catch (retryError) {
+        return { ok: false, errorCode: checkoutLabelsError(retryError) };
+      }
     }
   }
   return { ok: false, errorCode: "checkout_labels_partial_sync" };
@@ -119,19 +123,23 @@ export async function restoreOwnedFiscalLabels(
   heartbeat: ValidationLockHeartbeat,
 ) {
   if (!epoch) return { ok: true as const };
-  const stored = await readStoredCheckoutLabelSlots(db, shopDomain);
-  for (const slot of automaticFiscalSlots(snapshot.slots)) {
-    const previous = findStoredSlot(stored, slot);
-    if (previous?.managementEpoch !== epoch) continue;
-    if (!matchesLastWrite(slot.currentValue, previous)) {
-      return { ok: false as const, errorCode: "checkout_labels_conflict" as const };
+  try {
+    const stored = await readStoredCheckoutLabelSlots(db, shopDomain);
+    for (const slot of automaticFiscalSlots(snapshot.slots)) {
+      const previous = findStoredSlot(stored, slot);
+      if (previous?.managementEpoch !== epoch) continue;
+      if (!matchesLastWrite(slot.currentValue, previous)) {
+        return { ok: false as const, errorCode: "checkout_labels_conflict" as const };
+      }
+      if (!(await heartbeat.isHeld())) {
+        return { ok: false as const, errorCode: "validation_locked" as const };
+      }
+      await restoreSlot(admin, db, shopDomain, slot, previous);
     }
-    if (!(await heartbeat.isHeld())) {
-      return { ok: false as const, errorCode: "validation_locked" as const };
-    }
-    await restoreSlot(admin, db, shopDomain, slot, previous);
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, errorCode: checkoutLabelsError(error) };
   }
-  return { ok: true as const };
 }
 
 async function restoreSlot(

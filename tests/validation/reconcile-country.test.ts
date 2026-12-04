@@ -174,16 +174,17 @@ test("un errore billing resta fail-open e produce soltanto timing tecnici", asyn
 
   expect(state.entitlement).toEqual(SENZA_DIRITTO);
   expect(state.errorCode).toBe("billing_read_failed");
+  expect(state.retryable).toBe(true);
   expect(admin.calls).toEqual(["context", "billing"]);
   expect(timings.map(({ name }) => name)).toEqual(
     expect.arrayContaining([
       "shopify_context",
       "d1_commercial",
       "shopify_billing",
-      "validation_entitlement_sync",
       "d1_validation_state",
     ]),
   );
+  expect(timings.map(({ name }) => name)).not.toContain("validation_entitlement_sync");
   expect(timings.every(({ durationMs }) => Number.isFinite(durationMs) && durationMs >= 0)).toBe(
     true,
   );
@@ -239,8 +240,12 @@ test("un errore della persistenza differita viene registrato senza fallire la ri
   expect(state.errorCode).toBeNull();
   expect(
     await env.DB.prepare(
-      "SELECT event_name FROM app_events WHERE event_name = 'validation_state_persist_failed'",
-    ).first(),
+      `SELECT event_name FROM app_events
+        WHERE event_name = 'validation_state_persist_failed'
+          AND shop_id = (SELECT id FROM shops WHERE shop_domain = ?)`,
+    )
+      .bind(shop)
+      .first(),
   ).toMatchObject({ event_name: "validation_state_persist_failed" });
 });
 
@@ -363,7 +368,7 @@ test("una lease entitlement persa preserva i duplicati attivi del readback", asy
   });
   const admin = adminStub([
     shopContext("IT", true, entitlementAttivo),
-    { errors: [{ message: "servizio billing non disponibile" }] },
+    SENZA_ADDEBITI,
     shopContext("IT", true, entitlementAttivo),
     readback,
   ]);

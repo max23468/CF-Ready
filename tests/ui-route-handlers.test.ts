@@ -218,9 +218,9 @@ test("la diagnosi espone il fallimento del readback delle etichette", async () =
   grantScopes(LABEL_SCOPES);
   shopify.failNext("DiscoverCheckoutLabelContext", { errors: [{ message: "non disponibile" }] });
 
-  await expect(guideAction({ intent: "check_validation" })).resolves.toEqual({
-    ok: false,
-    errorCode: "checkout_labels_readback_failed",
+  await expect(guideAction({ intent: "check_validation" })).resolves.toMatchObject({
+    ok: true,
+    check: { errorCode: "checkout_labels_readback_failed" },
   });
 });
 

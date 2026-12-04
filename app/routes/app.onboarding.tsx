@@ -152,13 +152,14 @@ export default function Onboarding() {
       return;
     }
     savingRules.current = true;
+    const labelsEnabled = saved.labelState.mode !== "off";
     go(
       "rules",
       rulesSaveFields({
         configHash: saved.configHash,
         rules: { taxCode, pec },
-        labelsEnabled: saved.labelState.mode !== "off",
-        labelsConfirmed: false,
+        labelsEnabled,
+        labelsConfirmed: labelsEnabled,
         labelsRevision: saved.labelSnapshot?.revision,
       }),
     );
