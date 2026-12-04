@@ -3,6 +3,9 @@ name: React Doctor
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # Necessario perché deploy-production.yml e deploy-pages-production.yml riusano il check `react-doctor` su `main`.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
