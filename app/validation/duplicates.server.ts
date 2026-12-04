@@ -97,14 +97,15 @@ export async function chooseKeeper(
               configurationSnapshot(readConfig(validation.metafield?.jsonValue)),
             )) === historyHash
           : false;
-      return { validation, configured, current, order: gidOrder(validation.id) };
+      return { validation, configured, current };
     }),
   );
+  // Gli ID Shopify crescono con la creazione: a parità di configurazione resta la più vecchia.
   ranked.sort(
     (left, right) =>
       Number(right.configured) - Number(left.configured) ||
       Number(right.current) - Number(left.current) ||
-      (left.order < right.order ? -1 : left.order > right.order ? 1 : 0),
+      left.validation.id.localeCompare(right.validation.id, "en", { numeric: true }),
   );
   return ranked[0]!.validation;
 }
@@ -112,12 +113,6 @@ export async function chooseKeeper(
 function hasCfReadyConfig(validation: Validation) {
   const config = validation.metafield?.jsonValue;
   return isRecord(config) && config.schemaVersion === CONFIG_SCHEMA_VERSION;
-}
-
-// Gli ID Shopify crescono con la creazione: a parità di configurazione resta la più vecchia.
-function gidOrder(id: string) {
-  const digits = /(\d+)$/.exec(id)?.[1];
-  return digits ? BigInt(digits) : BigInt(Number.MAX_SAFE_INTEGER) ** 2n;
 }
 
 async function restoreConfiguration(
@@ -150,18 +145,16 @@ async function readLatestSnapshot(
     )
     .bind(shopDomain)
     .first<{ rules_json: string; messages_json: string }>();
-  if (!row) return null;
-  try {
-    return configurationSnapshot(
-      readConfig({
-        schemaVersion: CONFIG_SCHEMA_VERSION,
-        rules: JSON.parse(row.rules_json),
-        messages: JSON.parse(row.messages_json),
-      }),
-    );
-  } catch {
-    return null;
-  }
+  // Le colonne hanno CHECK json_valid: il parse non può fallire.
+  return row
+    ? configurationSnapshot(
+        readConfig({
+          schemaVersion: CONFIG_SCHEMA_VERSION,
+          rules: JSON.parse(row.rules_json),
+          messages: JSON.parse(row.messages_json),
+        }),
+      )
+    : null;
 }
 
 // Lo stato D1 precedente decide se il duplicato è nuovo e se il controllo era attivo: dopo il

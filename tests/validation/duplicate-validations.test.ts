@@ -1,11 +1,18 @@
 import { env } from "cloudflare:test";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 
 import { localDate, trialEnd } from "../../app/billing/domain";
 import { startTrial } from "../../app/billing/repository.server";
-import { readConfig } from "../../app/config";
-import { configurationSnapshot } from "../../app/configuration-history.server";
+import { DEFAULT_CONFIG, readConfig } from "../../app/config";
+import {
+  configurationSnapshot,
+  recordLatestConfiguration,
+} from "../../app/configuration-history.server";
 import { chooseKeeper } from "../../app/validation/duplicates.server";
+import {
+  acquireValidationLock,
+  releaseValidationLockBestEffort,
+} from "../../app/validation/lock.server";
 import { reconcile } from "../../app/validation/reconcile.server";
 import { saveValidationConfig } from "../../app/validation/write.server";
 import {
@@ -154,6 +161,95 @@ test("se un'altra richiesta ha già riparato non si eliminano risorse né si not
   expect(state.validation?.id).toBe("gid://shopify/Validation/1");
   expect(admin.calls).toEqual(["context", "context", "context", "billing"]);
   expect(await events(shop)).toEqual([]);
+});
+
+test("se nessuna copia ha la configurazione la ricostruisce dall'ultimo snapshot", async () => {
+  const shop = await insertShop("duplicati-senza-config.example.myshopify.com");
+  await recordLatestConfiguration(env.DB, shop, {
+    rules: { ...DEFAULT_CONFIG.rules, taxCode: "required_validated" },
+    messages: DEFAULT_CONFIG.messages,
+  });
+  const context = withManualCopy(shopContext("IT", false), false);
+  context.data.validations.nodes[0]!.metafield = null as never;
+  const admin = adminStub([
+    context,
+    context,
+    ELIMINATA,
+    { data: { validationUpdate: { userErrors: [] } } },
+    only(shopContext("IT", false), "gid://shopify/Validation/1"),
+    SENZA_ADDEBITI,
+  ]);
+
+  const state = await reconcile(admin, env.DB, shop);
+
+  expect(state.validation?.id).toBe("gid://shopify/Validation/1");
+  expect(admin.calls).toEqual(["context", "context", "delete", "update", "context", "billing"]);
+  const [restore] = admin.updates as {
+    id: string;
+    validation: { enable: boolean; metafields: { value: string }[] };
+  }[];
+  expect(restore!.id).toBe("gid://shopify/Validation/1");
+  expect(restore!.validation.enable).toBe(false);
+  expect(JSON.parse(restore!.validation.metafields[0]!.value)).toMatchObject({
+    schemaVersion: 3,
+    rules: { taxCode: "required_validated" },
+  });
+});
+
+test("con il lock di un'altra operazione i duplicati restano intatti e si ritenta", async () => {
+  const shop = await insertShop("duplicati-lock.example.myshopify.com");
+  const token = await acquireValidationLock(env.DB, shop);
+  const context = withManualCopy(shopContext("IT", true), true);
+  const admin = adminStub([context, context, SENZA_ADDEBITI]);
+
+  try {
+    const state = await reconcile(admin, env.DB, shop);
+
+    expect(state.errorCode).toBe("duplicate_validations_active");
+    expect(state.retryable).toBe(true);
+    expect(admin.calls).toEqual(["context", "context", "billing"]);
+    expect(await events(shop)).toEqual([]);
+  } finally {
+    await releaseValidationLockBestEffort(env.DB, shop, token!);
+  }
+});
+
+test("una lease persa durante l'eliminazione ferma le scritture successive", async () => {
+  vi.useFakeTimers();
+  const shop = await insertShop("duplicati-lease-persa.example.myshopify.com");
+  const context = withManualCopy(shopContext("IT", true), true);
+  context.data.validations.nodes.push({
+    ...context.data.validations.nodes[1]!,
+    id: "gid://shopify/Validation/3",
+  });
+  const admin = adminStub([context, context, ELIMINATA, context, context, SENZA_ADDEBITI]);
+  const graphql = admin.graphql;
+  admin.graphql = async (query, options) => {
+    const response = await graphql(query, options);
+    if (admin.calls.at(-1) === "delete") {
+      await env.DB.prepare(
+        `UPDATE validation_operation_locks SET owner_token = 'intruso', expires_at = ?
+          WHERE shop_domain = ?`,
+      )
+        .bind(Date.now() + 60_000, shop)
+        .run();
+      await vi.advanceTimersByTimeAsync(20_000);
+    }
+    return response;
+  };
+
+  try {
+    const state = await reconcile(admin, env.DB, shop);
+
+    // Una sola eliminazione su due: senza lease anche il fail-open si limita a rileggere.
+    expect(admin.calls).toEqual(["context", "context", "delete", "context", "context", "billing"]);
+    expect(state.errorCode).toBe("duplicate_validations_active");
+  } finally {
+    await env.DB.prepare("DELETE FROM validation_operation_locks WHERE shop_domain = ?")
+      .bind(shop)
+      .run();
+    vi.useRealTimers();
+  }
 });
 
 test("tra copie configurate resta quella con l'ultima configurazione salvata", async () => {

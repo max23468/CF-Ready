@@ -44,6 +44,7 @@
           "files": [
             "app/checkout-field-validation.ts",
             "app/validation/domain.ts",
+            "app/validation/duplicates.server.ts",
             "app/validation/lock.server.ts",
             "app/validation/reconcile.server.ts",
             "app/validation/reconcile-validation.server.ts",
@@ -55,6 +56,7 @@
           "mutationFiles": [
             "app/checkout-field-validation.ts",
             "app/validation/domain.ts",
+            "app/validation/duplicates.server.ts",
             "app/validation/lock.server.ts",
             "app/validation/reconcile.server.ts",
             "app/validation/reconcile-validation.server.ts",
