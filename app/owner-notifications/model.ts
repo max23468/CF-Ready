@@ -64,6 +64,8 @@ const LOCAL_NOTIFICATION_EVENTS = [
   "onboarding_completed",
   "validation_enabled",
   "validation_disabled",
+  "validation_duplicates_detected",
+  "validation_duplicates_repaired",
 ] as const satisfies readonly RecordedEventName[];
 
 export type LocalNotificationEvent = Omit<OperationalSnapshot, "trial_ends_at"> & {
@@ -73,6 +75,7 @@ export type LocalNotificationEvent = Omit<OperationalSnapshot, "trial_ends_at"> 
   ends_at: string | null;
   occurred_at: string;
   reinstalled: number;
+  metadata_json: string | null;
 };
 
 export type LocalBillingEvent = OperationalSnapshot & {

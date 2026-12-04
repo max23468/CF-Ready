@@ -51,7 +51,11 @@ test("i duplicati attivi restano visibili se fallisce anche la conversione billi
     ...context.data.validations.nodes[0],
     id: "gid://shopify/Validation/2",
   });
+  // Shopify rifiuta l'eliminazione della copia: resta il fail-open (D-242).
   const admin = adminStub([
+    context,
+    context,
+    { data: { validationDelete: { deletedId: null, userErrors: [{ message: "no" }] } } },
     context,
     { data: { validationUpdate: { userErrors: [] } } },
     { data: { validationUpdate: { userErrors: [] } } },
@@ -72,6 +76,9 @@ test("i duplicati attivi restano visibili se fallisce anche la conversione billi
     expect(state.errorCode).toBe("duplicate_validations_active");
     expect(state.retryable).toBe(true);
     expect(admin.calls).toEqual([
+      "context",
+      "context",
+      "delete",
       "context",
       "update",
       "update",

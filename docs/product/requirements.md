@@ -201,7 +201,9 @@ suggerimento nei dettagli del simulatore e non riportare il valore inserito.
 
 **FR-056** — Divergenze innocue vengono riparate automaticamente; situazioni ambigue producono banner e azione “Ripara configurazione”.
 
-**FR-057** — Due Validation duplicate non vengono cancellate automaticamente.
+**FR-057** — Con più Validation CF Ready la riconciliazione tiene quella configurata,
+elimina le altre e, se il controllo era attivo e lo store ha un diritto, lo riattiva
+senza intervento del merchant (D-242).
 
 **FR-058** — CF Ready legge e confronta le varianti IT/EN dell’etichetta
 “Interno” / “Indirizzo 2”, segnala un probabile conflitto fiscale e chiede

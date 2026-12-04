@@ -16,6 +16,7 @@ export type MutationResult = {
   data?: {
     validationCreate?: { userErrors: { message: string }[] };
     validationUpdate?: { userErrors: { message: string }[] };
+    validationDelete?: { userErrors: { message: string }[] };
   };
   errors?: { message: string }[];
 };

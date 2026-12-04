@@ -1,6 +1,7 @@
 import { recordedEventSql } from "../events.server";
 import { trialLedgerHash as notificationShopHash } from "../hash.server";
 import { uninstallFeedbackSection } from "../installation-diagnostics.server";
+import { isRecord } from "../primitives";
 import {
   localNotificationEvent,
   normalizeShopDomain,
@@ -43,7 +44,7 @@ export async function pollLocalAppEvents(db: D1Database, now: Date) {
   for (let page = 0; page < MAX_NOTIFICATION_PAGES; page += 1) {
     const { results } = await db
       .prepare(
-        `SELECT e.id, e.event_name, e.occurred_at, s.shop_domain, t.ends_at,
+        `SELECT e.id, e.event_name, e.occurred_at, e.metadata_json, s.shop_domain, t.ends_at,
                 ${OPERATIONAL_SNAPSHOT_COLUMNS},
                 EXISTS (
                   SELECT 1 FROM app_events previous
@@ -85,6 +86,9 @@ async function localEventNotification(db: D1Database, event: LocalNotificationEv
     return localRelationshipNotification(db, event);
   }
   if (event.event_name.startsWith("trial_")) return trialNotification(db, event);
+  if (event.event_name.startsWith("validation_duplicates_")) {
+    return duplicateValidationNotification(db, event);
+  }
   const shopDomain = normalizeShopDomain(event.shop_domain);
   const eventName = event.event_name as
     | "onboarding_completed"
@@ -217,4 +221,57 @@ async function trialNotification(db: D1Database, event: LocalNotificationEvent) 
     ]),
     occurredAt: event.occurred_at,
   });
+}
+
+async function duplicateValidationNotification(db: D1Database, event: LocalNotificationEvent) {
+  const shopDomain = normalizeShopDomain(event.shop_domain);
+  const metadata = parseMetadata(event.metadata_json);
+  const found = countField(metadata.found_count);
+  const deleted = countField(metadata.deleted_count);
+  const repaired = event.event_name === "validation_duplicates_repaired";
+  const copy = repaired
+    ? {
+        subject: "🛠️ CF Ready · Validation duplicate riparate",
+        description:
+          "CF Ready ha tenuto la Validation configurata ed eliminato le copie create con la stessa Function.",
+        lines: [
+          ...(found === null ? [] : [`Trovate: ${found}`]),
+          ...(deleted === null ? [] : [`Eliminate: ${deleted}`]),
+          `Controllo nel checkout: ${metadata.enabled === true ? "attivo" : "non attivo"}`,
+        ],
+      }
+    : {
+        subject: "🟠 CF Ready · Validation duplicate",
+        description:
+          "Shopify restituisce più Validation CF Ready nello stesso store. CF Ready avvia la riparazione automatica.",
+        lines: found === null ? [] : [`Trovate: ${found}`],
+      };
+  return notificationStatement(db, {
+    dedupeKey: await notificationKey("local", String(event.id)),
+    kind: "lifecycle",
+    shopDomain,
+    shopHash: await notificationShopHash(shopDomain),
+    subject: copy.subject,
+    body: notificationBody(copy.description, event.occurred_at, [
+      storeSection(event.display_name, shopDomain, event),
+      { title: SECTION_DUPLICATES, lines: copy.lines },
+      operationalSection(event, { plan: operationalPlan(event) }),
+    ]),
+    occurredAt: event.occurred_at,
+  });
+}
+
+const SECTION_DUPLICATES = "Validation duplicate";
+
+function parseMetadata(value: string | null): Record<string, unknown> {
+  try {
+    const parsed: unknown = value ? JSON.parse(value) : null;
+    return isRecord(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function countField(value: unknown) {
+  return Number.isSafeInteger(value) && (value as number) >= 0 ? (value as number) : null;
 }
