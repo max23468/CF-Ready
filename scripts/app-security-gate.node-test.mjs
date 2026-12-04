@@ -23,24 +23,32 @@ const scan = (checks, coverage = { files_skipped: [], gaps: [] }) => ({
   checks,
 });
 
-test("le occorrenze già verificate non bloccano", () => {
-  const checks = known.findings.map(({ check: id, file, count }) =>
+const knownChecks = () =>
+  known.findings.map(({ check: id, file, count }) =>
     check(
       id,
       Array.from({ length: count }, () => finding(file)),
     ),
   );
-  assert.deepEqual(evaluateDeterministicScan(scan(checks), known), { problems: [], stale: [] });
+
+test("le occorrenze già verificate non bloccano", () => {
+  assert.deepEqual(evaluateDeterministicScan(scan(knownChecks()), known), {
+    problems: [],
+    stale: [],
+  });
 });
 
-test("un finding high nuovo o in più blocca, gli altri livelli no", () => {
+test("un finding critical o high nuovo o in più blocca, medium no", () => {
   const result = evaluateDeterministicScan(
     scan([
+      ...knownChecks().filter(({ id }) => id !== "UNAUTHENTICATED_ENDPOINT"),
       check("UNAUTHENTICATED_ENDPOINT", [
-        finding("app/routes/app.tsx"),
+        ...known.findings
+          .filter(({ check: id }) => id === "UNAUTHENTICATED_ENDPOINT")
+          .flatMap(({ file, count }) => Array.from({ length: count }, () => finding(file))),
         finding("app/routes/app.tsx"),
       ]),
-      check("COMMITTED_SECRET", [finding("app/new.ts")]),
+      check("COMMITTED_SECRET", [finding("app/new.ts")], "critical"),
       check("WEAK_THING", [finding("app/new.ts")], "medium"),
     ]),
     known,
@@ -52,17 +60,21 @@ test("un finding high nuovo o in più blocca, gli altri livelli no", () => {
 
 test("stati anomali, copertura incompleta e risultati illeggibili bloccano", () => {
   const result = evaluateDeterministicScan(
-    scan([check("X", [], "high", "error")], { files_skipped: ["a.ts"], gaps: [] }),
+    scan([...knownChecks(), check("X", [], "high", "error")], {
+      files_skipped: ["a.ts"],
+      gaps: [],
+    }),
     known,
   );
   assert.equal(result.problems.length, 2);
   assert.throws(() => evaluateDeterministicScan({ schema_version: 2 }, known), /non leggibili/);
 });
 
-test("un falso positivo sparito resta un avviso", () => {
+test("un falso positivo sparito blocca finché non viene rimosso dalla allowlist", () => {
   const result = evaluateDeterministicScan(scan([check("UNSAFE_INNERHTML", [])]), known);
-  assert.deepEqual(result.problems, []);
   assert.equal(result.stale.length, known.findings.length);
+  assert.equal(result.problems.length, known.findings.length);
+  assert.match(result.problems[0], /Occorrenza nota non più presente/);
 });
 
 test("il comando esegue la scansione, confronta i risultati e restituisce l'esito", () => {
@@ -77,7 +89,7 @@ test("il comando esegue la scansione, confronta i risultati e restituisce l'esit
       command = args;
       return { status: 0 };
     },
-    read: files(scan([])),
+    read: files(scan(knownChecks())),
     ...io,
   });
   assert.equal(ok, 0);
@@ -93,11 +105,11 @@ test("il comando esegue la scansione, confronta i risultati e restituisce l'esit
       "--no-input",
     ],
   ]);
-  assert.equal(output.length, known.findings.length + 1);
+  assert.equal(output.length, 1);
 
   const blocked = runAppSecurityGate({
     spawn: () => ({ status: 0 }),
-    read: files(scan([check("COMMITTED_SECRET", [finding("app/new.ts")])])),
+    read: files(scan([...knownChecks(), check("COMMITTED_SECRET", [finding("app/new.ts")])])),
     ...io,
   });
   assert.equal(blocked, 1);

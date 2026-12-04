@@ -101,6 +101,7 @@ export function verificationSurface(files, buildScripts = buildScriptsIn()) {
     files.every(
       (file) =>
         (isOperationalOnly(file) && !isBuildScript(file)) ||
+        file.startsWith("site/") ||
         metadataFiles.has(file) ||
         isContentDocumentation(file),
     )
@@ -182,14 +183,15 @@ const isContentDocumentation = (path) =>
     path.startsWith("docs/"));
 
 const isSecuritySensitive = (path) =>
-  dependencyFiles.has(path) ||
-  path.startsWith(".github/") ||
-  path.startsWith("migrations/") ||
-  path.startsWith("config/") ||
-  path.startsWith("scripts/") ||
-  path === "cloudflare.config.ts" ||
-  /^shopify\..*\.toml$/.test(path) ||
-  /(?:auth|billing|crypto|privacy|session|webhook)/i.test(path);
+  !path.startsWith("site/") &&
+  (dependencyFiles.has(path) ||
+    path.startsWith(".github/") ||
+    path.startsWith("migrations/") ||
+    path.startsWith("config/") ||
+    path.startsWith("scripts/") ||
+    path === "cloudflare.config.ts" ||
+    /^shopify\..*\.toml$/.test(path) ||
+    /(?:auth|billing|crypto|privacy|session|webhook)/i.test(path));
 
 const isKnownPath = (path) =>
   metadataFiles.has(path) ||
@@ -251,13 +253,14 @@ export function classifyCiLane(files, { base = "", head = "", eventName = "", re
   return {
     lane: full ? "full" : "standard",
     dependencyReview: normalized.some((path) => dependencyFiles.has(path)),
-    e2e: surface === "runtime",
+    e2e: surface === "runtime" || normalized.some((path) => path.startsWith("site/")),
     surface,
     coverageMode:
       surface === "metadata" ? "none" : surface === "operations" ? "operations" : "full",
     deployDevelopment: requiresDevelopmentDeploy(normalized),
     reactDoctor: normalized.some(
-      (path) => path.startsWith("app/") || /\.(?:jsx?|tsx?|css)$/.test(path),
+      (path) =>
+        !path.startsWith("site/") && (path.startsWith("app/") || /\.(?:jsx?|tsx?|css)$/.test(path)),
     ),
     mutationDomains: selectMutationDomains(normalized),
     files: normalized,

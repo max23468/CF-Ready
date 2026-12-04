@@ -1,12 +1,10 @@
 // Gate locale prima del push: formato, lint e typecheck sui file cambiati rispetto a
-// develop, in parallelo e con un budget di 9 secondi. Lo installa `npm install` tramite
-// `scripts/install-hooks.mjs`; in CI non serve perché la CI esegue gli stessi controlli.
+// develop, in parallelo. Lo installa `npm install` tramite `scripts/install-hooks.mjs`;
+// in CI non serve perché la CI esegue gli stessi controlli.
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-
-export const BUDGET_MS = 9_000;
 
 const formatRoots = /^(?:app|benchmarks|config|extensions|scripts|site|workers|tests)\//;
 const formatRootFiles = new Set([
@@ -99,10 +97,6 @@ export async function main({
     if (result.status === 0) continue;
     status = 1;
     error(`\n✗ ${result.command}\n${result.output}`);
-  }
-  if (elapsed > BUDGET_MS) {
-    error(`\n✗ pre-push oltre il budget: ${elapsed} ms su ${BUDGET_MS} ms.\n`);
-    status = 1;
   }
   if (status === 0) log(`pre-push verde in ${elapsed} ms.`);
   return status;

@@ -66,16 +66,23 @@ async function main() {
     await readFile("docs/runbooks/secret-inventory.md", "utf8"),
   );
   const soon = findExpiringSoon(expiries, today);
+  const expired = soon.filter(({ days }) => days <= 0);
+  const upcoming = soon.filter(({ days }) => days > 0);
   for (const { name, environment, label } of missing) {
     console.log(`::error::${name} (${environment}) non ha una scadenza registrata: ${label}.`);
   }
-  for (const { name, environment, days, label } of soon) {
+  for (const { name, environment, days, label } of expired) {
+    console.log(
+      `::error::${name} (${environment}) è scaduto da ${Math.abs(days)} giorni (${label}).`,
+    );
+  }
+  for (const { name, environment, days, label } of upcoming) {
     console.log(`::warning::${name} (${environment}) scade fra ${days} giorni, il ${label}.`);
   }
   console.log(
-    `Credenziali con scadenza registrata: ${expiries.length}; senza scadenza: ${missing.length}; in scadenza entro ${WARNING_DAYS} giorni: ${soon.length}.`,
+    `Credenziali con scadenza registrata: ${expiries.length}; senza scadenza: ${missing.length}; scadute: ${expired.length}; in scadenza entro ${WARNING_DAYS} giorni: ${upcoming.length}.`,
   );
-  if (missing.length) process.exitCode = 1;
+  if (missing.length || expired.length) process.exitCode = 1;
 }
 
 const isDirectExecution =

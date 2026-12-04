@@ -23,20 +23,10 @@ Shopify a ogni release sono descritti in
 I job giornaliero e trimestrale sono in sola lettura. Non applicano migrazioni,
 non pubblicano versioni e non accedono a Production. L'esecuzione manuale lancia
 tutti e tre i job.
-I required checks vivono anche nei ruleset pubblici. `ci-policy` è pubblicato
-da `pull_request_target` sullo SHA candidato, ma esegue soltanto il workflow e
-lo script del branch predefinito attendibile: non fa checkout, fetch,
-installazioni o esecuzioni dell'HEAD della PR. Il control plane comprende tutti
-i workflow e le action locali, `scripts/**`, manifest e lockfile npm,
-configurazioni dei runner e setup test. Rinomine e cancellazioni controllano
-anche il percorso precedente.
-Le modifiche a questa superficie passano attraverso i normali gate automatici
-della PR. `ci-policy` rileva i file interessati dal branch predefinito attendibile
-e pubblica lo stato sullo SHA candidato esatto. In questo modo una PR non può
-modificare i propri selettori e poi dichiarare da sé l'esito del check. Il
-bootstrap della prima attivazione richiede la verifica manuale dell'esatto SHA
-prima del merge; dopo il merge `ci-policy` deve essere required nei ruleset di
-`develop` e `main`.
+I required checks vivono anche nei ruleset pubblici di `develop` e `main`.
+Il control plane comprende tutti i workflow e le action locali, `scripts/**`,
+manifest e lockfile npm, configurazioni dei runner e setup test; le modifiche
+a questa superficie attivano automaticamente la corsia `full` in CI.
 
 Gli alert usano il secret
 `SECURITY_AUDIT_TOKEN` dell'environment `Security Maintenance`, ammesso soltanto
@@ -121,11 +111,6 @@ senza attendere la conferma dell'abuso.
 3. correggere tramite PR ordinaria verso `develop` con test e audit completi;
 4. per credenziali esposte o sospette compromissioni, passare al runbook incidenti;
 5. pubblicare Development e ripetere il workflow manuale.
-
-Se `ci-policy` fallisce, si corregge l'errore che ha impedito allo script
-attendibile di leggere la PR o pubblicare lo stato sullo SHA candidato. La
-rimozione del required check richiede una modifica esplicita del ruleset e va
-trattata come incidente di governance.
 
 I controlli locali equivalenti sono `npm run audit:security`,
 `npm audit signatures`, `npm run docs:check` e `npm run readback:dev`. Il

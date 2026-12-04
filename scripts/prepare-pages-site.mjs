@@ -83,7 +83,11 @@ export function preparePagesSite(sourceDirectory, outputDirectory) {
       html = completeGuideArticle(html);
     }
     for (const [name, versionedName] of assets) {
-      html = html.replaceAll(name, versionedName);
+      const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      html = html.replace(
+        new RegExp(`((?:href|src)=["'](?:\\.{1,2}\\/|\\/)*)${escaped}(["'])`, "g"),
+        `$1${versionedName}$2`,
+      );
     }
     writeFileSync(htmlFile, html);
   }
