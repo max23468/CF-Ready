@@ -1,9 +1,12 @@
 import { expect, test } from "vitest";
 
 import {
+  absentFieldsBlockOrder,
+  checkoutCountryApplies,
   pecIsRequired,
   diagnosePec,
   diagnoseTaxCode,
+  invalidPecMessage,
   invalidTaxCodeMessage,
   taxCodeHint,
   isValidPec,
@@ -22,6 +25,166 @@ import {
 } from "../app/features/rules/checkout-simulator";
 import { mergeRulesFormDraft, rebaseRulesDraft } from "../app/features/rules/rules-form";
 import { texts } from "../app/i18n";
+
+test("la validazione di Codice Fiscale, PEC e contesto checkout copre ogni caso limite", () => {
+  expect(checkoutCountryApplies("IT", [{ countryCode: "IT" }])).toBe(true);
+  expect(checkoutCountryApplies("FR", [{ countryCode: "IT" }])).toBe(false);
+  expect(checkoutCountryApplies(null, [])).toBe(true);
+  expect(checkoutCountryApplies("IT", [{ countryCode: "FR" }])).toBe(false);
+  expect(checkoutCountryApplies("IT", [{ countryCode: "FR" }, { countryCode: "IT" }])).toBe(true);
+
+  expect(absentFieldsBlockOrder(false, [{ countryCode: "IT" }], "FR")).toBe(true);
+  expect(absentFieldsBlockOrder(false, [{ countryCode: "FR" }], "IT")).toBe(false);
+  expect(absentFieldsBlockOrder(false, [], "IT")).toBe(false);
+  expect(absentFieldsBlockOrder(true, [], "IT")).toBe(true);
+  expect(absentFieldsBlockOrder(true, [{ countryCode: "FR" }], "IT")).toBe(false);
+  expect(absentFieldsBlockOrder(true, [], "FR")).toBe(false);
+
+  expect(pecIsRequired("required_validated", "")).toBe(true);
+  expect(pecIsRequired("required_when_company", "Acme")).toBe(true);
+  expect(pecIsRequired("required_when_company", "   ")).toBe(false);
+  expect(pecIsRequired("optional_validated", "Acme")).toBe(false);
+
+  expect(requiredFieldsAreDue("CHECKOUT_COMPLETION", [])).toBe(true);
+  expect(requiredFieldsAreDue("CHECKOUT_INTERACTION", [])).toBe(false);
+  expect(requiredFieldsAreDue("CHECKOUT_INTERACTION", [{ countryCode: null }])).toBe(false);
+  expect(
+    requiredFieldsAreDue("CHECKOUT_INTERACTION", [
+      { countryCode: "FR", selectedDeliveryOption: true },
+    ]),
+  ).toBe(false);
+  expect(
+    requiredFieldsAreDue("CHECKOUT_INTERACTION", [
+      { countryCode: "FR", selectedDeliveryOption: false },
+      { countryCode: "IT", selectedDeliveryOption: true },
+    ]),
+  ).toBe(true);
+  expect(
+    requiredFieldsAreDue("CHECKOUT_INTERACTION", [
+      { countryCode: "IT", selectedDeliveryOption: true },
+      { countryCode: "IT", selectedDeliveryOption: false },
+    ]),
+  ).toBe(false);
+
+  // Codici Fiscali numerici (11 cifre) e casi limite dell'algoritmo di controllo
+  expect(diagnoseTaxCode("  01234567897 ")).toBe("valid");
+  expect(diagnoseTaxCode("00000000000")).toBe("check_character");
+  expect(diagnoseTaxCode("01234567890")).toBe("check_character");
+  expect(diagnoseTaxCode("0123456789A")).toBe("characters");
+  expect(diagnoseTaxCode("A0123456789")).toBe("characters");
+  expect(diagnoseTaxCode("15999999996")).toBe("valid");
+  expect(diagnoseTaxCode("12345")).toBe("length");
+
+  // Codici Fiscali alfanumerici, date limite (uomo/donna, febbraio) e tutte le cifre di omocodia
+  const withCheck = (prefix15: string) => {
+    const odd: Record<string, number> = {
+      0: 1,
+      1: 0,
+      2: 5,
+      3: 7,
+      4: 9,
+      5: 13,
+      6: 15,
+      7: 17,
+      8: 19,
+      9: 21,
+      A: 1,
+      B: 0,
+      C: 5,
+      D: 7,
+      E: 9,
+      F: 13,
+      G: 15,
+      H: 17,
+      I: 19,
+      J: 21,
+      K: 2,
+      L: 4,
+      M: 18,
+      N: 20,
+      O: 11,
+      P: 3,
+      Q: 6,
+      R: 8,
+      S: 12,
+      T: 14,
+      U: 16,
+      V: 10,
+      W: 22,
+      X: 25,
+      Y: 24,
+      Z: 23,
+    };
+    const sum = prefix15
+      .split("")
+      .reduce(
+        (total, char, index) =>
+          total +
+          (index % 2 === 0 ? odd[char] : /\d/.test(char) ? Number(char) : char.charCodeAt(0) - 65),
+        0,
+      );
+    return prefix15 + String.fromCharCode(65 + (sum % 26));
+  };
+  expect(diagnoseTaxCode(` ${withCheck("RSSMRA85T10A562").toLowerCase()} `)).toBe("valid");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T41A562"))).toBe("valid");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T71A562"))).toBe("valid");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85B29A562"))).toBe("valid");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85B69A562"))).toBe("valid");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85B30A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85B70A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T00A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T32A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T40A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode(withCheck("RSSMRA85T72A562"))).toBe("date_structure");
+  expect(diagnoseTaxCode("RSSMRA85F10A562A")).toBe("date_structure");
+  expect(diagnoseTaxCode("RSSMRA85T10A562!")).toBe("characters");
+  // Omocodia: verifica tutte le lettere L..V (0..9) nelle posizioni decodificate
+  for (const prefix of [
+    "RSSMRA85T1LA562",
+    "RSSMRA85T1MA562",
+    "RSSMRA85T1NA562",
+    "RSSMRA85T1PA562",
+    "RSSMRA85T1QA562",
+    "RSSMRA85T1RA562",
+    "RSSMRA85T1SA562",
+    "RSSMRA85T1TA562",
+    "RSSMRA85T1UA562",
+    "RSSMRA85T1VA562",
+    "RSSMRALMAMMLMNP",
+  ]) {
+    expect(diagnoseTaxCode(withCheck(prefix)), prefix).toBe("valid");
+  }
+  expect(diagnoseTaxCode(withCheck("RSSMRA85TVVA562"))).toBe("date_structure");
+  expect(isValidTaxCode("RSSMRA85T10A562Z")).toBe(false);
+  expect(taxCodeHint(" IT01234567897 ", "it")).toContain("Partita IVA");
+  expect(taxCodeHint("XIT01234567897", "it")).not.toContain("Partita IVA");
+  expect(taxCodeHint("IT01234567897X", "it")).not.toContain("Partita IVA");
+
+  // PEC: lunghezza, spazi, @, parte locale e dominio su ogni confine
+  const maxLocal = "a".repeat(64);
+  const label63 = "b".repeat(63);
+  expect(diagnosePec(`  ${maxLocal}@${label63}.it  `)).toBe("valid");
+  expect(diagnosePec(`${"a".repeat(65)}@pec.it`)).toBe("local_part");
+  expect(diagnosePec("@pec.it")).toBe("local_part");
+  expect(diagnosePec(".mario@pec.it")).toBe("local_part");
+  expect(diagnosePec("mario.@pec.it")).toBe("local_part");
+  expect(diagnosePec("ma..rio@pec.it")).toBe("local_part");
+  expect(diagnosePec("mario(1)@pec.it")).toBe("local_part");
+  expect(diagnosePec("mario@pec")).toBe("domain");
+  expect(diagnosePec("mario@.pec.it")).toBe("domain");
+  expect(diagnosePec("mario@-pec.it")).toBe("domain");
+  expect(diagnosePec("mario@pec-.it")).toBe("domain");
+  expect(diagnosePec(`mario@${"b".repeat(64)}.it`)).toBe("domain");
+  expect(diagnosePec(`mario@${label63}.${label63}.${label63}.${label63}.it`)).toBe("length");
+  expect(diagnosePec(`a@${label63}.${label63}.${label63}.${"c".repeat(57)}.it`)).toBe("valid");
+  expect(diagnosePec(`a@${label63}.${label63}.${label63}.${"c".repeat(58)}.it`)).toBe("length");
+  expect(diagnosePec("mario rossi@pec.it")).toBe("spaces");
+  expect(diagnosePec("mariopec.it")).toBe("at_sign");
+  expect(diagnosePec("a@b@pec.it")).toBe("at_sign");
+  expect(isValidPec("mario@pec.it")).toBe(true);
+  expect(invalidPecMessage("Errore PEC.", "mario@pec.it", "it")).toBe("Errore PEC.");
+  expect(invalidPecMessage("Errore PEC.", "mario@pec", "en")).toContain("Check the domain");
+});
 
 const requiredTaxCode = { taxCode: "required_validated", pec: "unmanaged" } as const;
 

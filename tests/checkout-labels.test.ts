@@ -55,6 +55,10 @@ import {
   reviewPrimaryTaxCodeLabel,
   taxCodeLabelEditorUrl,
 } from "../app/checkout-labels/tax-code-label-review";
+import {
+  restoreOwnedFiscalLabels,
+  synchronizeFiscalPhase,
+} from "../app/checkout-labels/writes.server";
 
 const shop = "checkout-labels.example.myshopify.com";
 const resourceId = "gid://shopify/OnlineStoreThemeLocaleContent/test-resource";
@@ -1214,6 +1218,183 @@ test("la prima scrittura automatica richiede il secondo consenso sotto la stessa
     )?.count,
   ).toBe(0);
   expect((await readCheckoutLabelState(env.DB, shop)).mode).toBe("off");
+});
+
+test("saveRulesAndCheckoutLabels gestisce errori di contesto e di readback finale", async () => {
+  const initial = await readCheckoutLabels({ graphql: discoveryAdmin("en") });
+  await persistCheckoutLabelObservation(env.DB, shop, initial.slots);
+  const discovery = discoveryAdmin("en");
+  const failingContext = vi.fn(
+    async (query: string, options?: { variables?: Record<string, unknown> }) => {
+      if (query.includes("CfReadyContext")) throw new Error("timeout contesto");
+      return discovery(query, options);
+    },
+  );
+
+  const contextFailed = await saveRulesAndCheckoutLabels(
+    { graphql: failingContext },
+    env.DB,
+    shop,
+    {
+      rules: { taxCode: "required_validated", pec: "optional_validated" },
+      expectedConfigHash: "stale-hash",
+      labelsEnabled: true,
+      confirmAutomaticWrite: true,
+      expectedLabelsRevision: null,
+    },
+  );
+  expect(contextFailed).toEqual({ ok: false, errorCode: "validation_write_failed" });
+
+  let discoveryReads = 0;
+  let storedConfig: unknown = null;
+  const firstDiscovery = discoveryAdmin("en");
+  const failingReadback = vi.fn(
+    async (query: string, options?: { variables?: Record<string, unknown> }) => {
+      if (query.includes("DiscoverCheckoutLabelContext")) {
+        discoveryReads += 1;
+        if (discoveryReads > 1) throw new Error("readback Shopify non disponibile");
+      }
+      if (query.includes("CfReadyContext")) {
+        return Response.json({
+          data: {
+            shop: {
+              name: "Negozio",
+              ianaTimezone: "Europe/Rome",
+              plan: { partnerDevelopment: true },
+              shopAddress: { countryCodeV2: "IT" },
+            },
+            validations: {
+              nodes: storedConfig
+                ? [
+                    {
+                      id: "gid://shopify/Validation/1",
+                      enabled: false,
+                      blockOnFailure: false,
+                      shopifyFunction: { handle: "cf-ready-validation", app: { isApp: true } },
+                      metafield: { jsonValue: storedConfig },
+                    },
+                  ]
+                : [],
+              pageInfo: { hasNextPage: false, endCursor: null },
+            },
+          },
+        });
+      }
+      if (query.includes("CfReadyBilling")) {
+        return Response.json({
+          data: {
+            currentAppInstallation: {
+              activeSubscriptions: [],
+              allSubscriptions: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } },
+              oneTimePurchases: { nodes: [], pageInfo: { hasNextPage: false, endCursor: null } },
+            },
+          },
+        });
+      }
+      if (query.includes("CfReadyValidationCreate")) {
+        const validation = options?.variables?.validation as {
+          metafields: { value: string }[];
+        };
+        storedConfig = JSON.parse(validation.metafields[0].value);
+        return Response.json({
+          data: {
+            validationCreate: {
+              validation: { id: "gid://shopify/Validation/1" },
+              userErrors: [],
+            },
+          },
+        });
+      }
+      if (query.includes("translationsRegister")) {
+        return Response.json({ data: { translationsRegister: { userErrors: [] } } });
+      }
+      return firstDiscovery(query, options);
+    },
+  );
+
+  const readbackFailed = await saveRulesAndCheckoutLabels(
+    { graphql: failingReadback },
+    env.DB,
+    shop,
+    {
+      rules: { taxCode: "required_validated", pec: "optional_validated" },
+      expectedConfigHash: null,
+      labelsEnabled: true,
+      confirmAutomaticWrite: true,
+      expectedLabelsRevision: null,
+    },
+  );
+  expect(readbackFailed).toMatchObject({
+    ok: true,
+    labelsErrorCode: "checkout_labels_readback_failed",
+  });
+});
+
+test("writeFiscalLabels e restoreOwnedFiscalLabels convertono gli errori imprevisti in codici tipizzati", async () => {
+  const epoch = await enableCheckoutLabels(env.DB, shop, "automatic");
+  const managed = slot({
+    name: "taxCode",
+    key: CHECKOUT_LABEL_KEYS.taxCode,
+    locale: "en",
+    family: "en",
+    kind: "global_translation",
+    capability: "automatic",
+    currentValue: "Tax code",
+    sourceDigest: "digest-stale",
+  });
+  const snapshot: CheckoutLabelsSnapshot = {
+    locales: [{ locale: "it", name: "Italiano", primary: true, published: true, family: "it" }],
+    markets: [],
+    slots: [managed],
+    issues: [],
+    revision: "rev-1",
+  };
+  const heartbeat = { isHeld: async () => true, stop: async () => undefined };
+
+  let calls = 0;
+  const staleRetryFails = {
+    graphql: vi.fn(async (query: string) => {
+      calls += 1;
+      if (query.includes("translationsRegister")) {
+        return Response.json({
+          data: {
+            translationsRegister: {
+              userErrors: [{ code: "INVALID_TRANSLATABLE_CONTENT_DIGEST", message: "stale" }],
+            },
+          },
+        });
+      }
+      throw new Error("readback retry down");
+    }),
+  };
+  const writeResult = await synchronizeFiscalPhase(
+    staleRetryFails,
+    env.DB,
+    shop,
+    snapshot,
+    { taxCode: "required_validated", pec: "unmanaged" },
+    epoch,
+    "before_validation",
+    heartbeat,
+  );
+  expect(calls).toBeGreaterThanOrEqual(2);
+  expect(writeResult).toEqual({ ok: false, errorCode: "checkout_labels_readback_failed" });
+
+  await claimCheckoutLabelSlot(env.DB, shop, managed, epoch);
+  await saveCheckoutLabelWrite(env.DB, shop, managed, "Italian tax code");
+  const restoreFails = await restoreOwnedFiscalLabels(
+    {
+      graphql: vi.fn(async () => {
+        throw new Error("restore down");
+      }),
+    },
+    env.DB,
+    shop,
+    { ...snapshot, slots: [{ ...managed, currentValue: "Italian tax code" }] },
+    epoch,
+    heartbeat,
+  );
+  expect(restoreFails).toEqual({ ok: false, errorCode: "checkout_labels_readback_failed" });
 });
 
 function slot(overrides: Partial<CheckoutLabelSlot> = {}): CheckoutLabelSlot {
