@@ -75,7 +75,7 @@ export const en: typeof it = {
     config_conflict:
       "The configuration changed in another window. Compare the values and choose whether to reapply your changes or use the current configuration.",
     duplicate_validations:
-      "Shopify returned more than one CF Ready check, so we turned them off. Contact us and we’ll help you choose which one to keep.",
+      "Shopify returned more than one CF Ready check and didn’t confirm that the copies were deleted, so they’re turned off for now. CF Ready tries again on its own: reload the page in a few minutes.",
     duplicate_validations_active:
       "Shopify returned more than one CF Ready check and didn’t confirm that they were turned off. Try the repair again.",
     billing_read_failed: "Plan information isn’t up to date. Reload the page in a few minutes.",

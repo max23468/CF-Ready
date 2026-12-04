@@ -156,11 +156,13 @@ export function adminStub(responses: unknown[]) {
       calls.push(
         query.includes("validationUpdate")
           ? "update"
-          : query.includes("appSubscriptionCancel")
-            ? "cancel"
-            : query.includes("currentAppInstallation")
-              ? "billing"
-              : "context",
+          : query.includes("validationDelete")
+            ? "delete"
+            : query.includes("appSubscriptionCancel")
+              ? "cancel"
+              : query.includes("currentAppInstallation")
+                ? "billing"
+                : "context",
       );
       const response = responses.shift();
       if (response instanceof Error) throw response;

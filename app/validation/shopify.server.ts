@@ -106,6 +106,18 @@ export const UPDATE_VALIDATION = `#graphql
   }
 `;
 
+export const DELETE_VALIDATION = `#graphql
+  mutation CfReadyValidationDelete($id: ID!) {
+    validationDelete(id: $id) {
+      deletedId
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
 export async function queryContext(admin: Admin) {
   const response = await admin.graphql(CONTEXT_QUERY, { variables: { after: null } });
   const body = (await response.json()) as { data?: Context; errors?: { message: string }[] };
@@ -210,7 +222,7 @@ export async function readValidationReadback(admin: Admin) {
 
 export function mutationError(
   result: MutationResult,
-  operation: "validationCreate" | "validationUpdate",
+  operation: "validationCreate" | "validationUpdate" | "validationDelete",
 ) {
   if (result.errors?.length || !result.data?.[operation]) {
     return "Operazione Shopify non riuscita.";

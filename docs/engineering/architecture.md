@@ -225,10 +225,21 @@ in `app_state`.
 - **Limite Shopify.** Con 25 Validation attive non si tocca alcuna risorsa di
   terzi: la configurazione resta salvata e il codice è
   `validation_limit_reached`.
-- **Duplicati.** Più Validation CFR producono `duplicate_validations`: vengono
-  tutte disattivate per restare fail-open, senza sceglierne o cancellarne una. Se
-  Shopify non conferma, il codice è `duplicate_validations_active` e `Ripara
-  configurazione` ritenta.
+- **Duplicati (D-242).** Nascono quando il merchant aggiunge da Impostazioni ›
+  Check-out una regola con la Function CF Ready. Sotto la lease la
+  riconciliazione rilegge l'elenco e tiene una sola Validation: quella con il
+  metafield CF Ready, poi quella uguale all'ultimo snapshot di
+  `configuration_history`, poi la più vecchia. Elimina le altre con
+  `validationDelete`. Se a quella rimasta manca la configurazione, la ricostruisce
+  dallo snapshot. Il controllo torna attivo quando prima del duplicato era attivo
+  (in Shopify, in `app_state` o nell'ultimo evento di attivazione) e lo store ha un
+  diritto. Gli eventi `validation_duplicates_detected` e
+  `validation_duplicates_repaired` generano la notifica owner; il rilevamento si
+  registra solo se il duplicato non era già segnalato. Se Shopify non conferma
+  l'eliminazione, le copie vengono disattivate per restare fail-open
+  (`duplicate_validations`) e la riparazione riparte alla riconciliazione
+  successiva; se nemmeno la disattivazione è confermata il codice è
+  `duplicate_validations_active` e `Ripara configurazione` ritenta.
 
 La lease D1 serializza create, enable e disable, dove due create concorrenti
 lascerebbero risorse duplicate. Per le modifiche alle regole basta il controllo

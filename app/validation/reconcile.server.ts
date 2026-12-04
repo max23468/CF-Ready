@@ -140,7 +140,19 @@ export async function reconcile(
   } else {
     entitlement = { kind: "none", validThrough: null };
   }
-  const { matches, validation } = validationPhase;
+  const { matches, validation, repair } = validationPhase;
+  if (repair && validation) {
+    await recordEvent(db, {
+      shopDomain,
+      name: "validation_duplicates_repaired",
+      class: "validation",
+      metadata: {
+        found_count: repair.found,
+        deleted_count: repair.deleted,
+        enabled: validation.enabled,
+      },
+    });
+  }
 
   const validationEnabled =
     validation?.enabled ?? (matches.length > 1 && matches.some(({ enabled }) => enabled));

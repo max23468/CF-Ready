@@ -5,6 +5,13 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.8 — in preparazione
+
+- Se il merchant aggiunge da Impostazioni › Check-out una seconda regola CF
+  Ready, l’app tiene quella configurata, elimina le copie e riattiva il
+  controllo se era attivo, senza bisogno di contattare l’assistenza. L’owner
+  riceve una notifica al rilevamento e alla riparazione (D-242).
+
 ## 2.13.7 — in preparazione
 
 - La riconciliazione e il salvataggio delle regole non azzerano più il diritto

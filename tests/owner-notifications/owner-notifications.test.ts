@@ -1226,6 +1226,37 @@ test("il cursore locale per ID non perde eventi inseriti con un timestamp arretr
   ).toMatchObject({ subject: "🟢 CF Ready · Validation attivata" });
 });
 
+test("rilevamento e riparazione di Validation duplicate arrivano all'owner", async () => {
+  const shop = await insertTrialShop("duplicati-owner.myshopify.com", "active");
+  await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO app_events (shop_id, event_name, event_class, metadata_json, occurred_at)
+       VALUES (?, 'validation_duplicates_detected', 'validation', '{"found_count":2}', ?)`,
+    ).bind(shop.shopId, "2026-08-24T09:58:00.000Z"),
+    env.DB.prepare(
+      `INSERT INTO app_events (shop_id, event_name, event_class, metadata_json, occurred_at)
+       VALUES (?, 'validation_duplicates_repaired', 'validation', ?, ?)`,
+    ).bind(
+      shop.shopId,
+      '{"found_count":2,"deleted_count":1,"enabled":true}',
+      "2026-08-24T09:59:00.000Z",
+    ),
+  ]);
+
+  expect(await pollLocalNotifications(env.DB, NOW)).toMatchObject({ inserted: 2 });
+  const { results } = await env.DB.prepare(
+    `SELECT subject, body_text FROM owner_notifications
+      WHERE subject LIKE '%duplicate%' ORDER BY id`,
+  ).all<{ subject: string; body_text: string }>();
+  expect(results.map(({ subject }) => subject)).toEqual([
+    "🟠 CF Ready · Validation duplicate",
+    "🛠️ CF Ready · Validation duplicate riparate",
+  ]);
+  expect(results[0]!.body_text).toContain("Trovate: 2");
+  expect(results[1]!.body_text).toContain("Eliminate: 1");
+  expect(results[1]!.body_text).toContain("Controllo nel checkout: attivo");
+});
+
 test("il fallback locale copre l'intero ciclo commerciale osservabile da Shopify Admin", async () => {
   const cases = [
     ["attivo", "active", "monthly", "none", "🟢 CF Ready · Piano attivato"],
