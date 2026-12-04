@@ -121,25 +121,27 @@ export async function reconcile(
     complimentaryOperational = commercial.complimentaryOperational;
     entitlement = commercial.entitlement;
   } catch {
-    // La cache resta disponibile alla UI, ma non concede diritti quando Shopify è incerto.
-    // Anche l'omaggio attende il readback: non deve mascherare un abbonamento attivo.
+    // La cache resta disponibile alla UI, ma non sovrascrive l'entitlement live quando Shopify
+    // non risponde: un errore temporaneo di lettura non deve spegnere il checkout dei clienti.
     account = commercialInputs.account;
     errorCode ??= "billing_read_failed";
-    retryable ||= conversionRequired || complimentary?.status === "active";
+    retryable = true;
   }
 
-  if (!billingConfirmed) entitlement = { kind: "none", validThrough: null };
-
-  validationPhase = await measureReconcile(reportTiming, "validation_entitlement_sync", () =>
-    reconcileValidationEntitlement(
-      admin,
-      db,
-      shopDomain,
-      { ...validationPhase, errorCode, retryable },
-      entitlement,
-    ),
-  );
-  ({ errorCode, retryable } = validationPhase);
+  if (billingConfirmed) {
+    validationPhase = await measureReconcile(reportTiming, "validation_entitlement_sync", () =>
+      reconcileValidationEntitlement(
+        admin,
+        db,
+        shopDomain,
+        { ...validationPhase, errorCode, retryable },
+        entitlement,
+      ),
+    );
+    ({ errorCode, retryable } = validationPhase);
+  } else {
+    entitlement = { kind: "none", validThrough: null };
+  }
   const { matches, validation } = validationPhase;
 
   const validationEnabled =

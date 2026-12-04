@@ -164,7 +164,7 @@ describe("entrypoint Worker", () => {
     expect(mocks.requestHandler).not.toHaveBeenCalled();
   });
 
-  function deliverShopUpdate({ ackOnly = false } = {}) {
+  function deliverShopUpdate() {
     const webhookId = `wh-${crypto.randomUUID()}`;
     const shop = `worker-${crypto.randomUUID()}.myshopify.com`;
     mocks.authenticateWebhook.mockResolvedValue({
@@ -183,7 +183,6 @@ describe("entrypoint Worker", () => {
         {
           DB: env.DB,
           WEBHOOK_QUEUE: webhookQueue((job) => jobs.push(job)),
-          SHOP_UPDATE_ACK_ONLY_SHOP: ackOnly ? shop : "",
         } as never,
         { waitUntil() {} } as never,
       ),
@@ -198,15 +197,6 @@ describe("entrypoint Worker", () => {
     expect(delivery.jobs).toEqual([
       expect.objectContaining({ webhookId: delivery.webhookId, shop: delivery.shop }),
     ]);
-    expect(mocks.requestHandler).not.toHaveBeenCalled();
-  });
-
-  test("conferma senza accodare il solo store escluso dall'ambiente", async () => {
-    const delivery = deliverShopUpdate({ ackOnly: true });
-
-    expect((await delivery.response).status).toBe(200);
-
-    expect(delivery.jobs).toEqual([]);
     expect(mocks.requestHandler).not.toHaveBeenCalled();
   });
 

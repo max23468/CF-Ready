@@ -5,8 +5,8 @@ import { CRON_INTERVAL_MINUTES } from "./worker-triggers";
 // cron lo rinnova in anticipo, oltre i cinque minuti di margine della libreria. Un rinnovo fallito
 // resta fail-open: l'apertura successiva torna al token exchange.
 const OFFLINE_TOKEN_REFRESH_AHEAD_MINUTES = 20;
-// L'ordine per scadenza decrescente fa scivolare in fondo una sessione che continua a fallire,
-// senza bloccare le altre.
+// Le sessioni ancora valide più vicine alla scadenza passano prima; quelle già scadute
+// scivolano in fondo in ordine decrescente, così un rinnovo che continua a fallire non blocca le altre.
 export const OFFLINE_TOKEN_REFRESH_BATCH = 3;
 export const OFFLINE_TOKEN_REFRESH_MAX_BATCH = 15;
 const OFFLINE_TOKEN_REFRESH_CONCURRENCY = 3;
@@ -61,7 +61,10 @@ export async function refreshExpiringOfflineSessions(db: D1Database) {
   const { results } = await db
     .prepare(
       `SELECT s.id ${eligibleSessions}
-        ORDER BY s.access_token_expires_at DESC
+        ORDER BY CASE WHEN datetime(s.access_token_expires_at) > datetime(?1) THEN 0 ELSE 1 END,
+                 CASE WHEN datetime(s.access_token_expires_at) > datetime(?1)
+                   THEN datetime(s.access_token_expires_at) END ASC,
+                 datetime(s.access_token_expires_at) DESC
         LIMIT ?2`,
     )
     .bind(nowIso, status.batchSize)

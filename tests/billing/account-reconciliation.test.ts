@@ -561,7 +561,7 @@ test.each(["EVERY_30_DAYS", "ANNUAL"] as const)(
         opzioni.timeZone,
       ),
     ).toBe(true);
-    await markOrdinaryCancellationConfirmed(env.DB, attivo.subscription.id);
+    await markOrdinaryCancellationConfirmed(env.DB, shop, attivo.subscription.id);
 
     const cancellato = {
       ...NESSUN_ADDEBITO,
@@ -631,7 +631,7 @@ test("un conto annuale scaduto per errore dopo la disdetta torna in chiusura", a
     opzioni.today,
     opzioni.timeZone,
   );
-  await markOrdinaryCancellationConfirmed(env.DB, attivo.subscription.id);
+  await markOrdinaryCancellationConfirmed(env.DB, shop, attivo.subscription.id);
   const pendingGid = `${attivo.subscription.id}-pending`;
   await env.DB.prepare(
     `UPDATE billing_accounts

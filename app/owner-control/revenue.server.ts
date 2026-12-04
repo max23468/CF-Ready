@@ -150,7 +150,7 @@ async function fetchRevenueReport(
     for (const node of nodes) {
       const kind = TRANSACTION_KINDS[node?.__typename as TransactionTypename];
       const net = money(node?.netAmount);
-      // I crediti possono non avere un lordo: in quel caso contribuiscono soltanto al netto.
+      // I crediti possono non avere un lordo separato: in quel caso il lordo coincide con il netto.
       const grossAmount = node?.grossAmount ?? null;
       const gross = grossAmount === null ? null : money(grossAmount);
       if (!kind || !net || gross === undefined) {

@@ -40,7 +40,6 @@ function webhookQueueTriggers(queue: string) {
     }),
     triggers.queue({
       name: failureQueue,
-      deadLetterQueue: queue,
       maxBatchSize: 1,
       maxBatchTimeout: 1,
       maxRetries: 100,
@@ -77,7 +76,6 @@ const production = {
       SCOPES: bindings.text("write_validations"),
       BILLING_TEST: bindings.text("false"),
       ALLOWED_SHOP: bindings.text(""),
-      SHOP_UPDATE_ACK_ONLY_SHOP: bindings.text("willardltd.myshopify.com"),
       OWNER_NOTIFICATIONS_ENABLED: bindings.text("true"),
       APP_ENVIRONMENT: bindings.text("production"),
       // D-213: accesso ai protected customer data approvato da Shopify il 6 novembre 2026.
@@ -112,7 +110,6 @@ const development = {
       SHOPIFY_APP_URL: bindings.text("https://cf-ready-dev.tmsf.workers.dev"),
       SCOPES: bindings.text("write_validations"),
       ALLOWED_SHOP: bindings.text("cf-ready-dev.myshopify.com,cf-ready-polaris-2.myshopify.com"),
-      SHOP_UPDATE_ACK_ONLY_SHOP: bindings.text(""),
       APP_ENVIRONMENT: bindings.text("development"),
       ORDER_NORMALIZATION_ENABLED: bindings.text("true"),
       OWNER_TELEGRAM_CONTROL_ENABLED: bindings.text("false"),

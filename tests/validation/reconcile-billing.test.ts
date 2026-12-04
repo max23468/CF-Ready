@@ -243,6 +243,23 @@ test("il readback entitlement conserva lo stato attivo dei duplicati concorrenti
   });
 });
 
+test("un errore temporaneo di lettura billing non azzera l'entitlement live e resta ritentabile", async () => {
+  const shop = await insertShop("billing-temporaneo-conserva.example.myshopify.com");
+  const entitlementAttivo = { kind: "subscription", validThrough: "2026-08-31" };
+  const admin = adminStub([
+    shopContext("IT", true, entitlementAttivo),
+    { errors: [{ message: "servizio billing non disponibile" }] },
+  ]);
+
+  const state = await reconcile(admin, env.DB, shop);
+
+  expect(state.billingConfirmed).toBe(false);
+  expect(state.errorCode).toBe("billing_read_failed");
+  expect(state.retryable).toBe(true);
+  // Nessuna scrittura sul metafield Validation durante un errore di lettura billing.
+  expect(admin.calls).toEqual(["context", "billing"]);
+});
+
 test("un duplicato attivo al readback prevale su un errore operativo precedente", async () => {
   const shop = await insertShop("readback-duplicato-con-errore.example.myshopify.com");
   const entitlementAttivo = { kind: "trial", validThrough: "2026-08-20" };
@@ -254,9 +271,9 @@ test("un duplicato attivo al readback prevale su un errore operativo precedente"
   });
   const admin = adminStub([
     shopContext("IT", true, entitlementAttivo),
-    { errors: [{ message: "servizio billing non disponibile" }] },
+    SENZA_ADDEBITI,
     shopContext("IT", true, entitlementAttivo),
-    { data: { validationUpdate: { userErrors: [] } } },
+    { data: { validationUpdate: { userErrors: [{ message: "scrittura fallita" }] } } },
     readback,
   ]);
 

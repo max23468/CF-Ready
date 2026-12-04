@@ -64,35 +64,12 @@ test("non accoda gli aggiornamenti shop che conservano il Paese salvato in D1", 
   expect(mocks.handleWebhook).toHaveBeenCalledTimes(1);
 });
 
-test.each([{}, { country_code: "IT" }, { country_code: "GB" }])(
-  "riconosce gli update dello store configurato senza D1 né coda: %j",
-  async (payload) => {
-    mocks.authenticateWebhook.mockResolvedValue({
-      webhookId: "wh-ack-only",
-      topic: "SHOP_UPDATE",
-      shop: "route.myshopify.com",
-      payload,
-    });
-    const response = await handleWebhookRequest(
-      "/webhooks/shop/update",
-      request,
-      db,
-      undefined,
-      "route.myshopify.com",
-    );
-    expect(response.status).toBe(200);
-    expect(mocks.authenticateWebhook).toHaveBeenCalledWith(request);
-    expect(db.prepare).not.toHaveBeenCalled();
-    expect(mocks.handleWebhook).not.toHaveBeenCalled();
-  },
-);
-
-test("l'eccezione non riconosce una consegna non autenticata", async () => {
+test("rifiuta una consegna SHOP_UPDATE non autenticata", async () => {
   const unauthorized = new Response(null, { status: 401 });
   mocks.authenticateWebhook.mockRejectedValueOnce(unauthorized);
-  await expect(
-    handleWebhookRequest("/webhooks/shop/update", request, db, queue, "route.myshopify.com"),
-  ).rejects.toBe(unauthorized);
+  await expect(handleWebhookRequest("/webhooks/shop/update", request, db, queue)).rejects.toBe(
+    unauthorized,
+  );
   expect(db.prepare).not.toHaveBeenCalled();
   expect(mocks.handleWebhook).not.toHaveBeenCalled();
 });

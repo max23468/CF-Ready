@@ -72,7 +72,7 @@ test("la ricevuta di conversione distingue credito nullo, zero e da verificare",
     currency: "EUR",
     isTest: false,
   });
-  await markBillingConversionCancelled(env.DB, "gid://shopify/AppPurchaseOneTime/positivo");
+  await markBillingConversionCancelled(env.DB, shop, "gid://shopify/AppPurchaseOneTime/positivo");
 
   expect(
     await env.DB.prepare(
