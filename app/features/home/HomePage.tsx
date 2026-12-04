@@ -45,13 +45,35 @@ export default function HomePage() {
     | { ok: boolean; errorCode?: AppErrorCode; confirmationUrl?: string; enabled?: boolean }
     | undefined;
   const confirmationUrl = result?.confirmationUrl;
+  const [queuedAction, setQueuedAction] = useState<{ intent: HomeIntent; source?: string } | null>(
+    null,
+  );
   const submit = (intent: HomeIntent, source?: string) => {
     // La chiusura del check-in scrive solo D1: non dipende dalla verifica Shopify in corso.
+    if (verification === "pending" && intent !== "dismiss_checkin") {
+      setQueuedAction({ intent, source });
+      return;
+    }
     if (verification !== "confirmed" && intent !== "dismiss_checkin") return;
     void fetcher.submit(source ? { intent, source } : { intent }, {
       method: "post",
     });
   };
+
+  useEffect(() => {
+    if (!queuedAction || verification === "pending") return;
+    const actionToRun = queuedAction;
+    // oxlint-disable-next-line react/set-state-in-effect -- Svuota l'azione in coda appena termina la verifica iniziale.
+    setQueuedAction(null);
+    if (verification === "confirmed") {
+      void fetcher.submit(
+        actionToRun.source
+          ? { intent: actionToRun.intent, source: actionToRun.source }
+          : { intent: actionToRun.intent },
+        { method: "post" },
+      );
+    }
+  }, [queuedAction, verification, fetcher]);
 
   useNativeReviewPrompt(data.reviewDue);
 
@@ -77,8 +99,17 @@ export default function HomePage() {
       orderUsage={orderUsage}
       orderScopeHint={orderScopeHint}
       labelNotice={showLabelNotice ? labelNotice : null}
-      fetcherState={fetcher.state}
-      formData={fetcher.formData}
+      fetcherState={queuedAction ? "submitting" : fetcher.state}
+      formData={
+        queuedAction
+          ? (() => {
+              const fd = new FormData();
+              fd.set("intent", queuedAction.intent);
+              if (queuedAction.source) fd.set("source", queuedAction.source);
+              return fd;
+            })()
+          : fetcher.formData
+      }
       result={result}
       submit={submit}
       verification={displayedVerification}

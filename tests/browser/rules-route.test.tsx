@@ -183,7 +183,10 @@ describe("Regole", () => {
     };
     router.actionData = { ok: false, errorCode: "config_conflict" };
     await view.rerender(<CheckoutRules />);
-    expect(view.container.textContent).toContain(texts("it").conflict.heading);
+    expect(
+      view.container.querySelector(`s-banner[heading="${texts("it").conflict.heading}"]`),
+    ).not.toBeNull();
+    expect(view.container.querySelectorAll('s-banner[tone="critical"]')).toHaveLength(1);
     await click(
       [...view.container.querySelectorAll("s-button")].find(
         (button) => button.textContent === texts("it").conflict.reapply,
@@ -460,7 +463,10 @@ describe("Regole", () => {
     router.loaderData = rulesData;
     router.actionData = { ok: false, errorCode: "config_conflict" };
     const view = await mount(<CheckoutRules />);
-    expect(view.container.textContent).toContain(texts("it").conflict.heading);
+    expect(
+      view.container.querySelector(`s-banner[heading="${texts("it").conflict.heading}"]`),
+    ).not.toBeNull();
+    expect(view.container.querySelectorAll('s-banner[tone="critical"]')).toHaveLength(1);
     expect(view.container.querySelector('s-checkbox[name="address2"]')).toBeNull();
   });
 

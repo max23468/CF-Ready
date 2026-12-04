@@ -97,6 +97,7 @@ export function useMessagesDraft(saved: SavedMessages, result: MessageResult | u
     if (locale !== "it" && locale !== "en") return;
     if (!(MESSAGE_KEYS as readonly string[]).includes(key)) return;
     const value = field?.value ?? "";
+    setDiscardedResult(result);
     setSelectedKey(key as MessageKey);
     draftRef.current = updateMessageDraft(
       draftRef.current,

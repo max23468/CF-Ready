@@ -3,6 +3,7 @@ import type { Rules } from "../config";
 import {
   address2SlotName,
   checkoutLabelName,
+  checkoutLabelSatisfiesProposed,
   checkoutLabelValuesMatch,
   isGuidedFiscalSlot,
   observedLabelForSlot,
@@ -70,7 +71,7 @@ export function guidedConfirmationIsValid(
   return (
     Boolean(previous?.guidedConfirmedAt) &&
     checkoutLabelValuesMatch(previous?.guidedConfirmedValue ?? null, observed) &&
-    checkoutLabelValuesMatch(proposedLabelForSlot(slot, rules), observed)
+    checkoutLabelSatisfiesProposed(slot, rules)
   );
 }
 

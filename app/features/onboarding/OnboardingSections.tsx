@@ -85,7 +85,7 @@ function onboardingAccessCopy(
   t: ReturnType<typeof texts>,
 ) {
   if (state.access === "lapsed") {
-    return state.summary === "review" ? t.onboarding.step4Suspended : t.plan.trialOver;
+    return t.onboarding.step4Suspended;
   }
   if (state.access === "first_run") return t.onboarding.step4TrialBody;
   if (state.summary === "review") return t.onboarding.reviewStep4Body;

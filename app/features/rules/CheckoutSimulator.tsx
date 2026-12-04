@@ -158,6 +158,9 @@ export function CheckoutSimulator({
     updateState({
       ...values,
       scenario: nextScenario,
+      deliveryCountry: "IT",
+      billingCountry: "IT",
+      mixedDelivery: false,
       shippingSelected: true,
       taxCodePresent: true,
       pecPresent: true,
@@ -304,6 +307,7 @@ export function CheckoutSimulator({
               <SimulatorCustomerFields
                 locale={previewLocale}
                 rules={rules}
+                configuredPecMode={configuredRules.pec}
                 messages={previewMessages}
                 outcome={outcome}
                 requiredErrorsDue={requiredFieldsAreDue(step, deliveryGroups)}
@@ -350,7 +354,11 @@ export function CheckoutSimulator({
                       applyScenario(event.currentTarget.value as SimulatorScenario)
                     }
                   >
-                    <SimulatorScenarioOptions rules={rules} copy={copy} />
+                    <SimulatorScenarioOptions
+                      rules={rules}
+                      configuredPecMode={configuredRules.pec}
+                      copy={copy}
+                    />
                   </s-select>
                 </div>
                 <s-button
@@ -392,6 +400,7 @@ export function CheckoutSimulator({
 function SimulatorCustomerFields({
   locale,
   rules,
+  configuredPecMode,
   messages,
   outcome,
   requiredErrorsDue,
@@ -409,6 +418,7 @@ function SimulatorCustomerFields({
 }: {
   locale: Locale;
   rules: Rules;
+  configuredPecMode: Rules["pec"];
   messages: Messages;
   outcome: SimulatorOutcome;
   requiredErrorsDue: boolean;
@@ -462,7 +472,7 @@ function SimulatorCustomerFields({
       {hasManagedFields ? (
         <>
           <SimulatorCompanyField
-            mode={rules.pec}
+            mode={configuredPecMode}
             label={copy.company}
             value={company}
             onInput={onCompanyChange}
@@ -627,9 +637,11 @@ function SimulatorCompanyField({
 
 function SimulatorScenarioOptions({
   rules,
+  configuredPecMode,
   copy,
 }: {
   rules: Rules;
+  configuredPecMode: Rules["pec"];
   copy: ReturnType<typeof texts>["rules"]["simulator"];
 }) {
   return (
@@ -647,7 +659,7 @@ function SimulatorScenarioOptions({
       {rules.pec === "unmanaged" ? null : (
         <s-option value="invalidPec">{copy.scenarios.invalidPec}</s-option>
       )}
-      {rules.pec === "required_when_company" ? (
+      {configuredPecMode === "required_when_company" ? (
         <s-option value="companyWithoutPec">{copy.scenarios.companyWithoutPec}</s-option>
       ) : null}
       <s-option value="empty">{copy.scenarios.empty}</s-option>

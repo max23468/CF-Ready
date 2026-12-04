@@ -11,7 +11,7 @@ export function ConfigSaveError({
   errorCode: string | null;
   conflict: boolean;
 }) {
-  if (!errorCode || (errorCode === "config_conflict" && !conflict)) return null;
+  if (!errorCode || errorCode === "config_conflict") return null;
   return <RevealBanner tone="critical">{localizedError(errors, errorCode)}</RevealBanner>;
 }
 
