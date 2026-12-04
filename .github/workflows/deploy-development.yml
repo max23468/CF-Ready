@@ -189,9 +189,14 @@ jobs:
 
       - name: Smoke Worker Development
         run: |
-          curl --fail --location --silent --show-error --max-time 15 --output /dev/null \
-            https://cf-ready-dev.tmsf.workers.dev
-          echo "- Smoke: Worker Development raggiungibile" >> "$GITHUB_STEP_SUMMARY"
+          read -r http_code redirect_url < <(
+            curl --silent --show-error --max-time 15 --output /dev/null \
+              --write-out '%{http_code} %{redirect_url}\n' \
+              https://cf-ready-dev.tmsf.workers.dev
+          )
+          test "$http_code" = "302"
+          test "$redirect_url" = "https://cf-ready-dev.tmsf.workers.dev/app"
+          echo "- Smoke: Worker Development raggiungibile (302 → /app)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Genera ricevuta Development
         env:
