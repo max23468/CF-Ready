@@ -15,6 +15,11 @@ export function createDeployReceipt({
   worker,
   shopify,
   rollback,
+  checks = {
+    migrations: "readback-green",
+    smoke: "green",
+    providerReadback: "green",
+  },
 }) {
   const active = activeVersion(shopify);
   const message = deployMessage(environment, sourceCommit);
@@ -28,7 +33,10 @@ export function createDeployReceipt({
     workerMessage(worker) !== message ||
     !active?.versionId ||
     active.versionTag !== shopifyVersion ||
-    active.message !== message
+    active.message !== message ||
+    checks?.migrations !== "readback-green" ||
+    checks?.smoke !== "green" ||
+    checks?.providerReadback !== "green"
   ) {
     throw new Error("Dati insufficienti per la ricevuta di deploy.");
   }
@@ -54,11 +62,7 @@ export function createDeployReceipt({
       message: active.message,
     },
     rollback,
-    checks: {
-      migrations: "readback-green",
-      smoke: "green",
-      providerReadback: "green",
-    },
+    checks,
   };
 }
 

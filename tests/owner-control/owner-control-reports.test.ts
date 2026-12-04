@@ -430,7 +430,6 @@ describe("Ricavi Partner", () => {
       revenueTransaction("AppOneTimeSale", "1.00", "uno"),
       { ...revenueTransaction("AppOneTimeSale", "1.00", "1.00"), grossAmount: invalid },
     ]) {
-      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       await expect(reportFrom(revenueResponse([{ cursor: "t1", node }], false))).rejects.toThrow(
         "partner_api_invalid_transaction",
       );

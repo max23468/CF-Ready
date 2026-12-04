@@ -3,7 +3,13 @@ import type { AppErrorCode } from "../app-error";
 import type { CheckoutConfig, Rules } from "../config";
 import { hasGrantedScopes } from "../primitives";
 import { createServerTiming } from "../server-timing.server";
+import { observedConfigHash } from "../validation/domain";
 import { withValidationLock, type ValidationLockHeartbeat } from "../validation/lock.server";
+import {
+  duplicateValidationError,
+  queryContext,
+  validationsForApp,
+} from "../validation/shopify.server";
 import { saveValidationConfigUnderLock, type SavedValidation } from "../validation/write.server";
 import {
   automaticFiscalWritesNeedConfirmation,
@@ -241,6 +247,21 @@ export async function saveRulesAndCheckoutLabels(
       };
     }
 
+    if (input.labelsEnabled && snapshot && input.expectedConfigHash !== undefined) {
+      let currentContext;
+      try {
+        currentContext = await timing.measure("shopify_context", () => queryContext(admin));
+      } catch {
+        return { ok: false as const, errorCode: "validation_write_failed" as const };
+      }
+      const existingMatches = validationsForApp(currentContext.validations.nodes);
+      const duplicateError = duplicateValidationError(existingMatches);
+      if (duplicateError) return { ok: false as const, errorCode: duplicateError };
+      if ((await observedConfigHash(existingMatches[0])) !== input.expectedConfigHash) {
+        return { ok: false as const, errorCode: "config_conflict" as const };
+      }
+    }
+
     if (input.labelsEnabled && !wasEnabled && snapshot) {
       epoch = await enableCheckoutLabels(db, shopDomain, checkoutLabelsMode(snapshot.slots));
     }
@@ -285,8 +306,11 @@ export async function saveRulesAndCheckoutLabels(
         heartbeat,
         timing,
       );
-      if (labels.labelsErrorCode)
-        return { ok: true as const, labelsErrorCode: labels.labelsErrorCode };
+      if (labels.labelsErrorCode || !labels.snapshot)
+        return {
+          ok: true as const,
+          labelsErrorCode: labels.labelsErrorCode ?? ("checkout_labels_write_failed" as const),
+        };
       return {
         ...validation,
         labelsErrorCode: null,
@@ -470,59 +494,71 @@ async function finishFiscalLabels(
   heartbeat: ValidationLockHeartbeat,
   timing: ReturnType<typeof createServerTiming>,
 ) {
-  const snapshot = await timing.measure("shopify_checkout_labels", () => readCheckoutLabels(admin));
-  const after = initialIssue
-    ? { ok: false as const, errorCode: initialIssue }
-    : await synchronizeFiscalPhase(
-        admin,
-        db,
-        shopDomain,
-        snapshot,
-        rules,
-        epoch,
-        "after_validation",
-        heartbeat,
-      );
-  if (!after.ok) {
-    await persistCheckoutLabelObservation(db, shopDomain, snapshot.slots);
+  try {
+    const snapshot = await timing.measure("shopify_checkout_labels", () =>
+      readCheckoutLabels(admin),
+    );
+    const after = initialIssue
+      ? { ok: false as const, errorCode: initialIssue }
+      : await synchronizeFiscalPhase(
+          admin,
+          db,
+          shopDomain,
+          snapshot,
+          rules,
+          epoch,
+          "after_validation",
+          heartbeat,
+        );
+    if (!after.ok) {
+      await persistCheckoutLabelObservation(db, shopDomain, snapshot.slots);
+      await markCheckoutLabelsResult(db, shopDomain, {
+        mode: "partial",
+        errorCode: after.errorCode,
+        synced: false,
+      });
+      return { ok: true as const, labelsErrorCode: after.errorCode, snapshot };
+    }
+    const { readback, errorCode } = await readbackAfterWrites(
+      admin,
+      db,
+      shopDomain,
+      rules,
+      epoch,
+      after.written ? undefined : snapshot,
+      timing,
+    );
+    await persistCheckoutLabelObservation(db, shopDomain, readback.slots);
+    if (errorCode) {
+      await markCheckoutLabelsResult(db, shopDomain, {
+        mode:
+          errorCode === "checkout_labels_confirmation_pending"
+            ? checkoutLabelsMode(readback.slots)
+            : "partial",
+        errorCode,
+        synced: false,
+      });
+      return {
+        ok: true as const,
+        labelsErrorCode: errorCode,
+        snapshot: readback,
+      };
+    }
+    await markCheckoutLabelsResult(db, shopDomain, {
+      mode: checkoutLabelsMode(snapshot.slots),
+      errorCode: null,
+      synced: true,
+    });
+    return { ok: true as const, labelsErrorCode: null, snapshot: readback };
+  } catch (error) {
+    const errorCode = checkoutLabelsError(error);
     await markCheckoutLabelsResult(db, shopDomain, {
       mode: "partial",
-      errorCode: after.errorCode,
-      synced: false,
-    });
-    return { ok: true as const, labelsErrorCode: after.errorCode, snapshot };
-  }
-  const { readback, errorCode } = await readbackAfterWrites(
-    admin,
-    db,
-    shopDomain,
-    rules,
-    epoch,
-    after.written ? undefined : snapshot,
-    timing,
-  );
-  await persistCheckoutLabelObservation(db, shopDomain, readback.slots);
-  if (errorCode) {
-    await markCheckoutLabelsResult(db, shopDomain, {
-      mode:
-        errorCode === "checkout_labels_confirmation_pending"
-          ? checkoutLabelsMode(readback.slots)
-          : "partial",
       errorCode,
       synced: false,
-    });
-    return {
-      ok: true as const,
-      labelsErrorCode: errorCode,
-      snapshot: readback,
-    };
+    }).catch(() => undefined);
+    return { ok: true as const, labelsErrorCode: errorCode, snapshot: null };
   }
-  await markCheckoutLabelsResult(db, shopDomain, {
-    mode: checkoutLabelsMode(snapshot.slots),
-    errorCode: null,
-    synced: true,
-  });
-  return { ok: true as const, labelsErrorCode: null, snapshot: readback };
 }
 
 // Subito dopo una scrittura Shopify può restituire ancora la traduzione precedente: una

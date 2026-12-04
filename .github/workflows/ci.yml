@@ -31,7 +31,6 @@ jobs:
       coverage_mode: ${{ steps.lane.outputs.coverage_mode }}
       dependency_review: ${{ steps.lane.outputs.dependency_review }}
       e2e: ${{ steps.lane.outputs.e2e }}
-      react_doctor: ${{ steps.lane.outputs.react_doctor }}
       mutation_matrix: ${{ steps.lane.outputs.mutation_matrix }}
       complete: ${{ steps.lane.outputs.complete }}
       reuse_ci: ${{ steps.reuse.outputs.reuse_ci }}

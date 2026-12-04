@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
 
 import { entitlementFor } from "../../app/billing/domain";
 import {
@@ -14,7 +14,12 @@ import {
 } from "../../app/billing/repository.server";
 import { reconcileBillingAccount as reconciler } from "../../app/reconcile-account.server";
 import { NESSUN_ADDEBITO, opzioni, abbonamento } from "../support/billing";
+import { resetDatabase } from "../support/database";
 import { insertShop, shopContext } from "../support/lifecycle";
+
+beforeEach(async () => {
+  await resetDatabase();
+});
 
 test("una sottoscrizione attiva diventa diritto fino a fine periodo", async () => {
   const shop = await insertShop("abbonato.example.myshopify.com");
@@ -183,13 +188,6 @@ test("la riconciliazione periodica predefinita legge Shopify e aggiorna il domin
             },
           }),
   };
-  await env.DB.prepare(
-    `UPDATE billing_accounts
-        SET is_test = COALESCE(is_test, 0), last_reconciled_at = '2026-09-23T10:00:00.000Z'
-      WHERE shop_id != (SELECT id FROM shops WHERE shop_domain = ?)`,
-  )
-    .bind(shop)
-    .run();
   // syncBillingAccount registra la riconciliazione con l'orologio reale: la ancoriamo al `now`
   // fisso del test, altrimenti il conto smette di essere scaduto col passare del tempo.
   await env.DB.prepare(
@@ -248,11 +246,6 @@ test("un rinnovo senza webhook aggiorna il metafield prima degli account ordinar
   }
   // Il rinnovo è stato riconciliato da poco ma resta dovuto; l'account ordinario è più vecchio.
   await env.DB.batch([
-    env.DB.prepare(
-      `UPDATE billing_accounts
-          SET is_test = COALESCE(is_test, 0), last_reconciled_at = '2026-09-22T12:00:00.000Z'
-        WHERE shop_id NOT IN (SELECT id FROM shops WHERE shop_domain IN (?, ?))`,
-    ).bind(shop, ordinary),
     env.DB.prepare(
       `UPDATE billing_accounts
           SET is_test = 1, last_reconciled_at = '2026-09-22T09:00:00.000Z',
@@ -357,10 +350,6 @@ test("uno store senza addebiti già tentato non precede un abbonato scaduto", as
          ) SELECT ?, id, 0, 'payload', ?, ? FROM shops WHERE shop_domain = ?`,
       ).bind(`offline_${domain}`, "2026-09-20", "2026-09-20", domain),
     ),
-    env.DB.prepare(
-      `UPDATE billing_accounts SET reconciliation_attempted_at = '2026-09-22T10:00:00.000Z'
-        WHERE shop_id NOT IN (SELECT id FROM shops WHERE shop_domain IN (?, ?))`,
-    ).bind(free, paying),
     // Il ciclo ha già tentato lo store senza addebiti: `is_test` resta NULL perché Shopify
     // non restituisce alcun addebito da cui ricavarlo.
     env.DB.prepare(
@@ -401,10 +390,6 @@ test("un diritto non scritto nel metafield viene ritentato dopo un'ora", async (
   const shop = await insertShop("diritto-non-scritto.example.myshopify.com");
   const timestamp = "2026-09-22T09:00:00.000Z";
   await env.DB.batch([
-    env.DB.prepare(
-      `UPDATE billing_accounts
-          SET is_test = COALESCE(is_test, 0), last_reconciled_at = '2026-09-22T12:00:00.000Z'`,
-    ),
     env.DB.prepare(
       `INSERT INTO billing_accounts (
          shop_id, entitlement_status, plan_kind, pricing_generation, is_test,
@@ -452,13 +437,6 @@ test("la riconciliazione periodica registra errori stabili senza concedere stato
        ) SELECT ?, id, 0, 'payload', ?, ? FROM shops WHERE shop_domain = ?`,
     ).bind("offline_fallita", timestamp, timestamp, shop),
   ]);
-  await env.DB.prepare(
-    `UPDATE billing_accounts
-        SET is_test = COALESCE(is_test, 0), last_reconciled_at = '2026-09-23T10:00:00.000Z'
-      WHERE shop_id != (SELECT id FROM shops WHERE shop_domain = ?)`,
-  )
-    .bind(shop)
-    .run();
   const now = new Date("2026-09-23T10:00:00.000Z");
   const adminForShop = async () => ({}) as never;
 
@@ -470,8 +448,11 @@ test("la riconciliazione periodica registra errori stabili senza concedere stato
     }),
   ).resolves.toMatchObject({ errorCode: "billing_reconciliation_retryable" });
   await env.DB.prepare(
-    "UPDATE billing_accounts SET reconciliation_attempted_at = '2026-09-19T00:00:00.000Z'",
-  ).run();
+    `UPDATE billing_accounts SET reconciliation_attempted_at = '2026-09-19T00:00:00.000Z'
+      WHERE shop_id = (SELECT id FROM shops WHERE shop_domain = ?)`,
+  )
+    .bind(shop)
+    .run();
   await expect(
     reconcileNextStaleBilling(env.DB, {
       now,
@@ -561,7 +542,7 @@ test.each(["EVERY_30_DAYS", "ANNUAL"] as const)(
         opzioni.timeZone,
       ),
     ).toBe(true);
-    await markOrdinaryCancellationConfirmed(env.DB, attivo.subscription.id);
+    await markOrdinaryCancellationConfirmed(env.DB, shop, attivo.subscription.id);
 
     const cancellato = {
       ...NESSUN_ADDEBITO,
@@ -631,7 +612,7 @@ test("un conto annuale scaduto per errore dopo la disdetta torna in chiusura", a
     opzioni.today,
     opzioni.timeZone,
   );
-  await markOrdinaryCancellationConfirmed(env.DB, attivo.subscription.id);
+  await markOrdinaryCancellationConfirmed(env.DB, shop, attivo.subscription.id);
   const pendingGid = `${attivo.subscription.id}-pending`;
   await env.DB.prepare(
     `UPDATE billing_accounts

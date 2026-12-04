@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFetcher } from "react-router";
 
+import { localizedError, type AppErrorCode } from "../../app-error";
 import { hasManagedField, type Rules } from "../../config";
 import { texts, type Locale } from "../../i18n";
 import { ORDER_NORMALIZATION_SCOPES } from "../../order-normalization/domain";
@@ -35,10 +36,11 @@ export function OrderFormattingSection({
   busy: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const copy = texts(locale).rules.orderFormatting;
+  const t = texts(locale);
+  const copy = t.rules.orderFormatting;
   const [scopeMissing, setScopeMissing] = useState(false);
   const [requesting, setRequesting] = useState(false);
-  const resume = useFetcher();
+  const resume = useFetcher<{ ok: boolean; errorCode?: AppErrorCode }>();
 
   useEffect(() => {
     if (!savedEnabled) return;
@@ -83,6 +85,11 @@ export function OrderFormattingSection({
     <div className="rules-layout__orders">
       <s-section heading={copy.heading}>
         <s-stack direction="block" gap="base">
+          {resume.data?.ok === false ? (
+            <s-banner tone="critical">
+              {localizedError(t.errors, resume.data.errorCode ?? "generic")}
+            </s-banner>
+          ) : null}
           {savedEnabled && scopeMissing ? (
             <s-banner tone="warning">
               {copy.scopeMissing}

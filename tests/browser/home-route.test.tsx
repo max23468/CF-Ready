@@ -326,6 +326,32 @@ describe("Home merchant", () => {
     expect(router.revalidator.revalidate).toHaveBeenCalledOnce();
   });
 
+  test("un clic durante la verifica iniziale viene accodato ed eseguito appena confermato", async () => {
+    const inactive = { ...paidActive, validationEnabled: false };
+    let resolveVerification!: (value: typeof inactive) => void;
+    const verificationPromise = new Promise<typeof inactive>((resolve) => {
+      resolveVerification = resolve;
+    });
+    router.loaderData = confirmedHome(inactive, verificationPromise);
+    const view = await mount(<HomePage />);
+    const activate = [...view.container.querySelectorAll("s-button")].find(
+      (button) => button.textContent === texts("it").home.activate,
+    );
+    if (!activate) throw new Error("attiva assente");
+
+    await click(activate);
+    expect(router.fetcher.submit).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveVerification(inactive);
+      await verificationPromise;
+    });
+    expect(router.fetcher.submit).toHaveBeenCalledWith(
+      { intent: "enable", source: "status" },
+      { method: "post" },
+    );
+  });
+
   test("il check-in apre l'assistenza senza dati fiscali; X e «Non mostrare più» lo chiudono", async () => {
     const onDismiss = vi.fn();
     const t = texts("it");

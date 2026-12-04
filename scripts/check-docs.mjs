@@ -83,9 +83,12 @@ export function checkDocs(repositoryRoot = root) {
       }
     }
 
-    for (const match of content.matchAll(/\bnpm run ([\w:-]+)/g)) {
-      if (!packageJson.scripts[match[1]]) {
-        errors.push(`${file}: script npm inesistente: ${match[1]}`);
+    const isHistorical = file === "CHANGELOG.md" || file.startsWith("docs/archive/");
+    if (!isHistorical) {
+      for (const match of content.matchAll(/\bnpm run ([\w:-]+)/g)) {
+        if (!packageJson.scripts[match[1]]) {
+          errors.push(`${file}: script npm inesistente: ${match[1]}`);
+        }
       }
     }
   }

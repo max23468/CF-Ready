@@ -59,10 +59,10 @@ export function useDeferredCheckoutLabels(saved: SavedLabels, reloadAfter: objec
   // loader, così revisione e stato restano allineati anche dopo un salvataggio. `reloadAfter`
   // forza una nuova lettura, per esempio dopo un conflitto di revisione al salvataggio.
   useEffect(() => {
-    if (saved.duplicateError || saved.labelScopesGranted !== null) return;
-    if (loadedFor.current === saved && (!reloadAfter || reloadedAfter.current === reloadAfter)) {
-      return;
-    }
+    const forcedReload = Boolean(reloadAfter && reloadedAfter.current !== reloadAfter);
+    if (saved.duplicateError) return;
+    if (saved.labelScopesGranted !== null && !forcedReload) return;
+    if (loadedFor.current === saved && !forcedReload) return;
     loadedFor.current = saved;
     reloadedAfter.current = reloadAfter;
     void fetcher.submit(loadRequest(saved.rules), { method: "post" });

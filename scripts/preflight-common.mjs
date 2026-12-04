@@ -55,7 +55,7 @@ export function sharesWorkerTopology(targets, expected) {
     consumer?.deadLetterQueue === expected.failureQueueName &&
     failureConsumer?.maxBatchSize === 1 &&
     failureConsumer?.maxRetries === 100 &&
-    failureConsumer?.deadLetterQueue === expected.queueName
+    !failureConsumer?.deadLetterQueue
   );
 }
 
@@ -93,14 +93,23 @@ export function verifyMigrationSafety(migrations, policy = { migrations: [] }) {
   }
 }
 
+function stripSqlComments(sql) {
+  return sql.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/--[^\n]*/g, "");
+}
+
 function destructiveMigration(sql) {
-  const migrationStatements = sql.replace(
+  const withoutComments = stripSqlComments(sql);
+  const migrationStatements = withoutComments.replace(
     /^\s*CREATE\s+(?:TEMP(?:ORARY)?\s+)?TRIGGER\b[\s\S]*?^\s*END\s*;\s*$/gim,
     "",
   );
-  return /\bDROP\s+(?:TABLE|COLUMN)\b|\bALTER\s+TABLE\b[\s\S]*\bRENAME\b|\bDELETE\s+FROM\b/i.test(
-    migrationStatements,
-  );
+  return migrationStatements
+    .split(";")
+    .some((statement) =>
+      /\bDROP\s+(?:TABLE|COLUMN)\b|\bALTER\s+TABLE\b[\s\S]*\bRENAME\b|\bDELETE\s+FROM\b/i.test(
+        statement,
+      ),
+    );
 }
 
 function isCompatibleTableRebuild(sql) {

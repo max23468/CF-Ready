@@ -241,9 +241,12 @@ Precedenza del diritto, dal più forte:
 
 Alla scadenza non serve un job: la Function confronta la data locale e si spegne
 da sola. Se Shopify non è raggiungibile (`billing_read_failed`) la cache D1 resta
-informativa per la UI, il metafield riceve `none` e la Validation resta
-fail-open. Shopify non espone l'inizio del ciclo: `current_period_start` resta
-vuota e un valore dedotto non viene scritto come osservato.
+informativa per la UI, l'entitlement già scritto nel metafield non viene azzerato
+(per non spegnere il checkout ai clienti paganti durante un errore temporaneo) e
+le nuove attivazioni falliscono chiuse. Poiché Shopify non espone direttamente
+l'inizio del ciclo, `current_period_start` viene dedotto da `currentPeriodEnd`
+sottraendo la durata del ciclo (`billingCycleStart` in `app/billing/domain.ts`)
+per la riconciliazione delle vendite Partner.
 
 ## Passaggio a “Pagamento unico”
 
@@ -411,7 +414,7 @@ Snapshot ufficiale verificato il 9 settembre 2026:
 - imposte ed eventuali oneri regolamentari restano separati.
 
 Il Control Center usa questi tassi come snapshot nominato (`SHOPIFY_APP_FEES` in
-`app/plans.server.ts`) per mostrare il valore dopo le fee dei soli abbonamenti
+`app/owner-control/queries.server.ts`) per mostrare il valore dopo le fee dei soli abbonamenti
 ricorrenti attivi; i netti Telegram sottraggono anche lo 0,5% Hyperwallet
 (D-194). I tassi vanno
 ricontrollati prima di ogni loro modifica e quando cambia la fascia applicabile

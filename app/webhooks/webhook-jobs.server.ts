@@ -102,7 +102,8 @@ export const TOPIC_HANDLERS = new Map<string, TopicHandler>([
       const session = await findOfflineSession(shop);
       if (!session || !currentScopes) return;
       session.scope = currentScopes.join(",");
-      await sessionStorage.storeSession(session);
+      // Non riattiva lo store né ricrea una sessione cancellata da una disinstallazione concorrente.
+      if (!(await sessionStorage.storeRenewedSession(session))) return;
       await recordCurrentScopes(db, shop, currentScopes);
     },
   ],

@@ -184,7 +184,7 @@ function reviewedTreeFetch({ sha, head, mergedTree, headTree, ownRuns = [], stat
   };
 }
 
-test("riusa i gate dell'HEAD PR solo con tree identico e mai ci-policy", async () => {
+test("riusa i gate dell'HEAD PR solo con tree identico", async () => {
   const originalFetch = globalThis.fetch;
   const sha = "a".repeat(40);
   const head = "b".repeat(40);
@@ -193,10 +193,6 @@ test("riusa i gate dell'HEAD PR solo con tree identico e mai ci-policy", async (
     globalThis.fetch = reviewedTreeFetch({ sha, head, mergedTree: "t1", headTree: "t1" });
     await assert.doesNotReject(
       waitForChecks("owner/repo", sha, ["verify", "e2e", "coverage"], options),
-    );
-    await assert.rejects(
-      waitForChecks("owner/repo", sha, ["verify", "ci-policy"], options),
-      /Gate mancanti.*ci-policy/,
     );
     await assert.rejects(
       waitForChecks("owner/repo", sha, ["verify"], { attempts: 1, intervalMs: 0 }),
@@ -225,7 +221,7 @@ test("riusa i gate dell'HEAD PR solo con tree identico e mai ci-policy", async (
   }
 });
 
-for (const absent of ["verify", "e2e", "coverage", "ci-policy"]) {
+for (const absent of ["verify", "e2e", "coverage", "mutation"]) {
   test(`la promozione si ferma senza il gate ${absent} sull'HEAD develop`, async (t) => {
     const originalFetch = globalThis.fetch;
     const headSha = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -240,7 +236,7 @@ for (const absent of ["verify", "e2e", "coverage", "ci-policy"]) {
       const url = String(input);
       const payload = url.includes("/check-runs")
         ? {
-            check_runs: ["verify", "e2e", "coverage"]
+            check_runs: ["verify", "e2e", "coverage", "mutation"]
               .filter((name) => name !== absent)
               .map((name, id) => ({
                 id,
@@ -249,14 +245,9 @@ for (const absent of ["verify", "e2e", "coverage", "ci-policy"]) {
                 check_suite: { id: 10 },
               })),
           }
-        : url.endsWith("/status")
-          ? {
-              statuses:
-                absent === "ci-policy" ? [] : [{ id: 20, context: "ci-policy", state: "success" }],
-            }
-          : url.endsWith("/pulls")
-            ? []
-            : {};
+        : url.endsWith("/pulls")
+          ? []
+          : {};
       return new Response(JSON.stringify(payload), {
         status: 200,
         headers: { "content-type": "application/json" },

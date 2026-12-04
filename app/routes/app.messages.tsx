@@ -286,7 +286,7 @@ function MessagesEditor({
                       const invalid =
                         focusedField === name
                           ? undefined
-                          : value.length > MESSAGE_MAX_LENGTH
+                          : value.trim().length > MESSAGE_MAX_LENGTH
                             ? t.messages.tooLong
                             : rejected || (visitedFields.has(name) && !value.trim())
                               ? t.messages.empty

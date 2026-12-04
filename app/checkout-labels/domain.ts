@@ -309,6 +309,24 @@ export function checkoutLabelValuesMatch(left: string | null, right: string | nu
   return left.toLowerCase() === right.toLowerCase();
 }
 
+export function checkoutLabelSatisfiesProposed(slot: CheckoutLabelSlot, rules: Rules) {
+  const proposed = proposedLabelForSlot(slot, rules);
+  if (proposed === null) return true;
+  const observed = observedLabelForSlot(slot);
+  if (checkoutLabelValuesMatch(proposed, observed)) return true;
+  if (!observed || (slot.name !== "taxCode" && slot.name !== "pec")) return false;
+  if (rules[slot.name] !== "required_validated") return false;
+  // Per i campi obbligatori il merchant può scegliere diciture chiare come «Codice fiscale (obbligatorio)»
+  // consigliate dalla guida: basta che l'etichetta non dichiari il campo come facoltativo/opzionale.
+  const withoutNegatedOptional = normalizeLabel(observed).replace(
+    /\b(non (?:opzionale|facoltativ[oa])|not optional)\b/g,
+    "",
+  );
+  return !/\b(opzionale|facoltativ[oa]|optional|non obbligatori[oa]|not required)\b/.test(
+    withoutNegatedOptional,
+  );
+}
+
 export async function checkoutLabelsRevision(snapshot: Omit<CheckoutLabelsSnapshot, "revision">) {
   const value = JSON.stringify({
     locales: snapshot.locales,

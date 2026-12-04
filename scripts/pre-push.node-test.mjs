@@ -6,14 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import {
-  BUDGET_MS,
-  changedFiles,
-  main,
-  run,
-  selectChecks,
-  verifiedByLocalGate,
-} from "./pre-push.mjs";
+import { changedFiles, main, run, selectChecks, verifiedByLocalGate } from "./pre-push.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 
@@ -33,7 +26,7 @@ test("il pre-push controlla solo ciò che il diff può rompere, con i tipi prima
   ]);
 });
 
-test("un controllo rosso o il budget superato fermano il push", async () => {
+test("un controllo rosso ferma il push, un controllo verde lento no", async () => {
   const messages = [];
   const options = (statuses, elapsed, executed = []) => {
     let clock = 0;
@@ -60,8 +53,8 @@ test("un controllo rosso o il budget superato fermano il push", async () => {
   const stopped = [];
   assert.equal(await main(options([1], 1_000, stopped)), 1);
   assert.deepEqual(stopped, ["npm run"]);
-  assert.equal(await main(options([0, 0, 0, 0], BUDGET_MS + 1)), 1);
-  assert.match(messages.pop(), /oltre il budget: 9001 ms su 9000 ms/);
+  assert.equal(await main(options([0, 0, 0, 0], 15_000)), 0);
+  assert.match(messages.pop(), /^pre-push verde in 15000 ms\.$/);
   assert.equal(await main({ env: { CI: "true" }, files: () => assert.fail() }), 0);
   const skipped = { env: {}, verified: () => true, files: () => assert.fail() };
   assert.equal(await main({ ...skipped, log: (message) => messages.push(message) }), 0);

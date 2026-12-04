@@ -16,7 +16,6 @@ const cleanInfoLines = (output) =>
     .filter(Boolean);
 
 export function verifyShopifyInfoResult({ config, configName, output, status }) {
-  if (status === 0) return false;
   if (!Number.isInteger(status)) {
     throw new Error("Shopify CLI non ha completato la lettura dell'identità dell'app.");
   }
@@ -41,7 +40,7 @@ export function verifyShopifyInfoResult({ config, configName, output, status }) 
   ) {
     throw new Error("Shopify CLI non ha confermato l'identità configurata dell'app.");
   }
-  return true;
+  return status !== 0;
 }
 
 export function verifyAuthenticatedVersionsResult({ output, status }) {

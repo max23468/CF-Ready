@@ -20,7 +20,8 @@ export const it = {
     goHome: "Vai alla Home",
     activeHeading: "CF Ready è attivo",
     trialActive: (date: string) => `Prova gratuita fino al ${date}.`,
-    expired: "La prova è terminata. Scegli un piano per riattivare il controllo.",
+    expired:
+      "I controlli al checkout sono in pausa. Scegli un piano per riattivarli con le tue impostazioni salvate.",
     confirmed: (date: string) =>
       `Abbonamento confermato. Il primo addebito è previsto dal ${date}.`,
     onboardingTrial: (date: string) =>
@@ -167,7 +168,7 @@ export const it = {
       heading: "Ordini degli ultimi 30 giorni",
       taxCode: "Con Codice Fiscale",
       pec: "Con PEC",
-      atLeast: (value: string) => `Oltre ${value}`,
+      atLeast: (value: string) => `Almeno ${value}`,
       noScope:
         "Consenti la lettura degli ordini per vedere quanti contengono Codice Fiscale e PEC.",
       grant: "Consenti la lettura degli ordini",
@@ -215,7 +216,7 @@ export const it = {
     planBody:
       "La prova gratuita dura 14 giorni, non richiede una carta e inizia solo quando la avvii.",
     planBodyLapsed:
-      "La prova è terminata. Scegli un piano per far valere di nuovo le regole nel checkout; configurazione e messaggi restano salvati.",
+      "I controlli al checkout sono in pausa. Scegli un piano per far valere di nuovo le regole nel checkout; configurazione e messaggi restano salvati.",
     startTrial: "Avvia la prova gratuita",
     labelsTitle: "Controlla le etichette del checkout",
     labelsBody:
@@ -249,7 +250,7 @@ export const it = {
     step4SeePlans: "Confronta i piani",
     step4TrialActive: "La prova è attiva.",
     step4PlanActive: "Il piano è attivo.",
-    step4Suspended: "Controllo sospeso. La prova è terminata.",
+    step4Suspended: "Controllo sospeso. Scegli un piano per riattivare le regole.",
     reviewStep4Body: "Il controllo è già attivo nel checkout.",
     activate: "Attiva nel checkout",
     finishWithout: "Torna alla Home senza attivare",
@@ -596,6 +597,8 @@ export const it = {
       label: "Campi facoltativi nei checkout B2B",
       details:
         "Per chi acquista con un account aziendale Shopify. CF Ready controlla i campi compilati.",
+      on: "Attivo",
+      off: "Disattivato",
     },
     orderFormatting: {
       heading: "Codice Fiscale e PEC uniformati negli ordini",

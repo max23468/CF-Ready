@@ -30,7 +30,7 @@ export const SECTION_STORE = "🏪 Store";
 export const SECTION_OPERATIONAL = "⚙️ Stato operativo";
 export const SECTION_BILLING = "💳 Billing";
 export const SECTION_TRIAL = "🧪 Prova";
-const TABLE_SECTION_HEADING = /^(🏪|⚙️|💳|🧪|🎯) /;
+const TABLE_SECTION_HEADING = /^(🏪|⚙️|💳|🧪|🎯|💬) /;
 const FOOTER_PREFIX = "🕒 ";
 export const STORE_NAME_LABEL = "Nome";
 export const STORE_URL_LABEL = "URL";
@@ -59,7 +59,6 @@ export function parseNotificationBody(body: string) {
   }> = [];
   let footer = "";
 
-  // Stryker disable next-line StringLiteral: split("") fa cadere il pool Worker prima delle asserzioni che verificano il protocollo a righe.
   for (const line of body.split("\n")) {
     if (!line) continue;
     if (line.startsWith(FOOTER_PREFIX)) {

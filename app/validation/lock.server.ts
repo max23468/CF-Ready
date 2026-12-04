@@ -18,7 +18,6 @@ export async function withValidationLock<T>(
   const heartbeat = startValidationLockHeartbeat(db, shopDomain, lockToken);
 
   try {
-    if (!(await heartbeat.isHeld())) return { acquired: false };
     return { acquired: true, result: await operation(heartbeat) };
   } finally {
     await heartbeat.stop();

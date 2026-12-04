@@ -9,7 +9,7 @@ import type {
 import { data, useFetcher, useLoaderData, useLocation, useNavigate } from "react-router";
 
 import { authenticateAdmin, authenticateAdminTimed } from "../admin-auth.server";
-import { localizedError } from "../app-error";
+import { localizedError, type AppErrorCode } from "../app-error";
 import { APP_ROUTES, RULES_SIMULATOR_ANCHOR, TAX_CODE_LABEL_FAQ_ANCHOR } from "../app-routes";
 import {
   CHECKOUT_LABEL_OPTIONAL_SCOPES,
@@ -97,10 +97,11 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
       const db = context.get(databaseContext);
       const scopeDetails = await queryScopesOrNull(scopes);
       const labelsGranted = hasGrantedScopes(CHECKOUT_LABEL_OPTIONAL_SCOPES, scopeDetails?.granted);
+      let labelsErrorCode: AppErrorCode | null = null;
       if (labelsGranted) {
         const labels = await loadCheckoutLabels(admin, db, session.shop, config.rules);
         if (!labels.available) {
-          return { ok: false as const, errorCode: labels.errorCode };
+          labelsErrorCode = labels.errorCode;
         }
       }
       const labelState = await readCheckoutLabelState(db, session.shop);
@@ -111,7 +112,7 @@ export const action = async ({ request, context }: ActionFunctionArgs) => {
           timeZone: state.timeZone,
           enabled: state.validationEnabled,
           entitled: state.entitlement.kind !== "none",
-          errorCode: state.errorCode,
+          errorCode: state.errorCode ?? labelsErrorCode,
           configured: hasManagedField(config.rules),
           checkoutLabelsStatus: labelsGranted
             ? checkoutLabelsStatus(labelState)
@@ -205,8 +206,8 @@ export default function Guide() {
               "aliases" in entry ? entry.aliases : "",
               ...("steps" in entry && Array.isArray(entry.steps) ? entry.steps : []),
             ].join(" ");
-            const words = new Set(searchableFaqText(content).split(" "));
-            return terms.every((term) => words.has(term));
+            const normalized = searchableFaqText(content);
+            return terms.every((term) => faqMatchesTerm(normalized, term));
           }),
         }))
         .filter((group) => group.entries.length > 0)
@@ -477,6 +478,10 @@ function ValidationDiagnosis({
       </div>
     </s-section>
   );
+}
+
+function faqMatchesTerm(text: string, term: string): boolean {
+  return text.includes(term);
 }
 
 function diagnosisErrorCode(

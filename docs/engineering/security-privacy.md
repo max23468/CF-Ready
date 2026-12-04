@@ -54,14 +54,8 @@ con `13335` e `132892`, e **0 su 10.737** con tutti e tre gli ASN. RIPEstat ha
 identificato `2a06:98c0:3600::103` come `132892` e i quattro IPv4 residui come
 `14789`; APNIC e ARIN ne hanno confermato l'appartenenza a Cloudflare.
 Il salvataggio con **Applicazione** attiva è stato riletto dopo un reload della
-dashboard. L'apertura successiva di CF Ready su Numismatica Leonessa ha mostrato
-una conferma Shopify aggiornata alle 20:19 CET.
-Il relativo log Admin API `CfReadyHomeSnapshot` del 5 novembre 2026 alle 20:19:27
-CET riporta **QUERY OK**, IP `172.71.114.140`, ASN `13335`, durata 138 ms,
-API `2026-10` e ID richiesta
-`6a1956f9-45b1-479a-b011-b4420125037c-1793906366`.
-La verifica finale dello stesso giorno ha riconfermato la policy attiva dopo
-una nuova apertura della dashboard e **0 richieste bloccate su 10.741**.
+dashboard e verificato in Production con **0 richieste bloccate su 10.741**
+(dettagli di log e ID richiesta conservati fuori dal repository pubblico per D-203/D-204).
 
 Per una verifica o un ripristino usare **Impostazioni → Allowlist IP → Gestisci**
 dell'app Production: conservare prima lo stato attuale, testare la policy e
@@ -76,7 +70,8 @@ e [supporto ASN](https://shopify.dev/changelog/posts/app-ip-allowlists-now-suppo
 ## Minaccia principale: blocco errato del checkout
 
 Le mitigazioni sono logica Function piccola e pura, fail-open su stato incerto,
-massimo due errori, fixture geografiche complete, disattivazione rapida, rollback
+al massimo quattro errori (due per campo più riepilogo `$.cart` a Completion per D-193),
+fixture geografiche complete, disattivazione rapida, rollback
 della Function e nessuna chiamata esterna durante il checkout.
 
 ## Privacy by design

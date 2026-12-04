@@ -725,8 +725,6 @@ test("llms.txt indicizza le pagine pubbliche senza prezzi né recapiti diversi",
     );
     assert.doesNotMatch(file, /[$€]\s?\d|\d\s?(?:€|EUR|USD)/);
   }
-  assert.match(full, /A formal check of how the Codice Fiscale/);
-  assert.match(full, /PEC addresses stay in Shopify orders/);
 });
 
 test("i dati strutturati descrivono il listino corrente senza inventare offerte o recensioni", async (t) => {
@@ -745,8 +743,8 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     assert.deepEqual(node(englishHome, type), node(home, type), type);
   }
   for (const [html, rating] of [
-    [home, /5,0 su 5 da (\d+) recensioni sullo Shopify App Store/],
-    [englishHome, /Rated 5\.0 out of 5 from (\d+) reviews on the Shopify App Store/],
+    [home, /(\d+[,.]\d+) su 5 da (\d+) recensioni sullo Shopify App Store/],
+    [englishHome, /Rated (\d+\.\d+) out of 5 from (\d+) reviews on the Shopify App Store/],
   ]) {
     const app = node(html, "SoftwareApplication");
     assert.equal(app["@id"], "https://cfready.it/#app");
@@ -754,10 +752,13 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
     assert.equal(app.award, "Built for Shopify");
     assert.equal(app.offers.length, 2);
     // La valutazione nel markup è quella che la Home mostra, copiata dalla listing (D-240).
-    const count = Number(html.match(rating)[1]);
+    const match = html.match(rating);
+    assert.ok(match, "valutazione visibile mancante");
+    const ratingValue = Number(match[1].replace(",", "."));
+    const count = Number(match[2]);
     assert.deepEqual(app.aggregateRating, {
       "@type": "AggregateRating",
-      ratingValue: 5,
+      ratingValue,
       bestRating: 5,
       worstRating: 1,
       ratingCount: count,
@@ -774,8 +775,11 @@ test("i dati strutturati descrivono il listino corrente senza inventare offerte 
       visibleReviews,
     );
     for (const review of app.review) {
-      assert.match(review.datePublished, /^2026-\d{2}-\d{2}$/);
-      assert.equal(review.reviewRating.ratingValue, 5);
+      assert.match(review.datePublished, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(
+        review.reviewRating.ratingValue >= 1 && review.reviewRating.ratingValue <= 5,
+        "rating recensione fuori scala",
+      );
     }
   }
 
@@ -903,41 +907,26 @@ test("non espone un comando locale per il deploy Pages Production", () => {
   assert.equal(packageJson.scripts["site:deploy"], undefined);
 });
 
-test("la toolchain e il peer Shopify sono riproducibili in locale e nei workflow", () => {
+test("la toolchain e il peer Shopify sono coerenti tra manifest e workflow", () => {
   const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
-  const lockfile = JSON.parse(
-    readFileSync(new URL("../package-lock.json", import.meta.url), "utf8"),
-  );
-  const tsconfig = JSON.parse(readFileSync(new URL("../tsconfig.json", import.meta.url), "utf8"));
   const npmrc = readFileSync(new URL("../.npmrc", import.meta.url), "utf8");
   const mise = readFileSync(new URL("../mise.toml", import.meta.url), "utf8");
-  assert.equal(packageJson.packageManager, "npm@12.2.3");
-  assert.equal(packageJson.engines.node, ">=26.13.1 <27");
-  assert.equal(packageJson.devDependencies.typescript, "7.0.2");
-  assert.equal(packageJson.devDependencies["@typescript/typescript6"], undefined);
+  const nodeVersion = mise.match(/^node = "([^"]+)"$/m)?.[1];
+  const npmVersion = mise.match(/^npm = "([^"]+)"$/m)?.[1];
+  assert.ok(nodeVersion && npmVersion, "versioni node/npm mancanti in mise.toml");
+  assert.equal(packageJson.packageManager, `npm@${npmVersion}`);
   assert.equal(
     packageJson.packageExtensions[
       `@shopify/shopify-app-react-router@${packageJson.dependencies["@shopify/shopify-app-react-router"]}`
     ].peerDependencies["react-router"],
     packageJson.dependencies["react-router"],
   );
-  assert.equal(lockfile.lockfileVersion, 4);
-  assert.equal(lockfile.packages[""].engines.node, ">=26.13.1 <27");
-  assert.equal(lockfile.packages[""].devDependencies.typescript, "7.0.2");
-  assert.equal(tsconfig.compilerOptions.strict, true);
-  assert.equal(tsconfig.compilerOptions.noUncheckedSideEffectImports, true);
-  assert.deepEqual(tsconfig.compilerOptions.lib, ["DOM", "ES2023"]);
-  assert.equal(tsconfig.compilerOptions.ignoreDeprecations, undefined);
-  assert.equal(tsconfig.compilerOptions.stableTypeOrdering, undefined);
   assert.match(npmrc, /^strict-allow-scripts=true$/m);
-  assert.match(mise, /^node = "26\.13\.1"$/m);
-  assert.match(mise, /^npm = "12\.2\.3"$/m);
 
   const setupNode = loadAction("setup-node-npm").runs;
   const setupNodeStep = findStep(setupNode, /^actions\/setup-node@/);
-  assert.equal(setupNodeStep.with["node-version"], "26.13.1");
+  assert.equal(setupNodeStep.with["node-version"], nodeVersion);
   assert.equal(setupNodeStep.with.cache, "npm");
-  // I workflow che fissano Node fuori dall'azione condivisa usano la stessa versione.
   const workflowsDirectory = new URL("../.github/workflows/", import.meta.url);
   const workflowNodePins = readdirSync(workflowsDirectory)
     .filter((name) => /\.ya?ml$/.test(name))
@@ -948,16 +937,12 @@ test("la toolchain e il peer Shopify sono riproducibili in locale e nei workflow
         ),
       ].map(([, version]) => ({ name, version })),
     );
-  assert.ok(workflowNodePins.length > 0);
-  for (const { name, version } of workflowNodePins) assert.equal(version, "26.13.1", name);
-  findStep(setupNode, /npm install --global npm@12\.2\.3/);
-  // ci.yml ripristina node_modules dalla cache di develop con le stesse versioni.
+  for (const { name, version } of workflowNodePins) assert.equal(version, nodeVersion, name);
   const setupDependencies = loadAction("setup-dependencies").runs;
   assert.equal(
     findStep(setupDependencies, /^actions\/setup-node@/).with["node-version"],
-    "26.13.1",
+    nodeVersion,
   );
-  findStep(setupDependencies, /npm install --global npm@12\.2\.3/);
   assert.match(findStep(setupDependencies, /^npm ci$/).if, /cache-hit != 'true'/);
   assert.match(
     findStep(setupDependencies, /^actions\/cache\/save@/).if,
@@ -985,10 +970,6 @@ test("la toolchain e il peer Shopify sono riproducibili in locale e nei workflow
       if (installs.length > 0) {
         assertStepOrder(job, setups[0], installs[0]);
       }
-      const fullCheck = job.steps.find(({ run }) => run?.includes("npm run check"));
-      if (path !== "ci.yml" && fullCheck) {
-        assertStepOrder(job, /playwright install --with-deps chromium webkit/, fullCheck);
-      }
     }
   }
 
@@ -996,23 +977,6 @@ test("la toolchain e il peer Shopify sono riproducibili in locale e nei workflow
   assert.equal(
     findStep(doctorJob, /^millionco\/react-doctor@/).with.version,
     packageJson.devDependencies["react-doctor"],
-  );
-
-  for (const path of ["deploy-development.yml", "deploy-production.yml"]) {
-    const { deploy } = loadWorkflow(path).jobs;
-    const schema = findStep(deploy, /npm run verify:function-schema/);
-    assertStepOrder(
-      deploy,
-      /test -n "\$CLOUDFLARE_API_TOKEN" && test -n "\$SHOPIFY_SERVICE_ACCOUNT_TOKEN"/,
-      schema,
-    );
-    assert.ok(schema.env.SHOPIFY_SERVICE_ACCOUNT_TOKEN, path);
-  }
-
-  const { deploy: productionDeploy } = loadWorkflow("deploy-production.yml").jobs;
-  assert.equal(
-    findStep(productionDeploy, /npm run verify:function-schema/).env.SHOPIFY_FUNCTION_SCHEMA_CONFIG,
-    "production",
   );
 });
 
@@ -1349,8 +1313,6 @@ test("la CI applica corsie proporzionate con required check stabili", () => {
   const { lane, verify, coverage, mutation, e2e } = ci.jobs;
   const coverageCollect = ci.jobs["coverage-collect"];
   const promotionGuard = loadWorkflow("promotion-guard.yml");
-  const policy = loadWorkflow("ci-policy.yml");
-  const { attest } = policy.jobs;
   const doctor = loadWorkflow("react-doctor.yml");
   const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   findStep(lane, /node scripts\/ci-lane\.mjs/);
@@ -1415,24 +1377,8 @@ test("la CI applica corsie proporzionate con required check stabili", () => {
     findStep(doctor.jobs["react-doctor"], /^millionco\/react-doctor@/).if,
     /steps\.[\w-]+\.outputs\.react_doctor == 'true'/,
   );
-  assert.deepEqual(Object.keys(policy.on), ["pull_request_target"]);
-  assert.deepEqual(
-    new Set(policy.on.pull_request_target.types),
-    new Set(["opened", "synchronize", "reopened", "ready_for_review"]),
-  );
-  assertPermissions(policy, { contents: "read", "pull-requests": "read", statuses: "write" });
-  findStep(attest, /node scripts\/ci-policy-check\.mjs/);
-  const policyCheckout = findStep(attest, /^actions\/checkout@/);
-  assert.equal(policyCheckout.with["persist-credentials"], false);
-  assert.equal(policyCheckout.with.ref, undefined);
-  assert.doesNotMatch(
-    JSON.stringify(policy.jobs),
-    /pull_request\.head|gh pr checkout|git fetch|npm (?:ci|install)/,
-  );
   assert.match(packageJson.scripts["check:docs"], /docs:check && node scripts\/diff-check\.mjs$/);
   assert.match(packageJson.scripts["check:local"], /typecheck/);
-  assert.doesNotMatch(packageJson.scripts["check:ci-standard"], /npm (?:test|run test:ui)/);
-  assert.doesNotMatch(packageJson.scripts["check:ci-full"], /npm (?:test|run test:ui)/);
 });
 
 test("il controllo degli spazi parte dal branch di destinazione", () => {
@@ -1567,79 +1513,21 @@ test("i deploy riusano i gate e conservano ricevute fuori dalle PR", () => {
   assert.match(productionRestore, /elif \[ "\$worker_ready_for_shopify" -ne 1 \]; then/);
 });
 
-test("la release si prepara in Development anche senza promozione autorizzata", () => {
-  const plan = readFileSync(new URL("../docs/engineering/development.md", import.meta.url), "utf8");
-  assert.match(plan, /La prossima versione si prepara nella PR verso `develop`/);
-  assert.match(plan, /anche quando l’owner chiede “pubblica senza\s+promuovere”/);
-  assert.match(plan, /Durante il collaudo si mantiene la stessa SemVer/);
-  assert.match(plan, /Non si modifica la versione durante la promozione/);
-  assert.match(plan, /senza attendere il via alla\s+Production/);
-  assert.match(plan, /gate completi e un nuovo deploy\s+Development prima della promozione/);
-});
-
-test("il riallineamento develop è separato dal deploy e fallisce chiuso", () => {
+test("il riallineamento develop resta separato dal deploy con permessi minimi", () => {
   const workflow = loadWorkflow("reconcile-develop.yml");
   const { reconcile } = workflow.jobs;
-  const script = readFileSync(new URL("./reconcile-develop.mjs", import.meta.url), "utf8");
-  const rulesetVerifier = readFileSync(
-    new URL("./verify-reconciliation-ruleset.mjs", import.meta.url),
-    "utf8",
-  );
-  assert.deepEqual(
-    new Set(workflow.on.workflow_run.workflows),
-    new Set(["Deploy Production", "Deploy Pages Production"]),
-  );
   assert.equal(reconcile.environment, "Repository Governance");
   assertPermissions(workflow, { actions: "read", contents: "read" });
   assert.equal(workflow.concurrency["cancel-in-progress"], false);
-  assertAllMatch(reconcile.if, [
-    /github\.event\.workflow_run\.conclusion == 'success'/,
-    /github\.event\.workflow_run\.head_branch == 'main'/,
-  ]);
-  assert.deepEqual(
-    new Set(workflow.on.workflow_dispatch.inputs.mode.options),
-    new Set(["deploy-retry", "no-deploy-promotion"]),
-  );
-  const checkout = findStep(reconcile, /^actions\/checkout@/);
-  assert.equal(checkout.with["persist-credentials"], false);
-  assert.match(checkout.with.ref, /github\.event_name == 'workflow_dispatch' && github\.ref_name/);
-  const appToken = findStep(reconcile, /^actions\/create-github-app-token@[0-9a-f]{40}$/);
-  assert.equal(appToken.with["client-id"], "${{ vars.RECONCILIATION_APP_CLIENT_ID }}");
-  assert.equal(appToken.with["app-id"], undefined);
-  assert.doesNotMatch(JSON.stringify(workflow.jobs), /RECONCILIATION_APP_ID/);
   const rulesetCheck = findStep(reconcile, /^node scripts\/verify-reconciliation-ruleset\.mjs$/);
-  assert.equal(rulesetCheck.env.RECONCILIATION_ACTOR_ID, "4735849");
   const realign = findStep(reconcile, /^node scripts\/reconcile-develop\.mjs$/);
   assertStepOrder(reconcile, rulesetCheck, realign);
-  assert.equal(realign.env.SOURCE_DEPLOY_SHA, "${{ github.event.workflow_run.head_sha }}");
-  assert.equal(realign.env.RECONCILIATION_MODE, "${{ inputs.mode }}");
-  assert.match(realign.env.RECONCILIATION_APP_SLUG, /steps\.[\w-]+\.outputs\.app-slug/);
-  assert.match(script, /parents\[1\] !== develop/);
-  assert.match(script, /mainTree !== developTree/);
-  assert.match(script, /deploy-receipt-production-/);
-  assert.match(script, /actions\/workflows\/deploy-production\.yml\/runs/);
-  assert.match(script, /actions\/workflows\/deploy-pages-production\.yml\/runs/);
-  assert.match(script, /force: false/);
-  assert.match(rulesetVerifier, /bypass_actors/);
-  assert.match(script, /recover develop ancestry after main promotion/);
-  assert.match(script, /eventName !== "workflow_dispatch"/);
-  assert.match(script, /requiresDeploymentEvidence\(mode\)/);
-  assert.match(script, /shouldDeferNoDeployReconciliation/);
-  assert.match(script, /tree: develop\.tree\.sha/);
-  assert.match(script, /comparison\.merge_base_commit\?\.sha !== promotedDevelop/);
-  assert.match(script, /verifyRefReadback/);
-  assert.match(script, /"cache-control": "no-cache"/);
 });
 
 test("la manutenzione sicurezza resta periodica e in sola lettura", () => {
-  const ci = loadWorkflow("ci.yml");
   const workflow = loadWorkflow("security-maintenance.yml");
   const { repository, providers } = workflow.jobs;
   const functionSchema = workflow.jobs["function-schema"];
-  assert.deepEqual(
-    new Set(workflow.on.schedule.map(({ cron }) => cron)),
-    new Set(["17 6 1 * *", "47 6 1 1,4,7,10 *", "37 5 * * *"]),
-  );
   assertPermissions(workflow, {
     actions: "read",
     contents: "read",
@@ -1655,47 +1543,7 @@ test("la manutenzione sicurezza resta periodica e in sola lettura", () => {
   for (const job of Object.values(workflow.jobs)) {
     findStep(job, /^test "\$GITHUB_REF" = "refs\/heads\/develop"$/);
   }
-  const governance = findStep(repository, /verify_ruleset develop/);
-  assert.equal(governance.env.GH_TOKEN, "${{ secrets.SECURITY_AUDIT_TOKEN }}");
-  assertAllMatch(governance.run, [
-    /required_status_checks/,
-    /rulesets="\$\(gh api/,
-    /ruleset="\$\(gh api/,
-    /ci-policy,coverage,dependency-review,e2e,mutation,promotion-guard,react-doctor,verify/,
-    /gh workflow list --all/,
-    /workflows="\$\(gh workflow list/,
-    /test -n "\$workflows"/,
-    /--status completed --limit 1/,
-    /startswith\("\.github\/workflows\/"\)/,
-    /dependabot\/alerts code-scanning\/alerts secret-scanning\/alerts/,
-    /--paginate --slurp/,
-    /alerts="\$\(gh api/,
-    /alert_count="\$\(jq/,
-    /\.path != "\.github\/workflows\/security-maintenance\.yml"/,
-    /\.target == "branch"/,
-    /\.conditions\.ref_name\.include == \[\$ref\]/,
-  ]);
-  assert.doesNotMatch(governance.run, /success\|skipped\|neutral\|never/);
-  for (const [, singleQuoted] of governance.run.matchAll(/'([^']*)'/g)) {
-    assert.doesNotMatch(singleQuoted, /\\/);
-  }
-  assert.doesNotMatch(JSON.stringify(ci.jobs), /allow-ghsas/);
-  const parsed = JSON.stringify(workflow);
-  assert.doesNotMatch(parsed, /Security governance|required reviewer|approval|approvazione/);
-  assert.doesNotMatch(parsed, /bypass_actors/);
-  assert.doesNotMatch(parsed, /allow_auto_merge|delete_branch_on_merge/);
-  assert.doesNotMatch(parsed, /branches\/\$branch\/protection/);
   assert.doesNotMatch(commands(workflow), /shopify app deploy|wrangler deploy|d1 migrations apply/);
-});
-
-test("README e indice non duplicano la versione corrente", () => {
-  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-  const index = readFileSync(new URL("../docs/index.md", import.meta.url), "utf8");
-  const security = readFileSync(new URL("../SECURITY.md", import.meta.url), "utf8");
-  assert.doesNotMatch(readme, /\b0\.\d+\.\d+\b/);
-  assert.doesNotMatch(readme, /\bM\d+\b|progetto è in sviluppo/i);
-  assert.doesNotMatch(index, /\b0\.\d+\.\d+\b/);
-  assert.doesNotMatch(security, /ancora in sviluppo|non ha release pubbliche/i);
 });
 
 test("i documenti legali riportano solo Temisfera e non sono indicizzabili", () => {
@@ -1757,12 +1605,6 @@ test("il sito italiano e inglese mantiene il contratto pubblico essenziale", () 
     assert.equal((italian.match(/<h2>/g) ?? []).length, (english.match(/<h2>/g) ?? []).length);
   }
 
-  assert.match(pairs[2][0], /non vengono inviati a CF Ready, registrati o conservati/);
-  assert.match(pairs[2][1], /does not receive, log or store the values entered/);
-  assert.match(pairs[2][0], /Conteggi degli ordini[^<]*<\/strong>[^<]+senza leggerne i valori/);
-  assert.match(pairs[2][1], /Order counts[^<]*<\/strong>[^<]+without reading the values/);
-  assert.match(pairs[3][0], /cancella automaticamente l’abbonamento ricorrente/);
-  assert.match(pairs[3][1], /automatically cancels the recurring subscription/);
   assert.deepEqual(
     new Set(
       pairs

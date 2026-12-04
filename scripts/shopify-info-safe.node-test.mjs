@@ -64,15 +64,25 @@ test("accetta l'uscita non zero soltanto dopo un'identità Shopify completa", ()
   );
 });
 
-test("mantiene compatibile l'uscita zero della CLI", () => {
+test("verifica l'identità anche quando la CLI termina con uscita zero", () => {
   assert.equal(
     verifyShopifyInfoResult({
       config,
       configName: "shopify.app.dev.toml",
-      output: "",
+      output: completeOutput,
       status: 0,
     }),
     false,
+  );
+  assert.throws(
+    () =>
+      verifyShopifyInfoResult({
+        config,
+        configName: "shopify.app.dev.toml",
+        output: "",
+        status: 0,
+      }),
+    /identità configurata/,
   );
 });
 

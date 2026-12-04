@@ -208,8 +208,14 @@ jobs:
 
       - name: Smoke Worker Production
         run: |
-          curl --fail --silent --show-error --max-time 15 --output /dev/null "$WORKER_URL"
-          echo "- Smoke: Worker Production raggiungibile" >> "$GITHUB_STEP_SUMMARY"
+          read -r http_code redirect_url < <(
+            curl --silent --show-error --max-time 15 --output /dev/null \
+              --write-out '%{http_code} %{redirect_url}\n' \
+              "$WORKER_URL"
+          )
+          test "$http_code" = "302"
+          test "$redirect_url" = "$WORKER_URL/app"
+          echo "- Smoke: Worker Production raggiungibile (302 → /app)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Genera ricevuta immutabile
         env:

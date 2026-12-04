@@ -98,6 +98,16 @@ export async function cancelOrdinarySubscription(
   if (state.pendingOneTime) return { ok: false, errorCode: "charge_pending" };
   if (!state.subscription) return { ok: false, errorCode: "no_subscription" };
   const today = localDate(timeZone);
+  const [trial, storedAccount] = await Promise.all([
+    syncTrial(db, shopDomain, { today }),
+    readBillingAccount(db, shopDomain),
+  ]);
+  await syncBillingAccount(db, shopDomain, state, {
+    today,
+    timeZone,
+    pricingGeneration: currentPricingGeneration(trial, storedAccount, today),
+    storedAccount,
+  });
   if (
     !(await recordOrdinaryCancellationIntent(db, shopDomain, state.subscription, today, timeZone))
   ) {
@@ -108,7 +118,7 @@ export async function cancelOrdinarySubscription(
     return { ok: false, errorCode: "cancel_failed" };
   }
 
-  await markOrdinaryCancellationConfirmed(db, state.subscription.id);
+  await markOrdinaryCancellationConfirmed(db, shopDomain, state.subscription.id);
   await recordEvent(db, { shopDomain, name: "subscription_cancelled", class: "billing" });
   return { ok: true };
 }
@@ -146,7 +156,7 @@ export async function convertSubscriptionToOneTime(
   const error = cancellationError ?? (state.subscription ? "subscription_cancel_failed" : null);
   if (error) return { state, error };
 
-  await markBillingConversionCancelled(db, oneTimeGid);
+  await markBillingConversionCancelled(db, shopDomain, oneTimeGid);
   await recordEvent(db, {
     shopDomain,
     name: "subscription_converted",

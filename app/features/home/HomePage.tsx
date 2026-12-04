@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useLocation, useNavigate, useRevalidator } from "react-router";
 
 import type { AppErrorCode } from "../../app-error";
@@ -45,13 +45,32 @@ export default function HomePage() {
     | { ok: boolean; errorCode?: AppErrorCode; confirmationUrl?: string; enabled?: boolean }
     | undefined;
   const confirmationUrl = result?.confirmationUrl;
+  const pendingActionRef = useRef<{ intent: HomeIntent; source?: string } | null>(null);
   const submit = (intent: HomeIntent, source?: string) => {
     // La chiusura del check-in scrive solo D1: non dipende dalla verifica Shopify in corso.
+    if (verification === "pending" && intent !== "dismiss_checkin") {
+      pendingActionRef.current = { intent, source };
+      return;
+    }
     if (verification !== "confirmed" && intent !== "dismiss_checkin") return;
     void fetcher.submit(source ? { intent, source } : { intent }, {
       method: "post",
     });
   };
+
+  useEffect(() => {
+    const actionToRun = pendingActionRef.current;
+    if (!actionToRun || verification === "pending") return;
+    pendingActionRef.current = null;
+    if (verification === "confirmed") {
+      void fetcher.submit(
+        actionToRun.source
+          ? { intent: actionToRun.intent, source: actionToRun.source }
+          : { intent: actionToRun.intent },
+        { method: "post" },
+      );
+    }
+  }, [verification, fetcher]);
 
   useNativeReviewPrompt(data.reviewDue);
 

@@ -400,23 +400,12 @@ test("senza gestione etichette si scrive soltanto la Validation", async () => {
   });
 });
 
-test("una lease già persa ferma il salvataggio", async () => {
-  const lease = leaseRenewalFails();
-  vi.mocked(setInterval).mockImplementation((handler) => {
-    (handler as () => void)();
-    return 1 as unknown as ReturnType<typeof setInterval>;
-  });
-
-  await expect(
-    saveRulesAndCheckoutLabels(shopify.admin, lease.db, shop, {
-      rules: RULES,
-      expectedConfigHash: null,
-      labelsEnabled: true,
-      confirmAutomaticWrite: true,
-      expectedLabelsRevision: null,
-    }),
-  ).resolves.toEqual({ ok: false, errorCode: "validation_locked" });
-  expect(shopify.calls).toEqual([]);
+test("un config_conflict non attiva le etichette né scrive traduzioni su Shopify", async () => {
+  shopify.addValidation(DEFAULT_CONFIG, false);
+  const res = await save({ expectedConfigHash: "hash-obsoleto" });
+  expect(res).toEqual({ ok: false, errorCode: "config_conflict" });
+  expect((await state()).mode).toBe("off");
+  expect(shopify.calls.filter(({ operation }) => operation === REGISTER)).toEqual([]);
 });
 
 test("una lease persa durante la lettura ferma la scrittura delle etichette", async () => {

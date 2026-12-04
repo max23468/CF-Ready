@@ -336,7 +336,8 @@ function nextAccount(
     cancellationStillApplies &&
     periodEnd !== null &&
     periodEnd >= today &&
-    periodEnd === stored?.current_period_end &&
+    stored !== null &&
+    (stored.current_period_end === null || periodEnd >= stored.current_period_end) &&
     (stored.entitlement_status === "active" ||
       stored.entitlement_status === "ending" ||
       stored.entitlement_status === "expired") &&
@@ -349,6 +350,7 @@ function nextAccount(
       plan_kind: planKind,
       shopify_charge_gid: cancellation.subscription_gid,
       shopify_status: "CANCELLED",
+      current_period_end: periodEnd,
     };
   }
 
@@ -501,26 +503,36 @@ export async function recordOrdinaryCancellationIntent(
   return true;
 }
 
-export async function markOrdinaryCancellationConfirmed(db: D1Database, subscriptionGid: string) {
+export async function markOrdinaryCancellationConfirmed(
+  db: D1Database,
+  shopDomain: string,
+  subscriptionGid: string,
+) {
   const now = new Date().toISOString();
   await db
     .prepare(
       `UPDATE billing_cancellation_intents
           SET status = 'confirmed', confirmed_at = COALESCE(confirmed_at, ?), updated_at = ?
-        WHERE subscription_gid = ?`,
+        WHERE subscription_gid = ?
+          AND shop_id = (SELECT id FROM shops WHERE shop_domain = ?)`,
     )
-    .bind(now, now, subscriptionGid)
+    .bind(now, now, subscriptionGid, shopDomain)
     .run();
 }
 
-export async function markBillingConversionCancelled(db: D1Database, oneTimeGid: string) {
+export async function markBillingConversionCancelled(
+  db: D1Database,
+  shopDomain: string,
+  oneTimeGid: string,
+) {
   const now = new Date().toISOString();
   await db
     .prepare(
       `UPDATE billing_conversions SET cancelled_at = COALESCE(cancelled_at, ?), updated_at = ?
-       WHERE one_time_gid = ?`,
+       WHERE one_time_gid = ?
+         AND shop_id = (SELECT id FROM shops WHERE shop_domain = ?)`,
     )
-    .bind(now, now, oneTimeGid)
+    .bind(now, now, oneTimeGid, shopDomain)
     .run();
 }
 

@@ -53,6 +53,7 @@
             "app/validation/write.server.ts"
           ],
           "mutationFiles": [
+            "app/checkout-field-validation.ts",
             "app/validation/domain.ts",
             "app/validation/lock.server.ts",
             "app/validation/reconcile.server.ts",
@@ -62,7 +63,6 @@
             "app/validation/write.server.ts"
           ],
           "mutationExclusions": {
-            "app/checkout-field-validation.ts": "Il codice condiviso gira nel Vitest dedicato della Function, non nel pool Workers del dominio Validation; resta bloccato al 100% per file.",
             "app/validation/types.ts": "Le costanti di modulo producono static mutants non attivabili dal pool Cloudflare copiato da Stryker; un contratto indipendente ne fissa i valori Shopify canonici."
           }
         }

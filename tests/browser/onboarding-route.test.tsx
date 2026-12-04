@@ -343,7 +343,7 @@ describe("Onboarding", () => {
           intent: "rules",
           configHash: "hash",
           labelsEnabled: mode === "off" ? "0" : "1",
-          labelsConfirmed: "0",
+          labelsConfirmed: mode === "off" ? "0" : "1",
           labelsRevision: "labels-r1",
         }),
         { method: "post" },
@@ -460,7 +460,7 @@ describe("Onboarding", () => {
     };
     const view = await mount(<Onboarding />);
     const step = view.container.querySelector<HTMLElement>(".onboarding-step")!;
-    expect(step.textContent).toContain(t.plan.trialOver);
+    expect(step.textContent).toContain(t.onboarding.step4Suspended);
     expect(button(view.container, t.onboarding.activate)).toBeUndefined();
     expect(button(view.container, t.onboarding.step4StartTrial)).toBeUndefined();
 

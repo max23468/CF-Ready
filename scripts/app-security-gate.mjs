@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 // verificate come falsi positivi. La review del coding agent non si esegue (D-241).
 export const RESULTS_PATH = ".shopify/app-security/shopify.app/deterministic-findings.json";
 export const KNOWN_PATH = "docs/evidence/shopify-security/known-deterministic-findings.json";
-const BLOCKING = new Set(["high"]);
+const BLOCKING = new Set(["critical", "high"]);
 
 export function evaluateDeterministicScan(results, known) {
   if (results?.schema_version !== 1 || !Array.isArray(results.checks)) {
@@ -42,6 +42,9 @@ export function evaluateDeterministicScan(results, known) {
   const stale = [...allowed]
     .filter(([key, count]) => (seen.get(key) ?? 0) < count)
     .map(([key]) => key.replace("\u0000", " in "));
+  for (const entry of stale) {
+    problems.push(`Occorrenza nota non più presente, rimuovere da ${KNOWN_PATH}: ${entry}`);
+  }
   return { problems, stale };
 }
 
@@ -65,18 +68,15 @@ export function runAppSecurityGate({
     { stdio: "inherit" },
   );
   if (scan.status !== 0) throw new Error("La scansione Shopify non è terminata.");
-  const { problems, stale } = evaluateDeterministicScan(
+  const { problems } = evaluateDeterministicScan(
     JSON.parse(read(RESULTS_PATH)),
     JSON.parse(read(KNOWN_PATH)),
   );
-  for (const entry of stale) {
-    out(`Occorrenza nota non più presente, aggiornare ${KNOWN_PATH}: ${entry}\n`);
-  }
   if (problems.length) {
     err(`${problems.join("\n")}\n`);
     return 1;
   }
-  out("Scansione deterministica Shopify: nessun finding high nuovo.\n");
+  out("Scansione deterministica Shopify: nessun finding critical/high nuovo o obsoleto.\n");
   return 0;
 }
 

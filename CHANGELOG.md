@@ -5,6 +5,20 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.7 — in preparazione
+
+- La riconciliazione e il salvataggio delle regole non azzerano più il diritto
+  attivo nel checkout in caso di errore temporaneo nella lettura del piano
+  Shopify; migliorata la gestione di duplicati, cancellazioni di piano, code di
+  webhook, rinnovo sessioni ed etichette checkout.
+- Corretto il comportamento della barra di salvataggio, dei conflitti di
+  configurazione, del passo 2 dell’onboarding con etichette già attive, dei
+  clic rapidi in Home durante la verifica iniziale, della ricerca nelle FAQ e
+  del simulatore checkout (inclusi gli scenari B2B).
+- Aggiornate guide, schermate localizzate, `llms.txt` e documentazione al
+  comportamento reale; snelliti gate CI, hook, linter e copertura di mutation
+  sul validatore di Codice Fiscale e PEC.
+
 ## 2.13.6 — in preparazione
 
 - In Home il riepilogo del controllo dice che cosa succede all’ordine con le

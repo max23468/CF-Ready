@@ -26,6 +26,8 @@ import "../../app/ui/ui-motion.css";
 
 // I test di interazione usano host non registrati. Qui serve il rendering reale:
 // solo fixture sintetiche, nessuna autenticazione o chiamata allo store.
+let disableMotionStyle: HTMLStyleElement | null = null;
+
 beforeAll(async () => {
   const script = document.createElement("script");
   script.src = POLARIS_URL;
@@ -33,10 +35,13 @@ beforeAll(async () => {
   await customElements.whenDefined("s-page");
   document.documentElement.lang = "it";
   document.documentElement.dataset.polarisVersion = "2";
-  const style = document.createElement("style");
-  style.textContent =
-    "*, *::before, *::after { animation: none !important; transition: none !important; } body { height: 100vh; overflow: auto; }";
-  document.head.appendChild(style);
+  const layoutStyle = document.createElement("style");
+  layoutStyle.textContent = "body { height: 100vh; overflow: auto; }";
+  document.head.appendChild(layoutStyle);
+  disableMotionStyle = document.createElement("style");
+  disableMotionStyle.textContent =
+    "*, *::before, *::after { animation: none !important; transition: none !important; }";
+  document.head.appendChild(disableMotionStyle);
 }, 30000);
 
 function expectNativeCards(container: HTMLElement) {
@@ -86,6 +91,7 @@ function sectionHeadingTop(section: ShadowHost) {
 }
 
 async function captureSurface(element: HTMLElement, path: string) {
+  if (!import.meta.env.CAPTURE_VISUAL_SCREENSHOTS) return;
   const width = document.documentElement.clientWidth;
   const height = window.innerHeight;
   await page.viewport(
@@ -285,39 +291,47 @@ test.skipIf(!PerformanceObserver.supportedEntryTypes?.includes("layout-shift")).
   ["check-in idoneo solo dopo la conferma", {}, { showMerchantCheckIn: true }],
   ["conferma fallita", {}, null],
 ] as const)("Polaris reale: la conferma non sposta la Home (%s)", async (_, stored, confirmed) => {
-  for (const width of [1280, 390]) {
-    await page.viewport(width, 844);
-    let settle!: () => void;
-    const confirmation = new Promise<object>((resolve, reject) => {
-      settle = () =>
-        confirmed ? resolve({ ...homeShiftBase, ...confirmed }) : reject(new Error("timeout"));
-    });
-    confirmation.catch(() => undefined);
-    router.loaderData = {
-      home: { ...homeShiftBase, ...stored },
-      confirmed: confirmation,
-    };
-    const view = await mount(
-      <>
-        <HomePage />
-        <SupportChat locale="it" />
-      </>,
-    );
-    // Le due attese delimitano la misura: nessun evento segnala che non ci saranno spostamenti.
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    let shift = 0;
-    const observer = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) shift += (entry as unknown as { value: number }).value;
-    });
-    observer.observe({ type: "layout-shift" });
-    await act(async () => settle());
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    for (const entry of observer.takeRecords()) {
-      shift += (entry as unknown as { value: number }).value;
+  // Misura CLS con le transizioni CSS reali abilitate, non spente.
+  disableMotionStyle?.remove();
+  try {
+    for (const width of [1280, 390]) {
+      await page.viewport(width, 844);
+      let settle!: () => void;
+      const confirmation = new Promise<object>((resolve, reject) => {
+        settle = () =>
+          confirmed ? resolve({ ...homeShiftBase, ...confirmed }) : reject(new Error("timeout"));
+      });
+      confirmation.catch(() => undefined);
+      router.loaderData = {
+        home: { ...homeShiftBase, ...stored },
+        confirmed: confirmation,
+      };
+      const view = await mount(
+        <>
+          <HomePage />
+          <SupportChat locale="it" />
+        </>,
+      );
+      // Le due attese delimitano la misura: nessun evento segnala che non ci saranno spostamenti.
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      let shift = 0;
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          shift += (entry as unknown as { value: number }).value;
+        }
+      });
+      observer.observe({ type: "layout-shift" });
+      await act(async () => settle());
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      for (const entry of observer.takeRecords()) {
+        shift += (entry as unknown as { value: number }).value;
+      }
+      observer.disconnect();
+      expect(shift, `${width} px`).toBeLessThan(0.01);
+      await view.unmount();
     }
-    observer.disconnect();
-    expect(shift, `${width} px`).toBeLessThan(0.01);
-    await view.unmount();
+  } finally {
+    if (disableMotionStyle) document.head.appendChild(disableMotionStyle);
   }
 });
 

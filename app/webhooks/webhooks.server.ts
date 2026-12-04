@@ -53,7 +53,6 @@ export async function runClaimedWebhook(
 
   try {
     await handler(claim);
-    if (!(await heartbeat.isHeld())) throw new Error("webhook_claim_lost");
     if (!(await finishWebhook(db, job.webhookId, job.claimToken, "processed"))) {
       throw new Error("webhook_claim_lost");
     }
@@ -76,10 +75,6 @@ function startWebhookClaimHeartbeat(db: D1Database, webhookId: string, token: st
   const timer = setInterval(() => void renew(), PROCESSING_TIMEOUT_MS / 3);
 
   return {
-    async isHeld() {
-      await renew();
-      return held;
-    },
     async stop() {
       clearInterval(timer);
       await running;
