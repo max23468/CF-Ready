@@ -109,9 +109,14 @@ jobs:
           SHOPIFY_PROJECT_FILE: config/shopify-project.dev.json
         run: npm run readback:dev
       - name: Smoke Worker Development
-        run: >-
-          curl --fail --location --silent --show-error --max-time 15 --output /dev/null
-          https://cf-ready-dev.tmsf.workers.dev
+        run: |
+          read -r http_code redirect_url < <(
+            curl --silent --show-error --max-time 15 --output /dev/null \
+              --write-out '%{http_code} %{redirect_url}\n' \
+              https://cf-ready-dev.tmsf.workers.dev
+          )
+          test "$http_code" = "302"
+          test "$redirect_url" = "https://cf-ready-dev.tmsf.workers.dev/app"
 
   # Una deriva dello schema Function fa fallire il deploy Development a metà
   # pubblicazione: il controllo giornaliero la segnala prima che serva un rilascio.
