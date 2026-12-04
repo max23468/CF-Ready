@@ -17,11 +17,11 @@ updates:
     ignore:
       - dependency-name: "vitest"
       - dependency-name: "@vitest/*"
-      # Con la 1.65.1 (Chromium headless shell 1255) la pagina crasha in
+      # La 1.65.1 e la 1.65.2 interrompono Chromium in
       # tests/browser/visual-surfaces.test.tsx. L'override nel manifest fa usare anche
       # al provider Vitest la stessa versione di @playwright/test.
       - dependency-name: "@playwright/test"
-        versions: ["1.65.1"]
+        versions: ["1.65.1", "1.65.2"]
     groups:
       # Le tre librerie app Shopify dichiarano peer reciproci: una major da sola non installa.
       shopify-app-major:

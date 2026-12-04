@@ -5,6 +5,11 @@ Le voci registrano le versioni del repository; quando una versione è anche uno
 snapshot rilasciato, la relativa ricevuta identifica ambiente e deployment. Le note
 pubbliche IT/EN e il tag Git restano requisiti delle sole release Production.
 
+## 2.13.9 — in preparazione
+
+- Aggiornati Node, gli strumenti Cloudflare, le librerie Shopify e le dipendenze
+  di sviluppo e di CI.
+
 ## 2.13.8 — in preparazione
 
 - Se il merchant aggiunge da Impostazioni › Check-out una seconda regola CF

@@ -8,9 +8,9 @@ description: Node e npm canonici con node_modules dalla cache di develop, npm ci
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 26.13.1
+        node-version: 26.14.0
     - shell: bash
       run: npm install --global npm@12.2.3
     - id: modules

@@ -33,10 +33,9 @@ La Vite plugin 2.0 scrive il client nella Build Output. Da React Router 8.5.1
 il manifest client si legge da `environments.client.build.outDir` e viene tolto
 dagli asset pubblici dopo la build, senza plugin Vite locali.
 
-Wrangler resta una dipendenza pinnata per i comandi che `cf` 1.0.0-rc.1 non
-copre o esegue in modo errato: log live, export D1, restore locale da file SQL,
-oggetti R2 del bucket backup e deploy Pages. Query e migrazioni D1 locali usano
-`cf` dalla beta.18, verificata il 19 ottobre 2026 con dati sintetici. Dove Wrangler
+Wrangler resta una dipendenza fissata per le operazioni elencate nel runbook.
+Query e migrazioni D1 locali usano `cf` dalla beta.18, verificata il 19 ottobre
+2026 con dati sintetici. Dove Wrangler
 deve risolvere un binding, riceve una configurazione generata che nomina solo
 il database interessato, mai una seconda configurazione versionata. L'elenco e
 i motivi stanno in [operations.md](../runbooks/operations.md#cli-cloudflare) e
