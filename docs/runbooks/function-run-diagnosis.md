@@ -50,8 +50,9 @@ L'output di consenso ha questa forma logica:
 }
 ```
 
-Uno o due elementi in `errors` indicano invece che la Function ha chiesto a
-Shopify di bloccare. Se il checkout è proseguito con errori presenti, il ramo
+Da uno a quattro elementi in `errors` (massimo due errori di campo, ripetuti su
+`$.cart` a `CHECKOUT_COMPLETION` per D-193) indicano invece che la Function ha
+chiesto a Shopify di bloccare. Se il checkout è proseguito con errori presenti, il ramo
 della Function è stato ricostruito: verificare rendering e comportamento del
 checkout con l'identificativo del run, perché la causa è successiva all'output.
 
@@ -68,7 +69,7 @@ La Function restituisce consenso se `validation.metafield` è assente oppure se
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Struttura base       | oggetto con `schemaVersion: 3` ed `enabled: true`                                                                                                                                            | La configurazione attiva non era disponibile al run; CF Ready ha lasciato proseguire il checkout. Verificare lo stato della Validation e salvare di nuovo le regole. |
 | Data locale          | `shop.localTime.date` è una data reale nel formato `YYYY-MM-DD`, inclusi anni bisestili corretti                                                                                             | La data locale ricevuta non era utilizzabile; CF Ready ha applicato il comportamento fail-open.                                                                      |
-| Regole               | `rules` è un oggetto; entrambi i campi accettano i tre valori storici e la PEC accetta anche `required_when_company`                                                                         | Una regola non era riconosciuta; CF Ready ha lasciato proseguire il checkout. Salvare di nuovo le regole.                                                            |
+| Regole               | `rules` è un oggetto; entrambi i campi accettano i tre valori storici, la PEC accetta anche `required_when_company`, e le spunte opzionali `blockAbsentWithoutDelivery` (D-192) e `b2bFieldsOptional` (D-226) sono booleane quando presenti | Una regola non era riconosciuta; CF Ready ha lasciato proseguire il checkout. Salvare di nuovo le regole.                                                            |
 | Messaggi             | `messages.it` e `messages.en` contengono tutte le chiavi `taxCodeRequired`, `taxCodeInvalid`, `pecRequired`, `pecInvalid`; ogni valore è una stringa già trimmata lunga da 1 a 200 caratteri | I messaggi erano incompleti o non validi; CF Ready ha lasciato proseguire il checkout. Ripristinare o salvare di nuovo i messaggi.                                   |
 | Diritto una tantum   | `entitlement.kind` è `one_time` e `validThrough` è `null`                                                                                                                                    | Il diritto una tantum non risultava valido nel run; controllare lo stato commerciale mostrato dall'app.                                                              |
 | Prova o abbonamento  | `entitlement.kind` è `trial` o `subscription`, `validThrough` è una data reale e non precede `shop.localTime.date`                                                                           | Il diritto risultava scaduto o non valido nel run; controllare prova o abbonamento mostrati dall'app.                                                                |
@@ -113,6 +114,12 @@ field non compaiono nell'array usato da questa Function. Legge inoltre
 `billingAddress.company` per la regola PEC condizionale.
 
 ## 4. Regole dei singoli campi
+
+Prima di applicare la tabella seguente, verificare **B2B (`D-226`)**: se
+`rules.b2bFieldsOptional` vale `true` e `cart.buyerIdentity.purchasingCompany` è
+valorizzato, eventuali campi impostati su `required_validated` o
+`required_when_company` vengono declassati a `optional_validated` per quel run
+(un valore compilato resta comunque validato; un campo vuoto non blocca).
 
 Applicare questa tabella separatamente al Codice Fiscale e alla PEC. Il
 checkout riceve consenso quando nessuno dei due campi produce un errore.

@@ -1,25 +1,25 @@
 {
-  "description": "Falsi positivi della scansione deterministica Shopify già verificati. Il gate CI fallisce per ogni occorrenza oltre questi conteggi (D-209).",
-  "reviewedAt": "2026-11-17",
-  "cliVersion": "5.0.1",
+  "description": "Falsi positivi della scansione deterministica Shopify già verificati. Il gate CI fallisce per ogni occorrenza oltre questi conteggi o per voci obsolete non più rilevate (D-209).",
+  "reviewedAt": "2026-12-04",
+  "cliVersion": "5.1.0",
   "findings": [
     {
       "check": "UNAUTHENTICATED_ENDPOINT",
       "file": "app/routes/app.engagement.tsx",
       "count": 1,
-      "reason": "Il loader attende authenticateAdmin, che delega ad authenticate.admin(request)."
+      "reason": "Il loader restituisce solo 405; l'action attende authenticateAdmin, che delega ad authenticate.admin(request)."
     },
     {
       "check": "UNAUTHENTICATED_ENDPOINT",
       "file": "app/routes/app.guide.tsx",
       "count": 2,
-      "reason": "Loader e action attendono authenticateAdmin, che delega ad authenticate.admin(request)."
+      "reason": "Loader e action attendono authenticateAdminTimed/authenticateAdmin, che delegano ad authenticate.admin(request)."
     },
     {
       "check": "UNAUTHENTICATED_ENDPOINT",
       "file": "app/routes/app.messages.tsx",
       "count": 1,
-      "reason": "L'action attende authenticateAdmin, che delega ad authenticate.admin(request)."
+      "reason": "L'action attende authenticateAdminTimed, che delega ad authenticate.admin(request)."
     },
     {
       "check": "UNAUTHENTICATED_ENDPOINT",
@@ -31,7 +31,7 @@
       "check": "UNAUTHENTICATED_ENDPOINT",
       "file": "app/routes/app.tsx",
       "count": 1,
-      "reason": "Il loader attende authenticateAdminTimed, che delega ad authenticate.admin(request)."
+      "reason": "Il loader attende authenticateAdmin, che delega ad authenticate.admin(request)."
     },
     {
       "check": "UNSAFE_INNERHTML",

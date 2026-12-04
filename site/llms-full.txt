@@ -31,8 +31,9 @@ CF Ready spots badly written codes, even when they look right.
 
 ## Edge cases
 
-- Orders with delivery or billing outside Italy: no check.
-- A problem in the app never blocks the checkout.
+- Orders with billing outside Italy, or with all deliveries outside Italy: no check. If an order has mixed deliveries including Italy and Italian billing, rules apply.
+- Optional settings let merchants make required fields optional for B2B Shopify company accounts, optionally block orders without shipping when Italian billing is present and Shopify omits the field, and optionally standardize saved CF (uppercase) and PEC (lowercase) in orders.
+- An unexpected runtime error in the validation function never blocks the checkout (fail-open).
 
 ## Scope
 
@@ -63,5 +64,5 @@ The free trial lasts 14 days, once per store, with every feature and no automati
 
 ## Contact
 
-- Support: supporto@cfready.it
-- General and privacy requests: info@cfready.it
+- Support and privacy requests: supporto@cfready.it
+- Security reports and general inquiries: info@cfready.it
