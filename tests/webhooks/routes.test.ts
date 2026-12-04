@@ -81,9 +81,9 @@ test.each([
   ["/webhooks/compliance", "route.myshopify.com", "SHOP_REDACT"],
   ["/webhooks/compliance", "route.myshopify.com", "SHOP_UPDATE"],
   ["/webhooks/shop/update", "route.myshopify.com", "APP_UNINSTALLED"],
-])("non applica l'eccezione a %s / %s / %s", async (pathname, shop, topic) => {
+])("instrada %s / %s / %s verso handleWebhook", async (pathname, shop, topic) => {
   mocks.authenticateWebhook.mockResolvedValue({ webhookId: "wh-other", topic, shop, payload: {} });
-  await handleWebhookRequest(pathname, request, db, queue, "route.myshopify.com");
+  await handleWebhookRequest(pathname, request, db, queue);
   expect(mocks.handleWebhook).toHaveBeenCalledWith(
     db,
     expect.objectContaining({ webhookId: "wh-other" }),

@@ -68,7 +68,7 @@ export function runAppSecurityGate({
     { stdio: "inherit" },
   );
   if (scan.status !== 0) throw new Error("La scansione Shopify non è terminata.");
-  const { problems, stale } = evaluateDeterministicScan(
+  const { problems } = evaluateDeterministicScan(
     JSON.parse(read(RESULTS_PATH)),
     JSON.parse(read(KNOWN_PATH)),
   );

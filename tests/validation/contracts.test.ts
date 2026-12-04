@@ -171,9 +171,7 @@ describe("paginazione e snapshot Shopify", () => {
     ]) {
       const admin = { graphql: vi.fn(async () => Response.json(body)) };
       await expect(
-        body === (body as { data?: unknown }) && "errors" in body
-          ? queryHomeSnapshot(admin)
-          : queryContext(admin),
+        "errors" in body ? queryHomeSnapshot(admin) : queryContext(admin),
       ).rejects.toMatchObject({ status: 502 });
     }
   });

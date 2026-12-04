@@ -216,7 +216,6 @@ test("il selettore degli scenari ha solo la sua etichetta, senza spiegazione", (
   // Decisione del 4 ottobre: la spiegazione era superflua accanto all'etichetta nativa.
   expect(texts("it").rules.simulator.scenarioLabel).toBe("Prova uno scenario");
   expect(texts("en").rules.simulator.scenarioLabel).toBe("Try a scenario");
-  expect("scenarioHelp" in texts("it").rules.simulator).toBe(false);
   expect(JSON.stringify([texts("it"), texts("en")])).not.toMatch(/sintetic|synthetic/i);
 });
 

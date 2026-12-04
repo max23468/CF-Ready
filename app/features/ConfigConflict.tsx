@@ -5,11 +5,10 @@ import { RevealBanner } from "../ui/ui-feedback";
 export function ConfigSaveError({
   errors,
   errorCode,
-  conflict,
 }: {
   errors: ReturnType<typeof texts>["errors"];
   errorCode: string | null;
-  conflict: boolean;
+  conflict?: boolean;
 }) {
   if (!errorCode || errorCode === "config_conflict") return null;
   return <RevealBanner tone="critical">{localizedError(errors, errorCode)}</RevealBanner>;

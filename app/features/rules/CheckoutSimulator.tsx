@@ -154,17 +154,7 @@ export function CheckoutSimulator({
   }, [continueCount]);
 
   const applyScenario = (nextScenario: SimulatorScenario) => {
-    const values = simulatorScenarioValues[nextScenario];
-    updateState({
-      ...values,
-      scenario: nextScenario,
-      deliveryCountry: "IT",
-      billingCountry: "IT",
-      mixedDelivery: false,
-      shippingSelected: true,
-      taxCodePresent: true,
-      pecPresent: true,
-    });
+    updateState(scenarioPatch(nextScenario));
     setTouched(touchedFields);
   };
 
@@ -395,6 +385,19 @@ export function CheckoutSimulator({
       </div>
     </s-query-container>
   );
+}
+
+function scenarioPatch(nextScenario: SimulatorScenario): Partial<SimulatorState> {
+  return {
+    ...simulatorScenarioValues[nextScenario],
+    scenario: nextScenario,
+    deliveryCountry: "IT",
+    billingCountry: "IT",
+    mixedDelivery: false,
+    shippingSelected: true,
+    taxCodePresent: true,
+    pecPresent: true,
+  };
 }
 
 function SimulatorCustomerFields({

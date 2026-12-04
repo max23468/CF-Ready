@@ -135,7 +135,6 @@ describe("servizio", () => {
       { order: order("o"), validations: { nodes: [] } },
     ]) {
       const { admin, calls } = fakeAdmin([{ data }]);
-      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       await expect(normalizeOrder(admin, "o")).resolves.toEqual({ updated: 0 });
       expect(calls).toHaveLength(1);
     }
@@ -469,7 +468,6 @@ describe("sottoscrizione orders/create", async () => {
         },
       ],
     ]) {
-      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       await expect(ensureOrderWebhook(fakeAdmin(responses).admin, origin)).rejects.toThrow(
         "order_webhook_failed",
       );

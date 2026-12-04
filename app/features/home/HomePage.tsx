@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFetcher, useLoaderData, useLocation, useNavigate, useRevalidator } from "react-router";
 
 import type { AppErrorCode } from "../../app-error";
@@ -45,13 +45,11 @@ export default function HomePage() {
     | { ok: boolean; errorCode?: AppErrorCode; confirmationUrl?: string; enabled?: boolean }
     | undefined;
   const confirmationUrl = result?.confirmationUrl;
-  const [queuedAction, setQueuedAction] = useState<{ intent: HomeIntent; source?: string } | null>(
-    null,
-  );
+  const pendingActionRef = useRef<{ intent: HomeIntent; source?: string } | null>(null);
   const submit = (intent: HomeIntent, source?: string) => {
     // La chiusura del check-in scrive solo D1: non dipende dalla verifica Shopify in corso.
     if (verification === "pending" && intent !== "dismiss_checkin") {
-      setQueuedAction({ intent, source });
+      pendingActionRef.current = { intent, source };
       return;
     }
     if (verification !== "confirmed" && intent !== "dismiss_checkin") return;
@@ -61,10 +59,9 @@ export default function HomePage() {
   };
 
   useEffect(() => {
-    if (!queuedAction || verification === "pending") return;
-    const actionToRun = queuedAction;
-    // oxlint-disable-next-line react/set-state-in-effect -- Svuota l'azione in coda appena termina la verifica iniziale.
-    setQueuedAction(null);
+    const actionToRun = pendingActionRef.current;
+    if (!actionToRun || verification === "pending") return;
+    pendingActionRef.current = null;
     if (verification === "confirmed") {
       void fetcher.submit(
         actionToRun.source
@@ -73,7 +70,7 @@ export default function HomePage() {
         { method: "post" },
       );
     }
-  }, [queuedAction, verification, fetcher]);
+  }, [verification, fetcher]);
 
   useNativeReviewPrompt(data.reviewDue);
 
@@ -99,17 +96,8 @@ export default function HomePage() {
       orderUsage={orderUsage}
       orderScopeHint={orderScopeHint}
       labelNotice={showLabelNotice ? labelNotice : null}
-      fetcherState={queuedAction ? "submitting" : fetcher.state}
-      formData={
-        queuedAction
-          ? (() => {
-              const fd = new FormData();
-              fd.set("intent", queuedAction.intent);
-              if (queuedAction.source) fd.set("source", queuedAction.source);
-              return fd;
-            })()
-          : fetcher.formData
-      }
+      fetcherState={fetcher.state}
+      formData={fetcher.formData}
       result={result}
       submit={submit}
       verification={displayedVerification}

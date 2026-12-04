@@ -716,7 +716,6 @@ describe("query D1 e run-rate", () => {
     ];
     let health = "";
     for (const action of actions) {
-      // react-doctor-disable-next-line react-doctor/async-await-in-loop
       const message = await renderOwnerControlAction(env.DB, action, controlConfig(), {
         now: NOW,
       });

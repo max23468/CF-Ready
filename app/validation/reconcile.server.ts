@@ -72,7 +72,6 @@ export async function reconcile(
   let account = commercialInputs.account;
   let creditEstimate: number | null = null;
   let billingConfirmed = false;
-  let conversionRequired = false;
   let complimentaryOperational = false;
   let entitlement: Entitlement = { kind: "none", validThrough: null };
 
@@ -85,7 +84,6 @@ export async function reconcile(
     }
 
     if (state.oneTime && state.subscription) {
-      conversionRequired = true;
       const oneTimeGid = state.oneTime.id;
       const estimate = creditEstimate;
       const conversion = await withValidationLock(db, shopDomain, (heartbeat) =>

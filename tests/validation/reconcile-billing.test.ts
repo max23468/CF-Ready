@@ -125,8 +125,12 @@ test("una conversione riuscita registra l'esito e rilegge il billing autorevole"
     expect(admin.calls).toEqual(["context", "billing", "billing", "cancel", "billing"]);
     expect(
       await env.DB.prepare(
-        "SELECT event_name FROM app_events WHERE event_name = 'subscription_converted'",
-      ).first(),
+        `SELECT event_name FROM app_events
+         WHERE shop_id = (SELECT id FROM shops WHERE shop_domain = ?)
+           AND event_name = 'subscription_converted'`,
+      )
+        .bind(shop)
+        .first(),
     ).toMatchObject({ event_name: "subscription_converted" });
   } finally {
     await clearBillingEvents(shop);

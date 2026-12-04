@@ -1242,7 +1242,7 @@ test("una Validation spenta non si attiva senza diritto valido", async () => {
   expect(calls).toHaveLength(0);
 });
 
-test("la scrittura espone lock occupato, supporta store esteri e rifiuta richieste vuote", async () => {
+test("la scrittura espone lock occupato e supporta store esteri", async () => {
   const lockedShop = "write-locked.example.myshopify.com";
   await seedShop(lockedShop);
   await acquireValidationLock(env.DB, lockedShop);

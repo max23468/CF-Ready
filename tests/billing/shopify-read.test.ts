@@ -49,6 +49,11 @@ test("una sottoscrizione attiva Shopify vale anche quando la review la marca com
 
   expect((await readBilling(admin(true))).subscription).toMatchObject({
     id: "gid://shopify/AppSubscription/99",
+    test: true,
+  });
+  expect((await readBilling(admin(false))).subscription).toMatchObject({
+    id: "gid://shopify/AppSubscription/99",
+    test: false,
   });
 });
 

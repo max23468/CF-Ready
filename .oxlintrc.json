@@ -27,7 +27,7 @@
   },
   "rules": {
     "eslint/preserve-caught-error": "error",
-    "jsx-a11y/label-has-associated-control": ["warn", { "depth": 6 }],
+    "jsx-a11y/label-has-associated-control": ["error", { "depth": 6 }],
     "jsx-a11y/prefer-tag-over-role": "off",
     "unicorn/no-array-sort": "error",
     "eslint/capitalized-comments": "off",
@@ -63,7 +63,6 @@
     "eslint/no-ternary": "off",
     "eslint/no-undefined": "off",
     "eslint/no-underscore-dangle": "off",
-    "eslint/no-unmodified-loop-condition": "off",
     "eslint/no-use-before-define": "off",
     "eslint/no-var": "off",
     "eslint/no-void": "off",
@@ -157,7 +156,10 @@
     "typescript/return-await": "off",
     "typescript/strict-boolean-expressions": "off",
     "typescript/strict-void-return": "off",
-    "typescript/switch-exhaustiveness-check": "off",
+    "typescript/switch-exhaustiveness-check": [
+      "error",
+      { "considerDefaultExhaustiveForUnions": true }
+    ],
     "typescript/use-unknown-in-catch-callback-variable": "off",
     "unicorn/consistent-assert": "off",
     "unicorn/consistent-existence-index-check": "off",
@@ -229,12 +231,13 @@
     "vitest/require-test-timeout": "off",
     "vitest/require-to-throw-message": "off",
     "vitest/require-top-level-describe": "off",
-    "vitest/valid-expect": "off"
+    "vitest/valid-expect": ["error", { "maxArgs": 2 }]
   },
   "overrides": [
     {
       "files": ["tests/**", "scripts/**/*.node-test.mjs"],
       "rules": {
+        "eslint/no-unmodified-loop-condition": "off",
         "typescript/no-base-to-string": "off",
         "typescript/unbound-method": "off"
       }

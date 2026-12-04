@@ -20,6 +20,7 @@ const mutationDomains = {
   validation: [
     "app/checkout-field-validation.ts",
     "app/validation/",
+    "tests/checkout-simulator.test.ts",
     "tests/validation.test.ts",
     "tests/validation/",
   ],

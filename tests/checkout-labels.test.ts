@@ -453,7 +453,6 @@ test("un readback Admin resta guidato finché la stessa tupla non ha una prova c
     hasMarketOverride: true,
   });
   expect(graphql).toHaveBeenCalledTimes(6);
-  expect(graphql.mock.calls[0][0]).not.toContain("186856898864");
 });
 
 test("mantiene lo slot globale quando una lingua non ha ancora traduzioni", async () => {

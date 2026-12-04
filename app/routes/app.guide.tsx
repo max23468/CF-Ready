@@ -207,7 +207,7 @@ export default function Guide() {
               ...("steps" in entry && Array.isArray(entry.steps) ? entry.steps : []),
             ].join(" ");
             const normalized = searchableFaqText(content);
-            return terms.every((term) => normalized.includes(term));
+            return terms.every((term) => faqMatchesTerm(normalized, term));
           }),
         }))
         .filter((group) => group.entries.length > 0)
@@ -478,6 +478,10 @@ function ValidationDiagnosis({
       </div>
     </s-section>
   );
+}
+
+function faqMatchesTerm(text: string, term: string): boolean {
+  return text.includes(term);
 }
 
 function diagnosisErrorCode(

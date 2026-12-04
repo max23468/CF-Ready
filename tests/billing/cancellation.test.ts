@@ -14,7 +14,8 @@ test("la cancellazione riporta un errore invece di fingere il successo", async (
   expect(
     await cancelSubscription(
       {
-        graphql: async (_query, options) => {
+        graphql: async (query, options) => {
+          expect(query).toContain("appSubscriptionCancel");
           calls.push(options ?? {});
           return risposta([]) as unknown as Response;
         },
